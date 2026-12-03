@@ -1,0 +1,479 @@
+.rich-editor {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-panel);
+  overflow: hidden;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+.issue-detail-body > .rich-editor {
+  border-color: var(--border-subtle);
+}
+.rich-editor:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--focus-glow);
+}
+.editor-topbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 4px 8px;
+  background: var(--surface-subtle);
+}
+.editor-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.editor-topbar-actions .editor-save-btn.btn,
+.editor-topbar-actions .editor-discard-btn.btn {
+  min-height: 24px;
+  height: 24px;
+  padding: 0 8px;
+  gap: 4px;
+  border-radius: 5px;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.editor-topbar-actions .editor-save-btn.btn-ghost:disabled {
+  opacity: 0.48;
+  color: var(--text-muted);
+}
+.rich-editor .issue-read-only { border: 0; border-radius: 0; }
+.editor-topbar input[type="file"] {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 1px;
+  height: 1px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.editor-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 6px;
+  background: var(--surface-hover);
+}
+.editor-tabs button {
+  padding: 3px 9px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
+}
+.editor-tabs button:hover {
+  color: var(--text-primary);
+}
+.editor-tabs button[aria-pressed="true"] {
+  background: var(--surface-panel);
+  color: var(--text-primary);
+  box-shadow: 0 1px 2px var(--shadow-soft);
+}
+.editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 4px 8px;
+}
+.editor-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.editor-tool:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+.editor-tool:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.editor-divider {
+  width: 1px;
+  background: var(--surface-subtle);
+  margin: 5px;
+}
+.editor-surface {
+  position: relative;
+}
+.editor-input {
+  min-height: 200px;
+  padding: 15px 18px;
+  outline: none;
+  overflow-wrap: anywhere;
+}
+.editor-minimal {
+  min-height: 120px;
+}
+.editor-placeholder {
+  position: absolute;
+  inset: 15px 18px auto;
+  pointer-events: none;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.editor-source-container { position: relative; }
+.editor-source,
+.editor-source-backdrop {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  border: 0;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.65;
+  letter-spacing: normal;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  tab-size: 8;
+}
+.editor-source {
+  position: relative;
+  min-height: 220px;
+  outline: none;
+  resize: vertical;
+  background: transparent;
+}
+.editor-source-backdrop {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  color: transparent;
+}
+.editor-source-backdrop .directive-keyword, .editor-source-backdrop .directive-ignored { color: transparent; }
+.directive-ignored {
+  background-color: light-dark(#fef3c7, #451a03);
+  text-decoration: line-through wavy;
+  text-decoration-color: light-dark(#d97706, #fbbf24);
+  border-radius: 3px;
+  box-decoration-break: clone;
+}
+.directive-keyword {
+  color: light-dark(#155e75, #a5f3fc);
+  background-color: light-dark(#cffafe, #164e63);
+  text-decoration: underline;
+  text-decoration-color: light-dark(#0891b2, #67e8f9);
+  text-underline-offset: 3px;
+  border-radius: 3px;
+  box-decoration-break: clone;
+}
+.editor-preview {
+  min-height: 140px;
+  padding: 18px 20px 22px;
+}
+.editor-help {
+  background: var(--surface-panel);
+  border-top: 1px solid var(--border);
+  padding: 9px 13px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.editor-warning {
+  padding: 8px 13px;
+  color: light-dark(#92400e, #fcd34d);
+  font-size: 12px;
+  background: light-dark(#fffbeb, #2a1a05);
+  border-top: 1px solid light-dark(#fde68a, #78350f);
+}
+.editor-warning ul { margin: 4px 0 0; padding-left: 18px; list-style: disc; }
+.editor-warning code { font-size: 11px; overflow-wrap: anywhere; }
+.editor-error {
+  padding: 8px 13px;
+  color: var(--status-danger);
+  font-size: 12px;
+  background: var(--status-danger-surface);
+}
+.markdown-content {
+  font-size: 13.5px;
+  line-height: 1.62;
+  color: var(--text-prose);
+  overflow-wrap: anywhere;
+  max-width: 66ch;
+  text-wrap: pretty;
+}
+:root[data-theme="dark"] .markdown-content {
+  line-height: 1.66;
+}
+.markdown-content p,
+.editor-paragraph {
+  margin: 0 0 11px;
+}
+.markdown-content p:last-child {
+  margin-bottom: 0;
+}
+.markdown-content h1 {
+  font-size: 18.5px;
+  font-weight: 600;
+  margin: 18px 0 12px;
+  line-height: 1.32;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+.markdown-content > h1:first-child,
+.markdown-content > h2:first-child {
+  margin-top: 0;
+}
+.markdown-content h2 {
+  font-size: 14.5px;
+  font-weight: 600;
+  margin: 22px 0 8px;
+  line-height: 1.4;
+  letter-spacing: -0.012em;
+  color: var(--text-primary);
+}
+.markdown-content h3 {
+  font-size: 13.5px;
+  font-weight: 600;
+  margin: 16px 0 6px;
+  line-height: 1.4;
+  color: var(--text-primary);
+}
+.markdown-content strong {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.markdown-content ul {
+  padding-left: 20px;
+  list-style: disc;
+  margin: 6px 0 12px;
+}
+.markdown-content ol {
+  padding-left: 20px;
+  list-style: decimal;
+  margin: 6px 0 12px;
+}
+.markdown-content li {
+  margin: 5px 0;
+}
+.markdown-content li::marker {
+  color: var(--text-muted);
+}
+.markdown-content blockquote {
+  margin: 12px 0;
+  padding: 2px 14px;
+  border-left: 2px solid var(--border-strong);
+  color: var(--text-secondary);
+}
+.markdown-content a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  text-underline-offset: 3px;
+}
+.markdown-content a:hover {
+  color: var(--accent-hover);
+  text-decoration-color: currentColor;
+}
+.markdown-content code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 1.5px 5px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  color: var(--text-primary);
+}
+.markdown-content pre,
+.editor-codeblock {
+  display: block;
+  padding: 12px 14px;
+  overflow: auto;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: 7px;
+  margin: 12px 0;
+  white-space: pre-wrap;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.markdown-content pre code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.markdown-content img {
+  max-height: 360px;
+  max-width: 100%;
+  border-radius: 8px;
+  margin: 10px 0;
+  object-fit: contain;
+}
+.markdown-content table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 12px 0;
+}
+.markdown-content th,
+.markdown-content td {
+  border: 1px solid var(--border);
+  padding: 6px 12px;
+}
+.markdown-content th {
+  background: var(--surface-panel);
+  font-weight: 600;
+}
+.markdown-content hr {
+  border-color: var(--border);
+  margin: 16px 0;
+}
+.editor-checked,
+.editor-unchecked {
+  position: relative;
+  list-style: none;
+  padding-left: 3px;
+  outline: none;
+}
+.editor-checked::before,
+.editor-unchecked::before {
+  content: "";
+  position: absolute;
+  left: -21px;
+  top: 5px;
+  width: 15px;
+  height: 15px;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  cursor: pointer;
+}
+.editor-checked::before {
+  content: "✓";
+  color: var(--on-accent);
+  background: var(--accent-solid);
+  border-color: var(--border-strong);
+  font-size: 12px;
+  line-height: 13px;
+  text-align: center;
+}
+.editor-checked {
+  text-decoration: line-through;
+  color: var(--text-secondary);
+}
+.editor-checked:focus::before,
+.editor-unchecked:focus::before {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.editor-nested {
+  list-style: none;
+}
+.editor-image {
+  display: inline-block;
+  max-width: 100%;
+}
+@media (max-width: 767px), (pointer: coarse) {
+  /* Match the mobile editing surface: source highlights must wrap exactly like
+     the textarea, and placeholders must use the same text metrics. */
+  .editor-source-backdrop,
+  .editor-placeholder {
+    font-size: 16px;
+  }
+  .editor-input.markdown-content :is(p, code, pre) {
+    font-size: inherit;
+  }
+}
+/* Completion menus float at the typed @, # or ! (see AutocompletePopup): a
+   manual popover in the top layer, so dialogs and scroll containers never clip
+   them and opening, filtering or closing one never resizes the editor.
+   Placement sets top, left and max-height. Without popover support, z-index
+   keeps the fixed menu above dialogs (z-index 90). */
+.autocomplete-popup {
+  position: fixed;
+  z-index: 100;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  width: min(340px, calc(100vw - 16px));
+  max-height: 240px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-panel);
+  color: var(--text-primary);
+  box-shadow: 0 10px 35px var(--shadow-raised);
+}
+.autocomplete-help, .mention-empty, .tag-empty, .issue-reference-empty {
+  padding: 8px 12px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+/* Keep the instructions in view while scrolling a long list. */
+.autocomplete-help {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: inherit;
+  border-bottom: 1px solid var(--border);
+}
+.mention-option, .tag-option, .issue-reference-option {
+  padding: 8px 12px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.mention-option span, .issue-reference-option span { color: var(--text-secondary); font-size: 11px; }
+.mention-option[aria-selected="true"], .mention-option:hover,
+.tag-option[aria-selected="true"], .tag-option:hover,
+.issue-reference-option[aria-selected="true"], .issue-reference-option:hover { background: var(--surface-selected); }
+.issue-reference-chip { cursor: pointer; }
+.issue-reference-chip:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.hashtag-chip, .mention-chip, .markdown-content .issue-reference-chip, .markdown-content a[href^="mention:"] {
+  background: var(--accent-surface);
+  color: var(--accent);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-weight: 500;
+  text-decoration: none;
+  box-decoration-break: clone;
+}
+.editor-link-form {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+}
+.editor-link-form input {
+  min-width: 14rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 13px;
+  background: transparent;
+  color: inherit;
+}
+.editor-link-form button {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 12px;
+}

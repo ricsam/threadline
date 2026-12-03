@@ -1,0 +1,132 @@
+---
+title: Workspaces
+description: Separate projects and issue numbering, invite members, grant read, create-issue, or full access, and let project owners choose editors.
+---
+
+## Choose a workspace
+
+Use the workspace switcher to select where you work. Lists, projects, boards, references, pins and issue creation are scoped to that workspace. Canonical routes begin with `/w/SLUG`: projects use `/w/SLUG/projects/PROJECT`, boards append `/board`, and issues use `/w/SLUG/issues/NUMBER`.
+
+Each workspace has its own issue numbering. `!12` means issue 12 in the containing workspace, not issue 12 across the installation. Internal issue IDs remain globally stable keys for APIs and relationships; they are not display numbers. Moving between projects in the same workspace preserves both. Cross-workspace moves, parent/child relationships and duplicate links are not supported.
+
+## Discovery is not access
+
+**Public** workspaces are listed to signed-in users, but listing does not grant membership or access to projects/issues. **Hidden** workspaces appear only to their members and instance administrators. A discovered workspace with no membership has `role: null` in API results. Anonymous visitors do not gain application access through public listing.
+
+## Member permissions
+
+Workspace owners and administrators manage membership and permissions. Instance administrators can manage every workspace. A workspace must retain at least one workspace administrator; assigning an owner does not replace that requirement. Owners and administrators (including instance administrators) are also the only members who can [permanently delete published issues](/guides/issues#delete-an-issue); every member can delete their own drafts.
+
+### Workspace ownership
+
+A workspace can have one assigned owner, or no owner. In **Workspace settings → Workspace details and ownership**, a workspace or instance administrator can choose an existing member, transfer ownership to another member, or select **No owner assigned** and save. Ownership is independent of the Administrator/Member role: assigning it does not promote a member, and clearing it does not demote an administrator. Existing and new workspaces can remain ownerless without changing their administrator permissions.
+
+Owners have Full access to all current and future workspace projects and unlinked issues, regardless of their saved defaults or overrides. They can invite/add members and manage member/project permissions. Ownership alone does **not** allow changing workspace name/discovery, assigning or clearing ownership, changing workspace roles, editing/removing an existing workspace administrator, or changing the workspace's plugins. Those controls remain administrator-only; owners see workspace details and plugins read-only and no role-escalation controls. An owner who separately holds an administrator role keeps those administrator powers.
+
+The assigned owner's membership cannot be removed—even by an instance administrator or a bulk/global removal—until an administrator explicitly clears or transfers ownership. Transfer/clearing leaves that member's role, defaults and overrides intact; those grants apply again when owner access ends. Ownership never bypasses personal draft privacy or archived-project read-only rules, and it doesn't make the workspace owner a project's owner or editor, who alone manage its board (see [project owners and editors](#project-owners-and-editors)); like administrators, workspace owners can make themselves editors.
+
+The authorization model distinguishes four terms:
+
+- **Role:** workspace Administrator or Member; administrators manage membership.
+- **Permission:** an allowed action, such as Read or Create issues (`create-issue`); Full groups collaborative permissions.
+- **Scope:** the projects a permission grant covers—selected projects or all current and future projects.
+- **Policy:** an additional authorization rule, such as the issue-author or project-owner rules below. Authentication is signing in, not a permission.
+
+Each member has default permissions:
+
+- **None:** no default project access.
+- **Read:** view all published issues; no creation or edits to other people’s issues.
+- **Create issues** (`create-issue`): create issues, but view, edit, and comment only on issues you created.
+- **Read + create issues** (`read+create-issue`): view all published issues and create issues, but edit and comment only on your own.
+- **Full:** collaborative writes, subject to archive and other data rules. Includes project creation when used as the default.
+
+Specific projects can override the default with any of the five options, including **None** to deny access. The specific value replaces the default rather than adding to it: default Full plus project Create issues restricts that project to your own issues; default None plus a project grant grants access only there; default Full plus project None denies access to that project. **Inherit default** removes the override, which is different from None. Defaults apply to all current and future projects. Unlinked issues use the default access level. Workspace owners and administrators have full workspace access, unaffected by defaults or overrides, and so do a project's owner and editors on that project. Creator-only personal drafts still have no administrator bypass.
+
+An issue’s author can edit and comment on it while they retain access, even if their access is later reduced to Read. Removing access removes this author privilege too. Archived projects remain read-only. Other people’s comments can still only be edited/deleted by their author, the workspace owner, or an administrator. Moving your own issue requires creation rights at the destination; moving someone else’s requires Full access there. Linking issues requires editing rights to both endpoints.
+
+All memberships use these defaults and overrides; the only project-level roles are a project's owner and editors, below. There are no separate project visibility, sharing, or legacy-conversion settings. Older restrictions are migrated automatically without broadening existing access.
+
+## Project owners and editors
+
+Every project can have one **owner**, a member of its workspace, and any number of **editors**. The project page, its **About this project** dialog and the project cards name the owner and editors; **Project settings → Owner and editors** manages them. Whoever creates a project owns it.
+
+The owner and editors have Full access to the project, whatever their workspace default or project override says, and they alone change its shared board: they create, rename, reorder, remove and restore lanes, set lane triggers and save the board's default filters. Full-access members, workspace owners and administrators who are neither can't, though workspace owners and administrators can make themselves editors. Card placement follows issue editing rights; personal lane collapse/hide preferences remain available to everyone with project access. Archived projects stay read-only for everyone.
+
+The owner, and the workspace's owners and administrators (instance administrators included), decide who else edits the project:
+
+- **Requests for edit access.** A member who can see an active project but holds no role in it can choose **Request edit access** on the project page, with an optional message. The owner gets a notification with **Approve** and **Decline**; a project without an owner notifies the workspace's owners and administrators instead. Approving makes the member an editor. Either way the member gets a notification with the answer, and the request's notification shows the outcome to everyone who received it. Pending requests also wait in Project settings. A member can withdraw their request, and ask again after a decline.
+- **Editors.** In Project settings, the owner and workspace managers add any workspace member as an editor and remove editors; editors can stop being one themselves. A new editor gets a notification. An owner who doesn't manage the workspace can give a role only to members who can already see the project, so an administrator's **None** override is never undone by a project owner; workspace owners and administrators can add anyone.
+- **Ownership.** The owner can hand the project to another member, optionally staying on as an editor; workspace owners and administrators can also choose any member or leave the project without an owner. The new owner gets a notification.
+
+Roles belong to workspace members: leaving or being removed from the workspace ends a member's ownership (the project then has no owner), editor roles and pending requests there, and an invitation back restores none of them. Giving, deciding and removing roles needs a browser session: API keys can read owners and editors and ask for or withdraw their own request, but cannot decide requests or change editors or ownership.
+
+The project's **creator** is still recorded separately and immutably, as `creatorId`; it no longer grants anything by itself.
+
+## Shared-view permissions
+
+**Views** contains private and workspace-shared tables, boards and canvases. Invitations, member settings, and adding existing users expose two independent controls:
+
+- **View scope:** all current and future shared views, or only selected shared views. An empty selection means no shared-view access. Searching leaves hidden selections intact.
+- **View permissions:** Read only, or Read + write. Writing covers saved view settings/layout and card placement, not permissions on the underlying issues.
+
+Private views are owner-only and never selectable grants. Every response still filters issues using existing project/issue access. Workspace owners and administrators manage shared views; view creators retain control of their own views while workspace members. All views require current membership, including for instance administrators. Members can create private views; creating or sharing a workspace view requires all-views Read + write or workspace management rights.
+
+Single-member and invitation saves replace view scope/permission/selection together. Bulk editing offers an opt-in **Replace shared-view access** setting; otherwise existing view grants stay unchanged. Removal clears membership grants. Deleted or newly private views are removed from selections, including pending invitations, and making them shared again does not restore those selections.
+
+Migration 34 preserves the old private/shared board and private canvas content as views. Existing memberships and invitations get all-views Read + write, retaining historical shared-board access. New memberships and invitations default to no shared-view selections with Read only. Review existing grants if you want to restrict them after upgrade.
+
+## Plugins
+
+Each workspace owns its plugins, such as [Octomerge and GitHub](/guides/plugins). In **Workspace settings → Plugins**, workspace administrators, and instance administrators, who can administer every workspace, enable them, enter their credentials and map the workspace's projects. Owners see the settings and status read-only; members see only their effects, such as status badges and **Implement with Octomerge**. Administrators can enable a plugin for every member or only for [selected members](/guides/plugins#enable-a-plugin-for-selected-members): for everyone else it is as if it were off, and leaving the workspace removes someone from every plugin's selection. A workspace's plugin acts only on that workspace's projects and issues and has no effect elsewhere: other workspaces configure their own, and a new workspace starts with every plugin off. Instance **Administration** has no plugin settings. Migration 36 moved the earlier instance-wide plugin configuration to the workspaces that used it; see [upgrade to workspace plugins](/guides/plugins#upgrade-to-workspace-plugins).
+
+## Invite and manage people
+
+Open **Workspace settings** from the sidebar, or **Project settings → Manage workspace members**. Search members by name or email, then select **Edit permissions**. Both member editing (`/w/SLUG/settings/members/USER_ID`) and **Invite member** (`/w/SLUG/settings/invitations/new`) have dedicated, bookmarkable pages—not modals. Search projects to find overrides; hidden search results keep their selections. The page scrolls normally on desktop and mobile, with no tiny nested permission list. Save explicitly, or go back to workspace settings; navigation warns before discarding unsaved changes. A saved confirmation remains visible if a subsequent workspace refresh fails, with a refresh-only retry.
+
+A workspace owner or administrator invites an email address with default project permissions, optional project-scoped overrides, and explicit shared-view scope and read/write permissions. Invitations are pending grants, not local-account creation or password-reset links. They are applied when the server can verify that the signed-in account owns the matching email. OIDC requires verified email; local accounts are provisioned by the instance administrator. Do not assume an email notification was sent: share the installation's sign-in instructions separately.
+
+Pending invitations can be updated or revoked. Existing members are changed through member settings, not reinvited; invitations do not silently escalate an existing membership. Removing a member removes their workspace access, but cannot retract data already copied or downloaded. Membership edits replace the project-override list, so retain every override you intend to keep.
+
+## Bulk membership and project changes
+
+**Workspace settings → Members** supports checkbox selection, search, Select visible, and Clear selection. Search does not clear hidden selections; the selected count includes them. **Bulk membership changes** updates selected members' workspace role, default permissions, and any selected project overrides, or removes them from the workspace. Leave unchanged preserves a field. Unlike the single-member editor, bulk project changes patch only the named projects; unrelated overrides remain intact.
+
+Use **Add existing users** to add multiple registered accounts immediately by exact email, separated by commas or new lines. Existing memberships are preserved; an unknown email rejects the whole operation. Use **Invite member** instead for people who have not registered. Workspace administrators do not gain the global account directory.
+
+**Project settings → Project people** lists workspace members, including people without access, with their effective project permission and whether it comes from inheritance, an override, workspace ownership, or an administrator role. Select people and choose project permissions to add/change access. **None** denies project access; **Inherit workspace default** removes the override and may restore access. Archived projects' permissions can still be managed. Workspace membership itself is managed in Workspace settings.
+
+Each bulk request is atomic: either all selected memberships change or none do. Update/removal requires all selected memberships to exist. Removing/demoting every administrator is rejected, including when they are all selected in the same batch. Removal clears project overrides but does not delete accounts or authored content. Review the confirmation before applying. A successful write followed by a refresh failure offers **Retry refresh**, not another save.
+
+Batches support up to 100 people, 100 workspaces for instance administrators, 1,000 membership pairs, and 1,000 project overrides. System administrators retain implicit Full access even without membership; workspace owners and administrators retain Full access within their workspace. Defaults and overrides do not restrict that access. Owners cannot select administrator members for bulk edits, and workspace role changes remain administrator-only. Personal draft, archive, and creator-only policies still apply.
+
+## Creation and instance administration
+
+Instance administrators can create workspaces and see hidden ones. The instance setting **Allow user workspace creation** (initially enabled) (`allowUserWorkspaceCreation`) controls whether ordinary signed-in users can create them too. A creator becomes the workspace administrator with Full access. Choose a unique lowercase hyphenated slug at creation; renaming the workspace does not change its slug. Workspace or instance administrators can edit workspace name and public/hidden listing afterward; ownership alone does not permit those changes.
+
+Workspace management, invitations, plugin settings and this instance setting require a browser session. API keys, even write keys, cannot administer them. Read keys may discover workspaces with `GET /api/workspaces`. See [API access](/development/api-access), [CLI](/guides/cli) and [MCP](/guides/mcp) for scoped integration calls.
+
+## Upgrade to project owners
+
+Release 0.51.0 runs **migration 40** after schema 39. Each project's owner becomes its creator if the creator is still a member of the project's workspace with Full permissions on the project (directly, as a workspace owner or administrator, or as an instance administrator): exactly the people who could manage its board before, who keep that right. Other projects start without an owner, and their requests for edit access go to the workspace's owners and administrators, who can assign one. No membership, default, override, board, issue or view changes; nobody gains access, and no project has editors yet.
+
+The migration also rebuilds the notifications table so that a notification can be about a project instead of an issue. Every existing notification keeps its ID, sequence, times, read state and events, and notification IDs are never reused. Clients see project notifications only when they ask for them with `include=projects`: the web app and Threadline CLI 0.7.0 do; Threadline for macOS and earlier CLI versions don't, and keep working unchanged. Back up the complete data directory before upgrading. An older application doesn't know owners and editors (editors would lose their access, and lanes would again follow creators), so recovery restores the matching pre-upgrade backup with its image, never an image-only rollback.
+
+## Upgrade to workspace ownership
+
+Migration 31 adds an optional workspace owner without assigning one automatically or changing any existing membership, permission default, or project override. Existing workspace administrators retain their powers. Administrators can assign an owner after upgrade from the member list in Workspace settings; removing an owner requires clearing/transferring ownership first. Back up the data directory before upgrading, and restore a matching backup rather than running an older application against an owned workspace.
+
+## Upgrade to Default
+
+Migration 22 creates **Default** (`default`) and places existing projects/issues there, keeping internal IDs, display numbers, content, comments, boards and relationships. Existing memberships and effective access are retained through migration 27. New workspaces have independent number sequences. New ordinary accounts require invitations to join existing workspaces, including a publicly listed Default; local-account creation or OIDC sign-in does not automatically grant Full access. New instance administrators are enrolled as Default administrators and retain instance-wide management access. Review membership when onboarding through local accounts or SSO. Update bookmarks/integrations to canonical workspace-prefixed routes, and distinguish display numbers from stable IDs.
+
+Back up the complete data directory before upgrading. Rollback requires restoring the matching pre-upgrade backup, not simply running an older application against the migrated database.
+
+## Upgrade to workspace-only permissions
+
+Current source runs **migration 27** after schema 26. It preserves each existing member's effective access to every current project, including archived projects, and leaves workspace defaults, unlinked-issue access, memberships, pending invitations, issue content, IDs, history, boards, and pins unchanged. Older private-project denials become explicit **None** overrides. Existing overrides already took precedence and are preserved. Owner/shared users keep the access they previously had; nonmembers do not gain membership. Administrator access and creator-only draft privacy remain unchanged.
+
+The migration then removes `projects.visibility`, `projects.ownerId`, `project_members`, and `workspace_members.legacyAccess`. Project creation now accepts name, optional slug, and description only; old visibility/sharing fields are rejected. `/api/projects/:slug/access` is removed. Member updates no longer accept `convertLegacyAccess`, and member responses no longer include `legacyAccess`. Use workspace member/invitation APIs and project overrides instead. Saved board defaults are now managed by the immutable project creator with Full access, matching lane management; existing defaults remain saved. A historical owner different from the creator no longer has that separate right. (Migration 40 later adds today's transferable project owners, starting from those creators; see [upgrade to project owners](#upgrade-to-project-owners).)
+
+New ordinary accounts are **not** automatically enrolled in Default, even when it is public. Invite them explicitly; their invitation grants are applied after verified sign-in. Existing memberships are not removed. New projects follow current workspace defaults and overrides—there is no ongoing private-project flag.
+
+Before upgrading, stop writes and take a consistent backup of the entire `DATA_DIR` with its settings key and matching old application image. The migration is transactional and runs once; verify schema **27**, SQLite integrity/foreign keys, record counts, known private-project denials, owner/shared-user access, pending invitations, and draft/attachment privacy before resuming writes. No new deployment values are required. Old binaries cannot use the removed schema: rollback requires restoring the pre-upgrade data with its matching old image, not an application-only downgrade.

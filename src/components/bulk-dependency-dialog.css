@@ -1,0 +1,6 @@
+.bulk-dependency-dialog { min-width: 0; }
+.bulk-dependency-dialog input[type=radio] { width: auto; flex: 0 0 auto; }
+.bulk-dependency-dialog .bulk-tag-option.is-linked { cursor: default; }
+.bulk-dependency-dialog p, .bulk-dependency-dialog .btn { overflow-wrap: anywhere; white-space: normal; }
+.bulk-dependency-chosen { display: flex; flex-wrap: wrap; gap: 6px; }
+.bulk-dependency-chosen .btn { max-width: 100%; text-align: left; }

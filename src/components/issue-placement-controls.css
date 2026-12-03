@@ -1,0 +1,108 @@
+.issue-placement-controls {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+.issue-placement-pickers {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.issue-placement-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: min(210px, 100%);
+  min-height: 26px;
+  height: 26px;
+  padding: 0 7px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 5px;
+  background: var(--surface-subtle);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+.issue-placement-trigger > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.issue-placement-trigger > svg {
+  flex-shrink: 0;
+}
+.issue-placement-trigger .placement-icon {
+  color: var(--text-muted);
+}
+.issue-placement-trigger .placement-chevron {
+  color: var(--text-muted);
+  margin-left: -1px;
+}
+.issue-placement-trigger:hover:not(:disabled),
+.issue-placement-trigger[data-state="open"] {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+.issue-placement-trigger:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.issue-placement-trigger:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.issue-placement-popover {
+  z-index: 80;
+  display: grid;
+  gap: 12px;
+  width: 320px;
+  max-width: calc(100vw - 24px);
+  max-height: var(--radix-popover-content-available-height);
+  overflow: auto;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-panel);
+  color: var(--text-primary);
+  box-shadow: 0 12px 32px var(--shadow-raised);
+  box-sizing: border-box;
+}
+.issue-placement-popover label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+}
+.issue-placement-popover select {
+  width: 100%;
+  min-width: 0;
+  font-weight: 400;
+}
+.issue-placement-popover p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.issue-placement-controls .error,
+.issue-placement-warning {
+  flex-basis: 100%;
+  margin: 4px 0 0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.issue-placement-warning {
+  color: var(--status-warning);
+}

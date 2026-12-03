@@ -1,0 +1,29 @@
+.theme-picker {
+  display: flex;
+  justify-content: flex-end;
+}
+.theme-picker-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface-panel);
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.theme-picker-trigger:hover,
+.theme-picker-trigger[data-state="open"] {
+  background: var(--surface-hover);
+}
+.auth-card > .theme-picker {
+  margin-top: 24px;
+}
+.standalone-create-header .theme-picker {
+  justify-content: flex-start;
+}
+@media (pointer: coarse) {
+  .theme-picker-trigger { min-height: 44px; }
+}

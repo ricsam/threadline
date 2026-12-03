@@ -1,0 +1,164 @@
+---
+title: Plugins and Octomerge
+description: Configure first-party integrations, launch implementation work and follow shared sessions from Threadline.
+---
+
+## First-party plugins
+
+Threadline includes integrations compiled into the application. There is no plugin marketplace, runtime package installation or third-party code loading. A generated form supports text, URLs, selections, secrets and per-project mappings.
+
+## Workspaces own their plugins
+
+Each workspace enables and configures its own plugins under **Workspace settings → Plugins**. Workspace administrators change them; instance administrators can too, because they can administer every workspace. The workspace owner sees the settings and status read-only, and members see only their effects, such as status badges and **Implement with Octomerge**. A plugin can be enabled for every member of the workspace or only for [selected members](#enable-a-plugin-for-selected-members). Instance **Administration** has no plugin settings.
+
+A plugin enabled in one workspace has no effect in another. Its credentials, settings, project mappings, links, feed and background automation belong to that workspace and act only on that workspace's projects and issues: a project mapping can name only the workspace's own projects, and work items or closing references that name another workspace's issues are ignored. Two workspaces can follow different Octomerge teams or use different GitHub tokens, or the same ones configured separately.
+
+Secret fields are encrypted at rest with `SETTINGS_ENCRYPTION_KEY`. Saved secrets are never returned to the browser: a presence indicator shows whether one exists, and leaving the field blank keeps it. Back up the complete `DATA_DIR` and preserve its encryption key together. Migration 19 adds plugin settings, external-link and key-value-state tables without changing existing issues, boards, credentials or timestamps. Plugins begin disabled. Restore the pre-upgrade backup for rollback.
+
+### Enable a plugin for selected members
+
+A plugin the workspace enables is for every member of the workspace unless an administrator chooses otherwise. Each plugin's settings card has **Who gets PLUGIN**:
+
+- **Every member of this workspace**: how every plugin starts, and how every configuration saved before this choice existed stays.
+- **Only selected members**: a searchable list of the workspace's members to check, such as only yourself while you try a plugin out before everyone else sees it, or the people who work with Octomerge.
+
+Save the plugin's settings to apply the choice. For members it is not enabled for, the plugin is as if the workspace had it off:
+
+- No **Implement with Octomerge** or **Link Octomerge work** in issue details, the detail panel or board card menus, and none of its badges: no Octomerge session badges, and no GitHub pull-request badges in issue details, board cards, tables, canvases and hover previews. When GitHub is not enabled for someone but Octomerge is, they see Octomerge's record of a pull request instead, as when GitHub is off.
+- `GET /api/plugins` leaves the plugin out, so `threadline plugin list` shows it as not enabled and its [CLI commands](#plugin-commands-in-the-cli) refuse to run; [MCP](/guides/mcp#plugin-tools) leaves its tools out unless it is enabled for them in another of their workspaces; and its routes refuse them, such as **The Octomerge plugin is not enabled for you in this workspace**.
+
+The plugin's background work still serves the whole workspace: Octomerge keeps following its team's feed, and GitHub keeps linking pull requests and closing mapped issues when they merge, which everyone who can read those issues sees in their history. Someone selected later sees every link recorded meanwhile.
+
+Only current members of the workspace can be selected, and leaving the workspace removes someone from every plugin's selection, so inviting them back does not restore it. Instance administrators who are not members see a plugin only while it is enabled for every member. A selection of no one hides the plugin from everyone while it keeps running; choosing **Every member** again clears the selection. Changing who gets a plugin saves its other settings with it, like any save: it runs the plugin's settings check (Octomerge checks its team key), restarts its background work, and binds GitHub automation to the administrator who saved. The owner sees the selection read-only; API keys can neither read nor change it.
+
+### Upgrade to workspace plugins
+
+Migration 36 moves plugin settings, encrypted credentials and state from instance-wide tables into per-workspace tables. The earlier instance-wide configuration goes to the workspaces it applied to:
+
+- **GitHub** goes to each workspace whose projects it maps, with only that workspace's mappings, or to Default when it maps none.
+- **r5d**, which acted in every workspace, goes to Default and to each workspace whose projects it maps or whose issues have manual r5d links, again with only that workspace's mappings.
+
+Every copy keeps the saved credentials and the enabled setting, so each receiving workspace's administrators can then use those credentials for their workspace's own mappings; where that is not intended, enter different credentials or disable the plugin there. State about an issue or project, such as manual r5d links, GitHub merge receipts and pull-request refresh times, moves to that issue's or project's workspace; plugin-wide state, such as the r5d feed and the GitHub automation actor, is copied to each workspace that receives the plugin. All other workspaces start with plugins off; their administrators configure their own. After upgrading, check **Workspace settings → Plugins** in each workspace. Existing links, issues, boards and timestamps are unchanged.
+
+The migration drops the instance-wide tables, so an older application cannot start against the migrated database. Back up the complete stopped-writer `DATA_DIR` and its encryption key first; rollback means restoring that backup with the matching older image.
+
+## GitHub
+
+The **GitHub** plugin links merged resolving pull requests and closes mapped Threadline issues of its workspace. It does not import or synchronize issues or boards, change issue bodies or board placement, or write to GitHub. See [GitHub pull-request linking and closure](/guides/github) for credentials, project mappings and closing-reference syntax.
+
+## Configure Octomerge
+
+[Octomerge](https://octomerge.dev) is r5d's product name; `https://r5d.dev` is its legacy address. Threadline's plugin for it keeps the ID `r5d`: its MCP tools (`r5d_…`), API paths, settings and stored data use that name. Its CLI commands are `threadline plugin otti …`, after Octomerge's CLI, and `threadline plugin r5d …` runs them too. The web app names the service **Octomerge**, or the plugin's **Display name**.
+
+1. In Octomerge, open your team's **Integrations** page at `https://octomerge.dev/t/YOUR-TEAM/integrations`. A team administrator creates a **team API key**. This is a read-only key for that team's shared work, not a personal API key.
+2. In Threadline, open the workspace's **Workspace settings → Plugins** as a workspace administrator, find **Octomerge** and enable it.
+3. Set **Octomerge base URL** (normally `https://octomerge.dev`, the default), **Team URL name** (the URL segment, not its display name) and **Team API key**.
+4. Optionally set **Display name**, up to 40 characters: what this workspace calls the service in buttons, menus, dialogs, badges, settings and messages. Blank shows **Octomerge**. See [below](#display-name).
+5. Optionally set **Launch prompt** (up to 2,048 characters) to prefill Octomerge's first message for every issue. Use `{url}` for the issue's canonical `/w/WORKSPACE/issues/NUMBER` URL, exactly as sent in the launch work item. Each occurrence is replaced in one pass; all other text stays literal, including unknown placeholders and angle-bracket text. This setting is readable by every member of the workspace: **do not include secrets**.
+6. Optionally add **Project mappings**: select one of the workspace's projects, enter its git remote (for example `https://github.com/acme/api.git` or `git@github.com:acme/api.git`) and default branch (for example `main`). Launches start a branch from them, and `threadline plugin otti project` in a checkout of that remote tells people and agents which project it belongs to.
+7. Save. When enabled, Threadline checks the key against that team's API before accepting the settings.
+
+For example, this launch prompt substitutes only `{url}`, keeping the backticks and `<Full GitHub PR URL>` literal:
+
+```text
+Implement issue {url} in a new PR and add a `Closed by <Full GitHub PR URL>` comment to the issue when you are done
+```
+
+A blank or whitespace-only prompt, or an existing configuration with no prompt, sends no `prompt` in the launch payload. Octomerge keeps its built-in `Implement <url>` message. Users can still edit the prefilled message in Octomerge before starting. The setting applies to the whole workspace; per-project prompts are not supported.
+
+Changing the base URL or team requires entering the team key again, preventing an old credential from being sent accidentally to another service. Use HTTPS. HTTP is accepted only for localhost in non-production development with the existing `ALLOW_INSECURE_OIDC=true` option; it is not a production bypass. Requests never follow redirects with credentials.
+
+Sharing is not a plugin setting. Any previously saved **Default share** is ignored; you decide for each launch in Octomerge. The saved team key, project mappings and feed state are preserved.
+
+Only non-secret settings reach the browsers of the workspace's members. A project's repository mapping is exposed only to users who can read that project. The team key stays on the Threadline server.
+
+### Display name
+
+The web app names the service as the workspace calls it: its **Display name**, or **Octomerge** when that is blank. It appears in the plugin's settings (its heading, **Octomerge base URL**, **Enable Octomerge**, **Save Octomerge settings**), the **Implement with Octomerge** and **Link Octomerge work** buttons and menu items, the **Link Octomerge work** dialog, badges such as **Octomerge · Running** and their session menus, titles of unnamed work (**Octomerge session**, **Octomerge branch**) and the plugin's messages, such as "Octomerge rejected the team API key" and the refusal of a session that is not shared with the team, which agents also get from the API, MCP and the CLI. Each workspace names its own service, and saving a new name updates them all; open pages follow within about 10 seconds.
+
+The name is a public setting, readable by every member of the workspace, and changes no identifier: the plugin ID `r5d`, the names of the `r5d_…` MCP tools, API paths, settings keys and stored data keep r5d. The MCP tools' descriptions and the CLI's `plugin otti` commands always say Octomerge. Saving accepts up to 40 characters; line breaks and runs of spaces show as one space.
+
+## Implement an issue
+
+Open an issue or its desktop detail panel and select **Implement with Octomerge**, or choose it from a board card's kebab menu ([details](/guides/board#implement-or-link-work-from-a-card)). Your browser creates and opens a launch URL with:
+
+- The saved issue title, canonical `/w/WORKSPACE/issues/NUMBER` Threadline URL and bounded Markdown snapshot, including comments with author names and dates. Unsaved editor changes are not sent. From a board card, the saved issue and comments are read when you open the menu.
+- A new `issue/WORKSPACE/NUMBER-title-slug` branch from the mapped default branch and the project's mapped remote, when configured.
+- The configured launch prompt with `{url}` filled in, if non-blank.
+- A proposal to share with the configured team, with **All sessions on the branch** preselected, including when no project mapping is configured.
+
+Without a mapping, Octomerge asks you to choose a project. Octomerge presents **Check before starting**; nothing starts until you confirm. When there is no existing share, choose the team and scope there, or choose not to share. Branch sharing also covers later sessions on that branch and the pull request's link to its team page. If an existing branch or project share already covers the session, the dialog shows how it is shared and links to the team's **Members and shares** settings (`/t/TEAM/members`), where the share owner or a team admin can revoke it; launching adds no share. For a new branch, only an existing project share applies. Review the content and sharing before confirming, especially for a project with restricted workspace permissions or a personal draft. Launching transfers the snapshot to Octomerge when you confirm there; the fragment is not sent to Threadline's server. Sharing with a team may expose that snapshot to the team's members, even if they cannot read the original issue in Threadline.
+
+Launch work-item IDs include the workspace (`host#workspaceSlug#number`) so equal display numbers in different workspaces remain distinct. Snapshots are limited to 100,000 characters, so long discussions can be truncated. The canonical issue URL remains available for full context. This action does not create a session directly through an API key.
+
+The work item also describes how Octomerge shows the issue on the session: `label` (`WORKSPACE!NUMBER`, where there is room), `shortLabel` (`!NUMBER`, in compact rows), `title` and `icon` (`issue`). Octomerge renders these as given and needs no Threadline-specific code. Releases from before these attributes ignore them and read `source`, `id` and `kind`, which Threadline still sends; Threadline itself recognizes its issues by the canonical URL alone.
+
+## Link existing work
+
+Select **Link Octomerge work** in issue details or the desktop detail panel, or **Link Octomerge work…** in a board card's kebab menu, then paste a session or branch URL copied from the Octomerge pages of the team the workspace's plugin follows; the field's example shows that team's address. The work must already appear in that team's shared-session feed. Private work, another team's URLs and arbitrary external links are rejected; wait for synchronization if a share was just added. No session is started, sharing is not changed, and no issue snapshot is sent to Octomerge.
+
+Manual links require permission to edit the issue, an active (not archived) project and the plugin enabled for you. They persist across page refreshes and server restarts. The dialog lists saved manual links and lets you remove them individually. Removing a manual link does not remove automatic associations from launch work items. A session link shows that session and its shared sub-sessions, wherever they work, so linking a session on a busy branch such as `main` does not pull in the branch's other sessions. A branch link shows every currently shared session on that branch, including later sessions.
+
+A revoked or unavailable target stops contributing activity. Its manual binding remains in the dialog, marked unavailable without a cached session title, so you can remove it or keep it for when sharing returns. Disabling the plugin hides its links; changing the workspace's configured service URL or team clears that workspace's old feed and manual bindings.
+
+## Link work from an agent
+
+While the Octomerge plugin is enabled for you in a workspace you belong to, Threadline's [MCP endpoint](/guides/mcp#plugin-tools) offers three more tools, named after the plugin's ID, so an agent can link the session it works in:
+
+- `r5d_links_get` reads an issue's manual links, the badges it shows and the service and team its workspace's plugin follows (`r5d.baseUrl`, `r5d.team`). Each badge's `r5d.serviceName` is what the workspace calls the service.
+- `r5d_link_add` links a session by `sessionId` (an agent passes its own `OTTI_SESSION_ID`, or `R5D_SESSION_ID` in older shells) or a session or branch by `url`. It returns the manual links, the issue's badges and `workItem`: the badge attributes Octomerge uses to show the issue on the session (`url`, `label`, `shortLabel`, `title`, `icon`).
+- `r5d_link_remove` removes a manual link by the same `sessionId` or `url`.
+
+The same rules apply as in the dialog: the agent's key needs write scope and permission to edit the issue, the issue's workspace must have the Octomerge plugin enabled for the key's user, and Threadline sees the session only once it is shared read-only with that workspace's team (the session itself, its branch or its project). A session shared moments earlier is awaited for up to 15 seconds. Linking does not change sharing, and the agent's personal API key grants nothing in Octomerge. The tools keep r5d, the plugin's ID, in their names; their descriptions say Octomerge and `OTTI_SESSION_ID`.
+
+An agent with the [CLI](/guides/cli#link-octomerge-work-from-an-agent) does all of it in one command, `threadline plugin otti link 12 --share`: it shares the session it runs in read-only with the workspace's team (with `otti`, only once it has checked that the link can be made), links the session to the issue, and adds the issue to the session's work items in Octomerge, so Octomerge shows the issue on the session. Without `--share` it links work that is already shared, and `threadline plugin otti unlink 12` removes the link and the work item again. `otti` is Octomerge's CLI, which agents' shells from before 2026-11-20 call `r5dctl`; the Threadline CLI runs whichever it finds, `otti` first. The same tools are also available as `threadline run-mcp-tool r5d_link_add "{\"number\": 12, \"sessionId\": \"$OTTI_SESSION_ID\"}"`.
+
+## Plugin commands in the CLI
+
+Plugins add [CLI commands](/guides/cli#plugin-commands) under `threadline plugin PLUGIN`, which work while the plugin is enabled for you in the selected workspace; `threadline plugin list` shows which plugins are. Besides `link`, `unlink` and `links`, both plugins answer which Threadline project a repository belongs to: `threadline plugin otti project` and `threadline plugin github project` match the remotes of the git checkout in the current directory, or a remote given as an argument, against the plugin's project mappings, and `mappings` lists them. The CLI reads the mappings with the user's own key from the public settings that members' browsers read, so it sees only mappings of projects the user can read.
+
+## Follow progress
+
+Threadline shows a session's status only while it is shared with the team the workspace's plugin is configured for. If you choose not to share with that team, or existing shares cover only another team, Threadline cannot follow the session. The Octomerge launch dialog warns when the linked team is not covered.
+
+Each workspace with the Octomerge plugin enabled long-polls its team's read-only event feed from the server. It initially lists shared sessions, remembers the cursor, deduplicates events and only applies newer status versions. A `session.updated` event replaces a shared session's work items and name when they change without a new status. Expired event history triggers a fresh list. No incoming webhook or public Threadline URL is needed for this feed.
+
+A session's work items associate it with the issues of the workspace whose canonical `/w/WORKSPACE/issues/NUMBER` URL on this deployment they name; their other fields, including any `source`, do not matter, and items naming another workspace's issues are ignored. How a work item or link is shown depends on what it names:
+
+- **One badge per branch** for branch links and for sessions started from a launch link, which Octomerge creates on a branch for the issue. A branch badge reflects all its currently shared sessions, so a completed launch session does not hide work continuing in another session or sub-session on the branch.
+- **One badge per session** for session links and for work items on any other session, such as an agent on `main` that attached the issue. A session badge reflects the session and its shared sub-sessions.
+
+Work that another badge of the issue already shows gets no badge of its own: a session on a linked branch, or a sub-session of a linked session. Badges appear in issue details, board cards and issue tables; in board cards and tables they name the service and the status, such as **Octomerge · Running**. Use the badge's chevron/count button to open a keyboard-accessible menu of session names and individual statuses. Sub-sessions are labeled inside the menu rather than becoming extra badges.
+
+Statuses include provisioning, running, waiting for input, completed, failed, stopped and idle. Branch status prioritizes active work over finished sessions. Pull-request events add a link with open, merged or closed state. Revoking a share removes its activity and links no longer associated with shared work. After expired event history, the session list repairs activity; known pull-request links remain only for surviving sessions. The list does not include current pull-request state, so a missed pull-request change needs a later review-request event to update its badge.
+
+When GitHub and Octomerge both report the same GitHub pull request, Threadline shows one PR link using the GitHub plugin's title and status. The separate Octomerge session badge and links to other PRs remain visible. If GitHub has no link for that PR or is disabled, the Octomerge review link is shown instead.
+
+External links follow current issue access exactly: workspace defaults and project overrides (including explicit None) govern published content; creator-only personal draft privacy still applies even to administrators. A known session URL does not grant access to the Threadline issue. Opening the Octomerge link requires access to its team separately.
+
+The browser refreshes link status without saving or replacing unsaved issue/comment edits. Disabling a plugin stops its task and hides its links; re-enabling it resumes synchronization. Enabling it for selected members only hides its links from the others; its task keeps running. Changes to settings restart the task. A rejected key or missing team stops polling and displays an error in the workspace's plugin settings. Correct the settings and save to restart. Temporary network errors retry with backoff.
+
+## Pull-request badges
+
+Pull requests linked by the [GitHub plugin](/guides/github) and those Octomerge reports for an issue's sessions use one badge style, after the issue's Octomerge session badges, in board cards, issue tables, canvas cards, issue details and hover previews:
+
+- Each badge shows the pull request's GitHub number and a state icon: open, draft, merged or closed, such as `#243` with the merge icon. Other states use the pull-request icon. Its color follows the state, and hovering it shows `owner/repository#number`, the title and the state.
+- When an issue's pull requests are in more than one repository, badges name the repository (`api#7`, or `owner/repository#7` when the owners differ too). A pull request on a host other than GitHub shows **PR**.
+- Issue details add each title, as do hover previews of issues with up to three pull requests. The GitHub plugin titles its links with the pull request's own title; links saved by earlier releases take their titles on the next poll.
+- Badges are ordered by repository, newest first.
+
+An issue with more than three pull requests shows one badge instead, such as **20 PRs · 2 open**: the count, and how many are in the most active state when that is not all of them. Like the Octomerge session badge, it opens a keyboard-accessible menu: the pull requests by repository, each with its number, title and state. Choosing one opens it on GitHub in a new tab; Ctrl/Cmd-click and Shift-click open it in a background tab or new window without selecting the card or row underneath. In the expanded issue panel, this menu and the Octomerge session menu open inside the panel: the first Escape closes the menu and the next collapses the panel. Hover previews have no menus, so they list every pull request as a numbered badge.
+
+## Developing an integration
+
+Browser-safe metadata and declarative fields live in `shared/plugins.ts`. Server implementations and the `PluginService` runtime live in `server/plugins/`; browser action handlers live in `src/plugins/`; CLI commands live in `cli/plugins/`. Add compiled modules to these registries, never remote executable code.
+
+Each workspace that enables a plugin runs its own instance with that workspace's settings, for all of its members or for selected ones; the runtime applies the selection to everything a person sees (public settings, links, MCP tools and the plugin routes it provides), not the definition. A server definition can validate settings, declare public fields, subscribe to post-commit issue created/updated/closed/reopened, comment created and card moved events of its workspace's issues, and run a background task using its abort signal. Its context names the workspace (`workspaceId`) and provides that workspace's key-value state, issue lookups and HTTP(S)-only external-link writes, all limited to the workspace's own issues. Hooks run after committed changes; failures are isolated and logged without credential details. Failed mutations and no-ops emit no hooks. Tasks must honor cancellation and use their context for guarded state access.
+
+A plugin's `name` is what people call it, and its description and field labels and descriptions write it as `{name}`. A definition whose service a workspace can rename gives `displayName(values)`, as the r5d plugin does with its **Display name** setting: settings then show that name, and the context's `name` carries it for the plugin's messages. Field `placeholder` and `maxLength` shape the generated form, and saving enforces `maxLength`.
+
+A definition can also contribute MCP tools (`mcpTools`) and a sentence for the MCP server instructions (`mcpInstructions`). They are offered while the plugin is enabled for the caller in a workspace they can enter, after the core tools; write tools only to read-and-write keys. Tool names start with the plugin ID and an underscore (`r5d_link_add`), are checked at startup and can never replace a core tool. A tool receives its validated input and a context with the same access as a core tool: Threadline's REST API through the caller's key and selected workspace (`rest`), plus `resolveIssue`, `issueUrl` and `workspaceSlug`. REST remains the only place that authorizes and changes data, so a plugin adds REST routes for anything new and exposes them as tools; those routes refuse workspaces whose plugin is off, or not enabled for the caller.
+
+A plugin's CLI module (`CliPlugin` in `cli/plugins/types.ts`, registered in `cli/plugins/index.ts`) contributes commands, `threadline plugin PLUGIN COMMAND`, each with its argument spec, usage checks and a handler. Before a handler runs, the CLI reads `GET /api/plugins` for the selected workspace and refuses the command when the plugin is not enabled there for the caller; the handler gets the plugin's public settings and the deployment's canonical origin, and reaches data through REST with the caller's key, like the CLI's other commands. Command names are checked when the CLI loads. A command that needs no settings (`needsSettings`) also runs against servers before 0.50.0, which keep `/api/plugins` from API keys.
+
+[MCP](/guides/mcp) lets an authorized agent read and mutate Threadline issues. Configuring the Octomerge plugin does not grant any agent MCP access; it only adds the r5d tools for agents that already have a key.

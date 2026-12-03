@@ -1,0 +1,56 @@
+.board-settings-fields { min-width: 0; }
+.board-automation {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.board-automation p { margin: 0; }
+.board-automation-warning {
+  padding: 12px;
+  border: 1px solid light-dark(#dfc68e, #6f5934);
+  border-radius: 8px;
+  background: light-dark(#fff9ed, #2e281c);
+  font-size: 13px;
+}
+.lane-trigger-section {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  min-width: 0;
+}
+.lane-trigger-section summary { cursor: pointer; overflow-wrap: anywhere; }
+.lane-trigger-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.lane-trigger-action {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.lane-trigger-comment { display: grid; gap: 6px; min-width: 0; }
+.lane-trigger-action-heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.board-automation label { display: grid; gap: 6px; min-width: 0; }
+.board-automation .checkbox-option { display: flex; }
+.board-automation input, .board-automation select, .board-automation textarea { min-width: 0; max-width: 100%; width: 100%; }
+.board-automation input[type="checkbox"] { width: 16px; }
+.board-automation .btn { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.project-sync-editor { border-top: 1px solid var(--border); padding-top: 20px; }
+.project-sync-source { display: grid; gap: 12px; min-width: 0; border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+.project-sync-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.project-sync-heading h4 { margin: 0; overflow-wrap: anywhere; min-width: 0; }
+.board-automation .project-sync-mapping { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: center; overflow-wrap: anywhere; }
+.project-sync-mirrors { display: grid; gap: 6px; min-width: 0; padding: 12px; border: 1px solid light-dark(#cfe0f5, #34506f); border-radius: 8px; background: light-dark(#f4f8fd, #1c2633); }
+.project-sync-mirrors ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.project-sync-mirrors li { margin: 0; overflow-wrap: anywhere; }
+.project-sync-mirrors svg, .lane-trigger-mirror svg { display: inline-block; vertical-align: -2px; }
+.lane-trigger-mirror { margin-top: 8px; overflow-wrap: anywhere; }
+@media (max-width: 520px) {
+  .board-automation .project-sync-mapping { grid-template-columns: minmax(0, 1fr); }
+  .lane-trigger-section, .lane-trigger-action { padding: 10px; }
+}

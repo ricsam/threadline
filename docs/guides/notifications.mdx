@@ -1,0 +1,55 @@
+---
+title: Notifications
+description: Hear about mentions, changes and comments on the issues you are mentioned in, and requests for edit access to your projects, in the browser and on your Mac.
+---
+
+Threadline tells you when work you are part of moves. You take part in an issue when someone mentions you in its body or in any of its comments; those people appear in the issue's **Tagged users**. There is no separate subscription and no assignee: being the issue's author alone does not notify you. To follow an issue, mention yourself in it.
+
+## What notifies you
+
+| Activity | Who is notified |
+| --- | --- |
+| A new issue, comment or edit mentions you | You, as a **mention** |
+| A draft that mentions you (in its body or a comment) is published | Everyone it mentions |
+| An issue you are mentioned in gets a comment | Everyone mentioned in it |
+| An issue you are mentioned in is edited, closed, reopened, moved to another project or project-board lane, or gets a new deadline | Everyone mentioned in it |
+| A comment is edited | Only people the edit newly mentions |
+| Someone asks for edit access to a project | Its owner; for a project without an owner, the workspace's owners and administrators |
+| Your request for edit access is approved or declined | You |
+| You are made an editor or the owner of a project | You |
+
+Your own actions never notify you, including mentions of yourself. Reordering cards within a lane, deadlines that change only because a parent issue's deadline changed, deleted comments and personal drafts notify nobody. Changes made by lane actions, the GitHub plugin and agents using the [API or MCP](/guides/mcp) notify people exactly like changes made in the browser.
+
+Notifications follow issue permissions. People who cannot read an issue are not notified, and permissions are checked again every time you open your notifications: if you lose access to an issue or leave its workspace, its notifications disappear until you regain access. Notifications about a project follow project permissions the same way.
+
+## The bell
+
+**Notifications** in the navigation shows a bell and your unread count from all your workspaces. On wide screens it opens your latest notifications beside the navigation; in the navigation drawer on phones it opens the **Notifications** page. When the navigation is closed, its reopen button shows a dot while anything is unread.
+
+Each notification names the person and what they did, such as **Alice closed !12 as not planned**, followed by the issue title, the newest comment (or the mentioning text), when it happened, and its project. Notifications from other workspaces also name their workspace. Unread notifications are marked with a dot.
+
+- Select a notification to open its issue. **Opening an issue reads its notifications**, in full-page details and in the side panel alike.
+- A request for edit access shows the requester's message and **Approve** and **Decline** buttons while you can decide it; selecting it opens the project's settings, where pending requests also wait. Once anyone answers it (or the requester withdraws it), the notification shows the outcome and is marked as read. Answers and new roles open the project.
+- Use the check button on a notification to mark it as read, or **Mark as unread** to keep it as a reminder.
+- **Mark all as read** clears every unread notification.
+- **All** and **Unread** filter the list. **View all notifications** opens the **Notifications** page, where **Load older notifications** pages further back.
+
+Counts and lists update within seconds, without reloading, while the tab is visible. Hidden tabs pause and catch up when you return to them. Reading notifications in one tab or on your Mac updates the others.
+
+### Grouping
+
+Activity by the same person on the same issue within ten minutes joins one notification while it is unread. Closing with a comment, for example, shows as **Alice closed !12** with her comment, and several quick comments as **Alice left 3 comments on !12**. Activity by someone else, after you read the notification, or later than ten minutes starts a new one. The most important part names the notification: a mention first, then publishing, closing or reopening, comments, project and lane moves, deadlines and edits.
+
+Each person keeps their newest 1,000 notifications; older ones are deleted. [Deleting an issue](/guides/issues#delete-an-issue) also deletes everyone's notifications about it. Notifications start with activity after the upgrade that added them: earlier activity creates none.
+
+## On your Mac
+
+The [macOS menu-bar app](https://github.com/ricsam/threadline/tree/main/macos) shows the same notifications about issues as native macOS notifications while it runs (notifications about project access appear only in the browser and the CLI), using the login of its composer. Click one to open the issue in your default browser; that also marks it as read there. Reading a notification anywhere removes it from Notification Center, and the menu-bar icon shows a dot while you have unread notifications. Turn this off under **Settings → Notifications** in the app, or for Threadline in **System Settings → Notifications**.
+
+## For integrations
+
+The same inbox is available through the REST API with a [personal API key](/development/api-access): read keys can list notifications and wait for changes, and read-and-write keys can mark them read. See [the API contract](https://github.com/ricsam/threadline/blob/main/docs/api-contract.md#notifications) for `GET /api/notifications`, the long-polling `GET /api/notifications/updates` and `POST /api/notifications/read`. Notifications about project access have no issue, so clients get them only when they ask with `include=projects`; `threadline notification list` (CLI 0.7.0 and later) does.
+
+<Note>
+Threadline does not send email or browser push notifications. Notifications reach you in an open Threadline tab and in the macOS app.
+</Note>

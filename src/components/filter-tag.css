@@ -1,0 +1,33 @@
+/* Clickable label tags toggle Tags filters; filtered tags stay highlighted. */
+.tag.tag-filter { cursor: pointer; }
+button.tag.tag-filter { margin: 0; line-height: inherit; text-align: left; }
+.tag.tag-filter:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+.tag.tag-filter:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+/* Included: solid accent. Excluded: danger colors and a strikethrough, so neither relies on color alone. */
+.tag.tag-filter-include,
+.tag.tag-filter.tag-filter-include:hover {
+  background: var(--accent-solid);
+  border-color: var(--accent-solid);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.tag.tag-filter.tag-filter-include:hover {
+  background: var(--accent-solid-hover);
+  border-color: var(--accent-solid-hover);
+}
+.tag.tag-filter-exclude,
+.tag.tag-filter.tag-filter-exclude:hover {
+  background: var(--status-danger-surface);
+  border-color: var(--status-danger-border);
+  color: var(--status-danger);
+  font-weight: 600;
+  text-decoration: line-through;
+}
+.tag.tag-filter.tag-filter-exclude:hover { border-color: currentColor; }
+@media (forced-colors: active) {
+  .tag.tag-filter-include { forced-color-adjust: none; background: Highlight; border-color: Highlight; color: HighlightText; }
+}

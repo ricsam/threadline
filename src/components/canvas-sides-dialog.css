@@ -1,0 +1,46 @@
+.canvas-sides-dialog form { display: grid; gap: 18px; margin-top: 18px; }
+.canvas-sides-presets { display: grid; gap: 8px; }
+.canvas-sides-presets .field-label { margin: 0; }
+.canvas-sides-presets > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.canvas-sides-presets .btn { min-height: 34px; padding: 7px 12px; }
+.canvas-sides-presets .btn[aria-pressed="true"] { border-color: var(--accent-solid); background: var(--surface-selected); color: var(--text-primary); }
+/* The four sides surround a preview of the card, matching where they are on the canvas. */
+.canvas-sides-editor {
+  display: grid; align-items: center; gap: 14px 16px;
+  grid-template-columns: minmax(0, 1fr) minmax(130px, 170px) minmax(0, 1fr);
+  grid-template-areas: ". top ." "left card right" ". bottom .";
+}
+.canvas-sides-field.is-top { grid-area: top; }
+.canvas-sides-field.is-right { grid-area: right; }
+.canvas-sides-field.is-bottom { grid-area: bottom; }
+.canvas-sides-field.is-left { grid-area: left; }
+.canvas-sides-preview {
+  grid-area: card; position: relative; display: grid; place-items: center; min-height: 92px; margin: 10px 0; padding: 14px;
+  border: 1px solid var(--border-strong); border-radius: .55rem;
+  background: var(--surface-panel); box-shadow: 0 3px 10px var(--shadow-soft);
+  font-weight: 600; text-align: center; overflow-wrap: anywhere;
+}
+.canvas-sides-marker {
+  position: absolute; display: grid; place-items: center; width: 22px; height: 22px; box-sizing: border-box;
+  border-radius: 50%; font-size: 12px; font-weight: 700; line-height: 1;
+}
+.canvas-sides-marker.is-top { top: 0; left: 50%; transform: translate(-50%, -50%); }
+.canvas-sides-marker.is-right { top: 50%; right: 0; transform: translate(50%, -50%); }
+.canvas-sides-marker.is-bottom { bottom: 0; left: 50%; transform: translate(-50%, 50%); }
+.canvas-sides-marker.is-left { top: 50%; left: 0; transform: translate(-50%, -50%); }
+/* Same language as the canvas: a filled accent dot where arrows start, a plain one where they end. */
+.canvas-sides-marker.is-dependencies { background: var(--accent-solid); color: var(--on-accent); border: 2px solid var(--surface-panel); }
+.canvas-sides-marker.is-dependents { background: var(--surface-panel); color: var(--text-secondary); border: 2px solid var(--text-muted); }
+.canvas-sides-marker.is-keep { background: var(--surface-panel); color: var(--text-muted); border: 2px dashed var(--text-muted); }
+.canvas-sides-legend { display: grid; gap: 6px; margin: 0; font-size: 12px; line-height: 1.5; }
+.canvas-sides-legend > div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 8px; }
+.canvas-sides-legend dt { font-weight: 600; color: var(--text-primary); }
+.canvas-sides-legend dd { margin: 0; color: var(--text-secondary); }
+.canvas-sides-note { font-size: 12px; line-height: 1.5; }
+@media (max-width: 520px) {
+  .canvas-sides-editor { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "card card" "top right" "bottom left"; }
+  /* Two selects per row: leave room for "Depends on" beside the chevron. */
+  .canvas-sides-field select { padding-left: 10px; padding-right: 28px; background-position: right 9px center; }
+  .canvas-sides-preview { justify-self: center; width: min(100%, 200px); }
+  .canvas-sides-legend > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}

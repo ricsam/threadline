@@ -1,0 +1,67 @@
+name: Publish Helm repository to R2
+
+on:
+  workflow_dispatch:
+    inputs:
+      archive_only:
+        description: Restore published release bytes only (do not package current source)
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - charts/**
+      - scripts/publish-helm.sh
+      - scripts/upload-helm-r2.py
+      - scripts/helm-repository.html
+      - .github/workflows/helm-pages.yml
+
+permissions:
+  contents: read
+
+# Never interrupt an archive/index publication, or run two publishers together.
+concurrency:
+  group: helm-r2
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.repository == 'ricsam/threadline'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      HELM_REPO_URL: ${{ vars.R2_CHART_PUBLIC_URL }}
+      HELM_ARCHIVE_ONLY: ${{ inputs.archive_only && 'true' || 'false' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select isolated repository output
+        run: echo "HELM_REPO_DIR=$RUNNER_TEMP/helm-site-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_ENV"
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.17.3
+      - name: Verify chart
+        if: inputs.archive_only != true
+        run: |
+          helm lint charts/issue-tracker --strict --set image.tag=ci --set baseUrl=https://issues.example.com --set existingSecret=issue-tracker-settings
+          helm template issue-tracker charts/issue-tracker --set image.tag=ci --set baseUrl=https://issues.example.com --set existingSecret=issue-tracker-settings > /dev/null
+      - name: Archive version and build repository
+        run: bash scripts/publish-helm.sh
+      - name: Install current AWS CLI v2 with conditional uploads
+        shell: bash
+        run: |
+          work=$(mktemp -d "$RUNNER_TEMP/aws-cli-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-XXXXXX")
+          trap 'rm -rf "$work"' EXIT
+          curl --fail --silent --show-error --location https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip -o "$work/aws.zip"
+          unzip -q "$work/aws.zip" -d "$work"
+          sudo "$work/aws/install" --update
+          aws s3api put-object --generate-cli-skeleton input | python3 -c 'import json,sys; assert "IfNoneMatch" in json.load(sys.stdin), "AWS CLI lacks conditional upload support"'
+      - name: Publish immutable packages, then index; verify public HTTPS
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          R2_CHART_BUCKET: ${{ vars.R2_CHART_BUCKET }}
+          R2_CHART_PUBLIC_URL: ${{ vars.R2_CHART_PUBLIC_URL }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: python3 scripts/upload-helm-r2.py

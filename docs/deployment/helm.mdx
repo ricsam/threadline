@@ -1,0 +1,173 @@
+---
+title: Deploy with Helm
+description: Install the published chart with persistent storage and private first-admin bootstrap.
+---
+
+The standard Helm repository is `https://threadline-charts.r5d.app`, hosted on Cloudflare R2. Replace a saved GitHub Pages URL using `helm repo add issue-tracker https://threadline-charts.r5d.app --force-update`, then `helm repo update`. The installation examples below target chart **0.35.0** and database schema **30**. A chart version and an application image tag are separate choices.
+
+## 0.35.0: opt-in board automation and usability
+
+Migration **29** adds empty private-canvas hidden-card settings; **30** adds empty project lane actions and two empty saved-board sync provenance tables. Existing content, permissions, manual placements, settings and revisions are preserved. From a schema-29 image only migration 30 runs; from the original 0.34.0/schema-28 image both run. Lane actions and one-way project-to-saved-board sync are disabled until configured. Actions use the actor's access and do not recursively trigger; sync reconciles on load/refresh/save with separate manual membership. Review the [board guide](/guides/board) before enabling them.
+
+This release also adds searchable selectors, remembered project views, closable desktop navigation, richer canvas cards, close-reason badge menus and dependency-highlight fixes. Templates and operator values are unchanged. Back up the entire stopped-writer data directory (including WAL/SHM and uploads) and matching settings key, rehearse migrations on a copy, and pin the new image. Recovery requires the matching pre-upgrade data/key and old image/chart, never image-only rollback or `--atomic`. See the [packaged migration guide](https://github.com/ricsam/threadline/blob/main/charts/issue-tracker/README.md).
+
+## Historical 0.34.0: explicit saved boards and dependency alias
+
+Personal/workspace boards now start empty and contain manually added cards only. Filters and search narrow existing members; **Add issues** and **Remove from board** manage membership without affecting issues or other boards. Existing explicit placements remain; formerly implicit filter matches require manual addition. `Child-Issues` is a case-insensitive dependency-directive alias in saved bodies and comments, not a separate hierarchy. Schema **28**, templates and operator values are unchanged from 0.33.x. Refresh MCP tool discovery for the expanded search/relationship/directive tools included since 0.33.0. See the [packaged upgrade guide](https://github.com/ricsam/threadline/blob/main/charts/issue-tracker/README.md).
+
+## Historical 0.33.0: Markdown dependencies and private canvas
+
+Migration **28** converts legacy parent/child relationships into `Depends on !number` directives in parent bodies while preserving existing content, IDs, timestamps and history. It drops the old relationship table and creates empty private, user/workspace-scoped canvas storage. Saved bodies and comments now define dependencies; old sub-issue APIs and `parentId` creation input are removed. No operator values change. Read the [packaged migration guide](https://github.com/ricsam/threadline/blob/main/charts/issue-tracker/README.md), back up all data including WAL/SHM and the matching settings key, and pin the new image. Recovery requires restoring the pre-upgrade backup with its old image/chart, never image-only rollback.
+
+## Historical 0.32.0: workspace-only permissions
+
+Migration **27** preserves existing effective project access through workspace overrides, including explicit None, then drops the project visibility/owner/sharing and legacy-membership schema. Existing memberships and defaults are unchanged. Only new instance administrators automatically join the initial workspace; ordinary accounts require invitations. Read the [workspace-only upgrade guide](/guides/workspaces#upgrade-to-workspace-only-permissions) and back up the complete data directory and matching key before upgrading. Schema 27 cannot be used by old binaries: restore the matching pre-upgrade backup and image/chart for recovery. The release also includes full-page settings, compact layout, lane-management fixes, Draft copy and unified unsaved-change protection. No new operator values are required.
+
+## Historical migrations 23–24: permissions and personal boards
+
+From 0.28.0/schema 22, startup runs migration **23** (permission sets and immutable project creators), preserving legacy grants and backfilling creators, then **24** (personal boards and project default filters). Personal boards start empty and project default filters remain unset. Existing shared boards, placements, content and timestamps do not drift. No new deployment values are required. Back up the complete data directory and matching settings key before starting the new image; never roll back the application alone against migrated data.
+
+## Historical migration 22: choose the initial workspace before first run
+
+Release 0.28.0 introduces [workspaces](/guides/workspaces). Read the [migration guide packaged in the chart](https://github.com/ricsam/threadline/blob/main/charts/issue-tracker/README.md) before starting a new image. From migration 19, startup runs migrations 20 (sub-issues), 21 (close reasons), and 22 (workspaces), preserving existing content.
+
+Set these values in the existing production values file **before migration 22 first runs**:
+
+```yaml
+migration:
+  workspaceName: "Acme"
+  workspaceSlug: acme
+```
+
+Defaults are `Default` and `default`; the internal workspace ID remains `default` even with custom naming. These initialize the first migrated workspace only: restarting or changing values afterward does not rename it. Keep the original PVC/PV binding, UID/GID/fsGroup, encryption-key Secret, ingress and BASE_URL unchanged. Stop writes and take a consistent complete data/key backup using [operations](/deployment/operations) before upgrading. Do not use `--atomic` or old-image-only rollback.
+
+Canonical links become `/w/SLUG/...`; `/new` has a workspace selector. Update integrations to send `X-Workspace-Slug` and distinguish stable issue IDs from workspace-local display numbers. Migration 22 originally retained legacy project restrictions and compatibility onboarding; [migration 27](/guides/workspaces#upgrade-to-workspace-only-permissions) replaces both with workspace-only permissions and invitation-based ordinary membership.
+
+## Prerequisites
+
+Have Helm 3, kubectl access to your chosen namespace, a provisioner or existing RWO claim, and a final HTTPS origin. Your ingress controller, DNS, and TLS certificate are operator-managed.
+
+```sh
+helm repo add issue-tracker https://threadline-charts.r5d.app
+helm repo update
+helm search repo issue-tracker --versions
+```
+
+Verify `0.35.0` is listed before installing. Pinning the chart version keeps later releases from changing this install. The release adds opt-in board automation and the usability changes above, and retains close reasons, **Close with comment**, [first-party plugins and r5d](/guides/plugins), the [MCP endpoint](/guides/mcp), and scoped API keys for the [Threadline CLI](/guides/cli). The npm CLI remains independently versioned.
+
+Migration v21 adds nullable close-reason and duplicate-target columns, backfilling existing closures as completed without changing content, boards, timestamps or historical entries. Upgrades from before 0.26.0 also run v20 (sub-issues); older upgrades run the intervening privacy, credential and plugin migrations. Back up all of `/data` and preserve the encryption-key Secret before upgrading. **Never use `--atomic`/`helm rollback` alone or run an older image against migrated data:** restore the pre-upgrade backup with its matching image/chart, preserving newer writes separately. No new deployment values are required. Keep the PVC binding, Secrets, OIDC settings and ingress host unchanged. Route `/mcp` and the JSON device endpoints unchanged, preserving Authorization; do not disable CSRF or TLS checks.
+
+**Set a new application image tag when upgrading.** The chart never replaces an explicit `image.tag` with its `appVersion`. Use a verified published application image tag matching 0.35.0 or newer (see `helm show readme issue-tracker/issue-tracker --version 0.35.0`), explicitly pinned to its verified published digest after CI; retaining an old image leaves the new endpoints unavailable even with the latest chart. Publishing the chart does not upgrade any running deployment.
+
+Version 0.23.0 adds creator-only personal draft issues, including protection against other administrators. Choose **Personal draft** on creation, use **State is Draft** in tables, and **Publish issue** to share the saved issue, comments, history, and attachments. Drafts remain off shared boards and still require project access.
+
+Migration v17 defaults existing issues to published without changing their content, lifecycle, history, or timestamps. Back up all of `/data` and preserve the encryption-key Secret before upgrading. **Do not use automatic Helm rollback (`--atomic`) across this migration or run older images against draft data:** older applications cannot enforce draft privacy. Recovery requires a pre-upgrade backup and matching application, preserving newer writes separately. No deployment-value changes are required; publishing this chart does not upgrade running deployments.
+
+Version 0.22.0 also adds the standalone `/new` composer and compatible macOS menu-bar companion. Version 0.21.2 moves personal hidden-lane restoration into **Manage lanes → Hidden lanes**, available even on archived boards while shared edits stay disabled.
+
+When upgrading from before 0.21.0, that version adds lane **⋮** menus for collapse/expand, personal hide, shared rename/remove, and left/right moves. Collapsed lanes become 32px rails with rotated titles; **Hidden lanes** restores personal visibility. Removing a lane preserves its issues. This release also includes reversible fullscreen issue details and a compact header without losing drafts.
+
+Migration v16 persists lane-name overrides without changing lane IDs, card order, content or historical entries. Back up all of `/data` and preserve the encryption-key Secret before upgrading. **Do not use automatic Helm rollback (`--atomic`) across this migration;** recovery requires restoring a pre-upgrade backup with its matching application, preserving newer writes separately. Existing deployment values remain valid. Publishing this chart does not upgrade running deployments.
+
+When upgrading from before 0.20.0, version 0.19.0 also adds an always-visible horizontal filter bar with editable chips, an AND/OR switch, and **is one of** / **matches every** operators. Tables and boards default to **State is Open**, and tables gain a **State** column. Sidebar favorites become reorderable personal **Pinned projects**, with other projects ordered by latest issue activity.
+
+Migration v15 (from 0.19.0) adds a per-user pin order, initialized from existing favorites, and activity indexes without removing favorites or changing issue content. When upgrading from before 0.19.0, back up `/data` and preserve the encryption-key Secret before upgrading. **Do not use automatic Helm rollback (`--atomic`) across this migration;** recovery requires restoring a pre-upgrade backup with its matching application. No deployment-value changes are required.
+
+When upgrading from before 0.19.0, version 0.18.0 also adds persistent AND/OR and negative board/table filters, compact picker controls, and selection actions that appear only when issues are selected. **Mention** adds user mentions and **Tag** adds labels, with explanatory tooltips. Existing board filter selections migrate to equivalent filters.
+
+Historical release 0.17.0 introduced public/private projects, ownership, explicit sharing, and full administrator access. That project access model is superseded by [migration 27](/guides/workspaces#upgrade-to-workspace-only-permissions). In 0.17.0: public meant signed-in access, not anonymous access; owners and administrators managed access, and authorized members retained collaboration.
+
+Migration v14 keeps existing projects public, assigns the earliest administrator as owner (or leaves ownership unset when none exists), and starts sharing lists empty. Saved attachment references inherit current issue access, including retained history; legacy unreferenced uploads become administrator-only. Back up the full `/data` and preserve the encryption-key Secret before upgrading. **Do not use automatic Helm rollback (`--atomic`) across this migration:** older images do not enforce project or attachment restrictions. Recovery requires restoring a pre-upgrade backup with its matching application, while preserving newer writes separately. No deployment-value changes are required.
+
+When upgrading from before 0.15.0, issue history, personal project favorites, and strict lowercase kebab tags such as `#needs-review-2` are also included. Uppercase, Unicode, underscores and bracketed tags are no longer recognized; invalid tag text remains ordinary prose.
+
+Migration v12 adds history and favorites tables without inventing historical events. Migration v13 rebuilds the derived tag index without changing bodies, titles, timestamps or lifecycle; unsupported tags disappear from filters and suggestions. Back up `/data` and preserve the encryption-key Secret before upgrading. Avoid application-only rollback: older versions use different tag rules and do not maintain history. Restore a matching backup if recovery is necessary. Existing deployment values remain valid; publishing a chart does not upgrade running deployments.
+
+When upgrading from before 0.12.0, migration v11 runs once transactionally, replacing UUID issue IDs with global sequential numbers in creation order while preserving content, comments, tagged users, lifecycle, timestamps and board membership/order. API issue IDs are now canonical positive decimal strings; `Issue.number` is their numeric equivalent. **Old UUID issue URLs are not supported.** Other entity IDs remain UUIDs, and historical prose is not rewritten. Back up all of `/data` and retain the encryption-key Secret before upgrading. **Do not use automatic Helm rollback (`--atomic`) across this migration:** older images cannot safely use the new issue IDs. Recovery requires the pre-upgrade backup with its matching image/chart, preserving newer writes separately first. Existing deployment values remain valid.
+
+## Choose the image
+
+CI publishes `ghcr.io/ricsam/threadline:main` and `sha-...` tags after verification succeeds. Choose the `sha-...` image matching the chart release's source commit after its CI succeeds; `main` moves with successful CI. The chart intentionally has **no default tag** and does not use its `appVersion` as an image tag.
+
+```sh
+export IMAGE_TAG='<published-sha-tag-matching-the-release>'
+docker manifest inspect "ghcr.io/ricsam/threadline:$IMAGE_TAG" >/dev/null
+```
+
+After CI publishes the image, resolve and record its registry digest, then set `image.tag` to `sha-<commit>@sha256:<verified-digest>` for a byte-pinned production deployment. Do not invent a digest or assume the release image is already published. For a private replacement image, configure `imagePullSecrets` separately.
+
+## Create the encryption-key Secret
+
+```sh
+kubectl create namespace issue-tracker
+openssl rand -base64 32 | tr -d '\n' | \
+  kubectl -n issue-tracker create secret generic issue-tracker-settings \
+    --from-file=SETTINGS_ENCRYPTION_KEY=/dev/stdin
+```
+
+The Secret value is canonical base64 text decoding to exactly 32 bytes. Kubernetes applies its own storage encoding; `--from-file` handles that layer for you. Preserve this key securely with your backups. Do not commit a Secret manifest containing its value.
+
+## Install without public ingress
+
+```sh
+helm upgrade --install issue-tracker issue-tracker/issue-tracker \
+  --version 0.35.0 --namespace issue-tracker \
+  --set-string image.tag="$IMAGE_TAG" \
+  --set-string baseUrl=https://issues.example.com \
+  --set-string existingSecret=issue-tracker-settings
+```
+
+<Warning>
+Leave ingress disabled until [private administrator setup](/admin/setup) succeeds. A new unclaimed instance can be claimed by the first visitor who reaches setup.
+</Warning>
+
+The chart fixes the Deployment at **one replica**, uses **Recreate**, and mounts `/data` without subpaths. It runs as UID/GID 1000 with `fsGroup: 1000`, a read-only root filesystem, and a writable temporary directory. Service-account token mounting is disabled.
+
+## Add ingress after setup
+
+Keep all deployment-specific values in one non-secret file, for example `production-values.yaml`:
+
+```yaml
+image:
+  tag: "sha-<published-commit>@sha256:<verified-registry-digest>" # Pin after successful CI.
+baseUrl: https://issues.example.com
+existingSecret: issue-tracker-settings
+persistence:
+  size: 5Gi
+  storageClass: ""
+ingress:
+  enabled: true
+  className: nginx # Replace with your controller's class.
+  hosts:
+    - host: issues.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: issues-example-tls
+      hosts:
+        - issues.example.com
+```
+
+```sh
+helm template issue-tracker issue-tracker/issue-tracker \
+  --version 0.35.0 --namespace issue-tracker -f production-values.yaml
+helm upgrade issue-tracker issue-tracker/issue-tracker \
+  --version 0.35.0 --namespace issue-tracker -f production-values.yaml
+```
+
+## Storage and resources
+
+| Value | Default | Meaning |
+| --- | --- | --- |
+| `persistence.storageClass` | `""` | Omit `storageClassName`, using the cluster default |
+| `persistence.size` | `1Gi` | Requested capacity for a new claim |
+| `persistence.existingClaim` | `""` | Reuse this claim instead of creating one |
+| `persistence.accessMode` | `ReadWriteOnce` | SQLite single-instance storage |
+| `resources.requests` | `100m` CPU, `128Mi` memory | Scheduling requests |
+| `resources.limits` | `500m` CPU, `512Mi` memory | Container limits |
+| `existingSecretKey` | `SETTINGS_ENCRYPTION_KEY` | Key within the existing Secret |
+
+A chart-created PVC carries `helm.sh/resource-policy: keep`. Do not override that annotation. An existing claim is never created or deleted by the chart. Neither retention nor RWO is a backup or protection against manual deletion.
+
+Next: [configuration](/deployment/configuration) and [backups, upgrades, recovery](/deployment/operations).

@@ -1,0 +1,24 @@
+.people-selection { display: grid; gap: 12px; min-width: 0; }
+.people-selection > label { display: grid; gap: 6px; }
+.people-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--border); }
+.people-row > label { flex: 1; min-width: 0; align-items: flex-start; }
+.people-row small { display: block; margin-top: 4px; color: var(--text-muted); }
+.people-row span, .people-row a, .access-profile, .access-choices label { overflow-wrap: anywhere; }
+.people-row a { flex-shrink: 0; }
+.access-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.access-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.access-fields label { display: grid; gap: 8px; }
+.bulk-access fieldset, .access-choices { min-width: 0; }
+.access-choices { display: grid; gap: 12px; max-height: 350px; overflow: auto; padding: 12px 0; }
+.access-choices legend { font-weight: 600; }
+.bulk-access select, .bulk-access input, .people-selection input[type=search] { width: 100%; min-width: 0; }
+.bulk-access input[type=checkbox], .people-selection input[type=checkbox] { width: auto; flex-shrink: 0; }
+.access-profile-projects { display: grid; gap: 8px; padding-left: 20px; }
+.access-profile summary { cursor: pointer; font-weight: 600; }
+@media (max-width: 640px) {
+  .access-fields { grid-template-columns: minmax(0, 1fr); }
+  .people-row { align-items: flex-start; flex-wrap: wrap; }
+  .people-row > label { flex-basis: 100%; }
+  .access-toolbar .btn, .bulk-access .btn { white-space: normal; }
+  .access-profile h1 { overflow-wrap: anywhere; }
+}

@@ -1,0 +1,80 @@
+---
+title: Current limitations
+description: Understand Threadline's access, account-management, retention, and operational boundaries.
+---
+
+Threadline is a small, self-hosted issue tracker for a trusted, authenticated team.
+Review these boundaries before inviting users or storing sensitive information.
+They describe current behavior, not a roadmap or a promise of future features.
+
+## Workspace and project access
+
+[Workspace membership](/guides/workspaces) defaults and project overrides support None, Read, Create issues, Read + create issues, and Full. An override replaces the default, including None denying a project despite default Full. Public workspace listing grants no membership; hidden workspaces are visible only to members/instance administrators. Read does not grant collaborative writes, but authors retain editing/commenting on their own issues while they have non-None access. Unlinked issues use default access. [Migration 27](/guides/workspaces#upgrade-to-workspace-only-permissions) preserves existing effective access as workspace overrides and removes legacy project access settings.
+Tagging a user does not grant access or assign a role. Moving an issue changes its audience and requires access to both projects. Attachments follow readable saved issue/comment/history references; unsaved uploads are uploader-only, with administrator recovery access to unsaved files; saved references still enforce draft privacy.
+The available workspace user directory includes names and email addresses; review membership before inviting users. Anonymous visitors cannot access application data.
+
+<Warning>
+  Administrators and infrastructure operators remain trusted. Access controls cannot retract previously downloaded or copied data. This is not separate tenant isolation or encryption.
+</Warning>
+
+## Limited account management
+
+The first local account is an administrator and joins the initial workspace. Local accounts created through Administration are members and are not automatically enrolled, even when the workspace is public; invite them with the intended permissions.
+The current interface and API do not provide user deletion, instance-role changes, or password resets. Workspace administrators can manage workspace roles and invitations separately.
+There is no built-in local self-registration after initial setup.
+There is also no self-service password editor or forced first-login password change.
+
+The **Temporary password** label does not make a password expire or require replacement.
+Treat it as a lasting credential and share it through a secure channel.
+See [local users](/admin/local-users) for provisioning details.
+
+## OIDC does not merge accounts
+
+OIDC identities are bound to the provider's issuer and subject, not matched by email alone.
+The provider must return a verified email, and an existing email collision does not link accounts.
+An OIDC-created account does not receive a local password.
+
+Keep a separate local administrator login for identity-provider outages.
+Review [OIDC configuration](/admin/oidc) before provisioning users or changing providers.
+
+## Retention is not automatic cleanup
+
+Projects are retained; the application does not expose deletion for them.
+Workspace owners and administrators can [permanently delete issues](/guides/issues#delete-an-issue), and every member their own drafts. Deletion has no undo; only restoring a backup of the complete data directory brings an issue back.
+Closing an issue or archiving a project keeps all of its data and can be undone.
+Comment authors and administrators can edit or delete comments.
+Deleting a comment does not imply that its uploaded attachments are removed.
+
+Uploads remain stored even when no issue or comment references them, except files that only a deleted issue referenced.
+There is no automatic orphan-upload cleanup in the current release.
+Plan storage capacity for retained files, and include uploads in backups rather than saving only SQLite.
+
+## Projects, boards and bulk actions
+
+Only a project's immutable creator with current Full permissions can manage its shared lanes and saved board defaults. Administrator roles do not bypass this rule.
+
+Issues can move between active projects or become unlinked without changing their workspace-local number or URL. Cross-workspace moves and relationships are not supported. A changed project removes the old board placement; it does not transfer the lane or add the issue to the destination board. Archived source and destination projects must be restored first. Unlinked issues cannot join project boards.
+
+Creation defaults to **Not on board**. Explicit lane-on-create requires a visible lane in the selected active project; hidden lanes and another project's custom lanes are not valid destinations. Issue creation and that initial placement are atomic.
+
+Closing an issue does not remove or move its card. Board filters only change what is displayed, and the board defaults to all states. Bulk closing in lists and boards is not one atomic batch: successful closes remain saved if others fail, and failures can be retried. These action-result toasts are local interface feedback, not email or mention notifications.
+
+## Notifications
+
+[Notifications](/guides/notifications) reach people only inside Threadline: in an open browser tab and in the macOS menu-bar app. There is no email, browser push or mobile push delivery, and no per-issue subscription or mute: people mentioned in an issue are notified about its changes and comments, and authors are not unless they are mentioned. Each person keeps their newest 1,000 notifications. Activity from before the upgrade that added notifications (migration 37) creates none. Live updates long-poll for up to 25 seconds, so reverse proxies must allow requests to stay open at least 30 seconds.
+
+## Single-instance deployment
+
+The packaged Helm deployment enforces one replica and uses `Recreate` updates.
+SQLite and uploads share a persistent data volume; this is not a horizontally scalable deployment.
+Plan for service interruption during replacement rather than assuming rolling-update availability.
+
+Preserve the complete `DATA_DIR` and the settings encryption key needed by the existing database.
+Do not rotate that key without a settings migration or erase storage to reopen administrator setup.
+See [operations and recovery](/deployment/operations) for maintenance procedures.
+
+## Rich editing supports a Markdown subset
+
+Threadline stores canonical Markdown, but the rich **Write** editor does not round-trip every GFM structure.
+For example, **Preview** renders GFM tables while switching through Write mode may normalize unsupported content.
+Keep unsupported rich-editor structures in Markdown source mode to preserve their source.

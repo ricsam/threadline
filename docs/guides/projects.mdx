@@ -1,0 +1,139 @@
+---
+title: Projects
+description: Organize shared work into projects and understand progress at a glance.
+---
+
+Projects group related issues into a list and a board.
+Use a project for a product, a team initiative, or a clearly scoped body of work.
+
+<Note>
+  Select a [workspace](/guides/workspaces) first. Membership defaults and per-project overrides (including None) control access. Public workspace listing does not grant content access. Unlinked issues use the member's default access.
+</Note>
+
+## Manage access
+
+Open the **⋮ Project actions** menu beside **Create issue** for **Manage workspace access**, when authorized. **About this project** shows the full description, current permissions, the owner and the editors without taking space above the issue list.
+
+Projects use one permission model: workspace membership defaults and project-specific overrides. Workspace administrators manage the intended audience through member settings. **None** denies access to a specific project; **Inherit default** removes that override. There is no public/private visibility setting or shared-user list.
+
+Full access permits collaborative writes to active project details, issues and boards, and archive/restore. Read access is read-only, even when an API key has write scope. Comment editing and deletion still require the comment author or an administrator. Tagging someone does not grant project access.
+
+Users who lose access stop seeing the project in lists, pins, issue references, and move destinations. Direct project, issue, comment, and history routes return not found. Saved pins return if access is restored. Attachments follow current issue access, including references retained in history.
+
+Migration 27 translates old private-project restrictions into explicit None overrides without changing existing effective access, then removes the old settings. See [upgrading permissions](/guides/workspaces#upgrade-to-workspace-only-permissions).
+
+## Owner and editors
+
+Under its name, the project page names the project's **owner** and its **editors**. Whoever creates a project owns it. The owner and editors have Full access to the project and manage its board (lanes, lane triggers and default filters); see [project owners and editors](/guides/workspaces#project-owners-and-editors) for the full rules.
+
+- **Request edit access.** If you can see a project but not edit it or its board, choose **Request edit access** beside **Create issue**, optionally with a message. The owner (or, for a project without one, the workspace's owners and administrators) gets a notification and approves or declines it; you get a notification with the answer. Until then the button reads **Edit access requested**, where you can withdraw the request.
+- **Project settings → Owner and editors.** The owner and the workspace's owners and administrators see pending requests with **Approve** and **Decline**, add and remove editors, and transfer ownership to another member, optionally keeping the previous owner as an editor. Editors see the list and can stop being an editor. Requests can also be answered straight from the notification.
+- An owner who isn't a workspace owner or administrator can give a role only to members who can already see the project; a workspace administrator gives access to others.
+
+## Create a project
+
+1. Sign in and open **Projects**.
+2. Select **Create project**, or **Create your first project** in an empty workspace.
+3. Enter a **Project name**, such as `Website redesign`.
+4. Add an optional **Description** explaining the goal and scope.
+5. Review the workspace membership defaults and project overrides; discovery alone is not a membership grant.
+6. Select **Create project** to open the new project's issue list.
+
+Project creation requires Full default workspace access or workspace/instance administration privileges.
+You can change the name and description later using **Project settings**.
+
+| Field | Limit | Suggested content |
+| --- | --- | --- |
+| Project name | Required; up to 100 characters | A short, recognizable initiative name |
+| Description | Up to 10,000 characters | Purpose, scope, and what belongs here |
+
+The project URL is `/w/WORKSPACE/projects/PROJECT`, using a generated project slug derived from the name plus a random suffix.
+You do not need to choose or manage that slug yourself.
+Copy the browser URL when directing teammates to the project.
+Recipients must sign in and have project access to see its data.
+
+## Edit a project
+
+Open the project's **List** or **Board** and select **⋮ Project actions → Project settings**. This opens a dedicated page at `/w/WORKSPACE/projects/PROJECT/settings`, where you can update its name or description and choose **Save project details**. To change only the name, the project's **⋮ → Rename project** sidebar shortcut still uses a quick dialog. The name is required; the description can be cleared. Members with Full access can edit an active project.
+
+On the same page, workspace administrators can follow **Manage workspace members** to invite people and edit project permission overrides on full pages. Search members by name/email or filter projects without losing hidden selections. These are the only project access settings; there is no separate visibility or sharing form.
+
+Renaming keeps the project's URL, issue links, board, and history unchanged. The sidebar and project cards show the saved name immediately. Leaving settings through a link, browser Back, reload, or workspace switch warns about unsaved changes; a failed save keeps the draft for retry. Opening settings from an issue side panel asks before discarding unsaved issue edits. **Back to project** returns to its list.
+
+Archived projects remain read-only. Select **Restore project** before editing their details.
+
+## Read the project overview
+
+Each project card shows its name, description, your effective access, unfinished board work, and total issue count. Workspace administrators can access every project in their workspace; instance administrators can access every workspace. Personal draft privacy still applies.
+Unfinished work counts open issues on the board outside the built-in **Done** lane, including cards in hidden lanes.
+Closing an issue or moving its card to **Done** reduces that count without deleting anything.
+Issues that are not on the board count only toward the total.
+
+<Tip>
+  Keep the description focused on the project's purpose.
+  Put changing implementation details and discussion in issues, where teammates can update them.
+</Tip>
+
+## Find projects
+
+**All projects** lays projects out as cards or as a table. Switch with **Cards** and **Table** in the toolbar; your choice is remembered per workspace on this device. The table lists each project's owner and editor count, your access and role, unfinished board work, total issues, the date of its latest issue activity, its creation date and, under **Archived**, when it was archived. Select a row to open the project; the pin button stays in the last column.
+
+Above either layout:
+
+- **Search projects** matches a project's name, slug, description, owner and editors. Every word you type must match; press Escape to clear the search.
+- **Any owner** narrows the list to projects one person owns, including you, or to projects with **No owner**.
+- **All projects** can be narrowed to **Pinned**, **I own or edit** (projects where you're the owner or an editor), or **With unfinished board issues**.
+- The sort menu orders projects by creation (oldest first by default), name, latest issue activity, unfinished work or total issues. In the table, select a column heading to sort by it, and again to reverse the order.
+
+While a search or filter is active, the page shows how many projects match and a **Clear filters** button. Search, filters and sort are kept in the page URL, so they survive a refresh, carry over when you switch between **Active** and **Archived**, and can be shared as a link.
+
+## Pin projects
+
+Hover over a project in the sidebar, or focus it with the keyboard, to show its **⋮** menu. Choose **Pin project** to add it to **Pinned projects**, and use **Move up**, **Move down**, or **Unpin project** from a pinned project's menu. You can also drag pinned projects to rearrange them, drag other projects into the pinned list, or drag a pin back to **Projects**. Project cards and table rows on the projects page keep a pin button. The pinned section is hidden while you have no pins.
+
+Pins and their order are personal to your signed-in account and follow you across devices. Other sidebar projects are ordered by their most recently updated issue, newest first; projects without issues use their creation time. Archiving hides a pin without forgetting it, so restoring the project brings it back. Favorites from earlier versions become pins automatically.
+
+## Start organizing work
+
+Open a project card, then select **Create issue** to add the first task.
+Issues receive workspace-local numbers across its projects and unlinked issues, shown as `!1`, `!2`, and so on.
+Use `!12` in an issue or comment to link to that issue, or share its `/w/WORKSPACE/issues/12` URL.
+
+Use **List** to scan issues; it starts with a **State is Open** filter that you can edit or remove.
+Use **Board** to plan selected work in lanes; see [the board guide](/guides/board).
+Both views offer title, number, and label search.
+Neither view creates a separate copy of the project's issues.
+
+## Archive a project
+
+Archive a project when its work is finished but you want to keep it for reference.
+
+1. Open **⋮ Project actions** in the project's header, or its **⋮** menu in the sidebar.
+2. Select **Archive project**, then confirm with **Archive project**.
+
+Archived projects leave the sidebar and the default project list.
+Find them under **All projects** by selecting **Archived**.
+They stay readable, including issues, comments, and the board, but are read-only: nobody can create or edit issues, close or reopen them, comment, or change the board.
+Open issues stay open; archiving does not close them.
+
+To work in the project again, open it and select **Restore project**.
+Members with Full access can archive or restore a project.
+
+## Plan for retained projects
+
+The current release has no project delete action.
+Issues can move between active projects with Full access in the same workspace or become **No project** issues when default workspace access permits. Cross-workspace moves are not supported. Moving changes the audience of their content, comments, history, and attachments; unlinking makes them workspace-wide.
+Create projects deliberately rather than treating them as disposable folders.
+
+When work finishes, close its issues and archive the project to keep it as a reference.
+Use workspace membership defaults and project overrides for restricted work. Administrators retain access, and already-downloaded or copied information cannot be retracted.
+Review [current limitations](/admin/limitations) before inviting a broader audience.
+
+<CardGroup cols={2}>
+  <Card title="Create and update issues" href="/guides/issues">
+    Capture context, assign work, and keep discussion with the task.
+  </Card>
+  <Card title="Use the board" href="/guides/board">
+    Plan and move work through lanes.
+  </Card>
+</CardGroup>

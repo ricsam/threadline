@@ -1,0 +1,333 @@
+---
+title: Connect an agent with MCP
+description: Give Octomerge or another MCP client scoped access to Threadline through a personal API key.
+---
+
+## Connect from Octomerge
+
+1. Sign in to Threadline and open **API access**. Create a personal key with **Read only** or **Read and write**, name it for the integration and choose an expiry.
+2. Copy the token when it is displayed; Threadline cannot reveal it again.
+3. In [Octomerge](https://octomerge.dev) (r5d), open **Settings → MCP servers** and add a remote server:
+   - **URL:** `https://your-threadline.example.com/mcp` (your deployment's `BASE_URL` plus `/mcp`).
+   - **Transport:** Streamable HTTP.
+   - **Authentication:** static bearer token, the personal Threadline key. On the wire this is `Authorization: Bearer TOKEN`.
+4. Connect and check the available tools. Keep the token in the client's secret configuration, never in an issue, prompt, URL or repository.
+
+The Octomerge worker/client must be able to reach this URL. Unlike the outgoing [Octomerge plugin feed](/guides/plugins), MCP requires network access from the agent to Threadline. Use HTTPS and preserve the Authorization header through your reverse proxy. No OAuth registration or browser cookie is required, and cookies alone cannot authenticate `/mcp`.
+
+## Call tools from the CLI
+
+The [Threadline CLI](/guides/cli#run-mcp-tools) calls the same tools without an MCP client, with the key it is signed in with: `threadline list-mcp-tools` lists the tools that key can call, and `threadline run-mcp-tool NAME '{"number": 12}'` calls one and prints its JSON result. Use it when an agent has the CLI but no MCP connection. To link its Octomerge session, an agent uses the CLI's [`threadline plugin otti link ISSUE`](/guides/cli#link-octomerge-work-from-an-agent), which calls the same route as `r5d_link_add` with its `OTTI_SESSION_ID` and also shows the issue on the session in Octomerge. The CLI adds its selected workspace (`--workspace` or `THREADLINE_WORKSPACE`) when the arguments name none.
+
+## Available tools
+
+All keys require read scope. Read-only keys expose seventeen read tools; thirty-one write tools are registered only for keys with both read and write scopes (forty-eight tools in total). Plugins enabled in your workspaces add their own tools after these ([plugin tools](#plugin-tools)). In the table, **target** means exactly one of `number` (workspace-local display number) or `issueId` (stable internal ID).
+
+| Tool | Inputs | Purpose |
+| --- | --- | --- |
+| `workspace_list` | Optional `workspace` | Discover workspaces; `role: null` means nonmember, not permission to read content. |
+| `issue_lookup` | `number` | Return only `id`, `number` and canonical `url`; use `issue_get` for details. |
+| `issue_get` | Target | Read full body/comments, named people, compact project, state, URL, board lane, parsed directives, dependencies, dependents and image references. |
+| `issue_image_get` | Target, `attachmentId` | View one current uploaded Markdown image as native MCP image content; read-only, at most 5 MiB. |
+| `issue_dependencies` | Target | Return visible `dependencies` (children/blockers) and `dependents` (parents/blocked issues); drafts are excluded. |
+| `issue_backlinks` | Target | Return `references`: visible published issues referencing this issue in bodies/comments or duplicate links, including non-dependency mentions. |
+| `issue_list` | Optional `project`, `state`, `text`, `searchIn`, `lane`, `tag`, `creator`, `updatedSince`, `limit`, `cursor` | Search compact summaries, each with its `rank`; returns `issues`, `total`, `nextCursor`. |
+| `user_list` | None | List workspace user IDs and names for creator filters and mentions. |
+| `project_list` | None | List readable projects, including archived projects. |
+| `project_lanes` | `project` | List a project's visible board lanes with stable IDs and current display names. |
+| `issue_create` | `body`; optional `project`, `state`, `lane`, `labels` | Create an open issue by default, or a personal draft. A lane places an open project issue atomically. |
+| `issue_update` | Target, `body`, `expectedUpdatedAt` | Replace the Markdown body with an atomic stale-update guard. |
+| `issue_add_labels` | Target, `labels` | Append valid bare label hashtags without replacing the body. |
+| `issue_tag_users` | Target, `userIds`, optional `prefix` | Add canonical mentions to the body using IDs from `user_list`, optionally as one line after text such as `Implemented by:`. |
+| `issue_comment` | Target, `body` | Add a Markdown comment. |
+| `issue_comment_update` | Target, `commentId`, `expectedUpdatedAt`, `body` | Replace a permitted comment with an atomic stale-update guard. |
+| `issue_comment_delete` | Target, `commentId`, `expectedUpdatedAt` | Delete a permitted comment with an atomic stale-delete guard. |
+| `issue_close` | Target; optional `reason`, `duplicateOfId` or `duplicateOfNumber`, `comment` | Close without changing board placement. Reasons are `completed`, `not_planned`, or `duplicate` (requires exactly one duplicate target). A supplied comment is saved atomically with closure. |
+| `issue_reopen` | Target | Reopen an issue. **Deprecated compatibility behavior:** also publishes your own draft; migrate draft workflows to `issue_publish`. |
+| `issue_delete` | Target, `expectedUpdatedAt` | **Permanently** delete an issue with its comments, history, placements and the uploads no other issue uses. Published issues need a workspace owner or administrator; drafts only their author. Cannot be undone. |
+| `issue_move` | Target, `lane` | Add or move a card to a visible lane; pass null to take it off the board. Open and closed issues can be placed (closed issues stay closed); drafts cannot be placed. |
+| `issue_vote` | Target, `direction` (`up` or `down`); optional `count` (1–100, default 1) | Add upvotes or downvotes to the issue's [rank](#ranking). Returns the issue's identity, title and new `rank`. |
+| `issue_history` | Target; optional `before`, `limit` | Read newest-first history with named actors; default 50, maximum 100 entries. |
+| `issue_deadline_get` | Target | Read explicit/effective deadline, `updatedAt` and inherited constraints. |
+| `project_board_get` | `project` | Read the complete accessible project board in saved card order, plus lane labels, hidden flags and actions. |
+| `project_create` | `name`; optional `description`, `slug` | Create a project with inherited workspace permissions. |
+| `project_update` | `project`, `expectedRevision`; `name` and/or `description` | Update active project metadata; an empty description clears it. |
+| `project_archive` | `project`, `expectedRevision` | Archive without deleting issues or board data. |
+| `project_restore` | `project`, `expectedRevision` | Restore without changing identity or access grants. |
+| `issue_set_project` | Target, `project` (slug or null), `expectedUpdatedAt` | Transfer within the workspace, changing audience and removing old placement on an actual change. |
+| `issue_deadline_set` | Target, `deadlineAt` (ISO timestamp with timezone or null), `expectedUpdatedAt` | Set or clear an explicit deadline subject to dependency constraints. |
+| `issue_publish` | Target, `expectedUpdatedAt` | Explicitly publish your own personal draft to its normal audience. |
+| `view_list` | Optional `kind` (`board`, `canvas` or `table`) | List the saved views you can open, with your access, named owner, revision and URL, plus `canCreateShared`. |
+| `canvas_get` | `viewId` | Read a canvas: root issues, displayed issue cards with root flags and positions, dependency edges, hidden cards and revision. |
+| `canvas_add_issues` | `viewId`; `numbers` and/or `issueIds` (1–100 issues) | Add issues as canvas roots, shown with their dependency chains; restores removed cards. |
+| `canvas_remove_issues` | `viewId`; `numbers` and/or `issueIds` (1–100 issues) | Remove displayed cards like **Remove selected** in the browser; reports cards that were not on the canvas. |
+| `table_view_get` | `viewId`; optional `limit`, `offset` | Read a table view's saved filters/search and the readable issues they currently match. |
+| `board_view_get` | `viewId`; optional `lane`, `limit`, `offset` | Read a board view: lanes with flags, card counts, trigger actions, mirrored project lanes and cards; available lanes; project sync sources and mappings. |
+| `view_create` | `name`, `kind`; optional `visibility`, `filters`, `search` | Create a private or workspace-shared table, board or canvas. |
+| `view_update` | `viewId`, `expectedRevision`; `name` and/or `visibility` | Rename a view you manage or change its sharing. |
+| `view_delete` | `viewId`, `expectedRevision` | Delete a view you manage; issues and project boards are never deleted. |
+| `view_set_filters` | `viewId`, `expectedRevision`; `filters` and/or `search` | Replace a table's query, or a board's display filters. |
+| `board_view_add_issues` | `viewId`; `numbers` and/or `issueIds`; optional `lane` | Add readable issues as cards, running the lane's entry actions and mirroring project moves. |
+| `board_view_move_issues` | `viewId`; `numbers` and/or `issueIds`; `lane`; optional `position` or `beforeNumber`/`beforeIssueId` | Move or reorder cards; entering another lane runs its actions and mirrors project moves. |
+| `board_view_remove_issues` | `viewId`; `numbers` and/or `issueIds` | Remove cards from the board only. |
+| `board_view_update_lanes` | `viewId`, ordered `operations` | Create, rename, move, delete, add back, hide/show and collapse/expand lanes in one save. |
+| `board_view_set_lane_triggers` | `viewId`, `lanes` (`lane` plus ordered `actions`) | Replace lane-entry trigger actions, including pushes to project boards from lanes that do not mirror them. |
+| `board_view_update_sync` | `viewId`, ordered `operations` | Add, remap or remove project boards this board pulls from; lanes mapped 1:1 mirror them. |
+
+### Workspace and issue identity
+
+Every tool accepts optional `workspace` as a URL slug or ID. Except for `workspace_list` discovery, omission selects the user's **only joined workspace**; zero or multiple memberships fail with an instruction to choose explicitly. MCP does not silently choose `default`. Explicit ambiguous ID/slug matches also fail. Discovery may include workspaces you have not joined; listing never grants access.
+
+Start with `workspace_list`, then pass a workspace and `number` directly to `issue_get` or write tools. Alternatively, `issue_lookup` resolves a number to a minimal `{id, number, url}` result. Never supply both target fields. Issue IDs (including `duplicateOfId`) are internal decimal strings, not workspace display numbers; two workspaces may both contain issue `!12` with different IDs. For duplicate closure, supply either `duplicateOfNumber` or `duplicateOfId`, not both. All targets are scoped to the selected workspace.
+
+`project` means the URL slug, not its display name. Use `project_lanes` to discover stable lane values instead of guessing from labels: a lane may have been renamed. Issue results include canonical `/w/:workspaceSlug/issues/:number` URLs built from the configured deployment URL. `issue_move` changes project-board placement, not project membership. Cross-workspace moves and duplicate links are not supported.
+
+### Detail and relationship reads
+
+`issue_get` returns `issue`, `comments`, `url`, `project`, `boardLane`, `dependencies`, `dependents`, `directives`, `images` and `imagesTruncated`. People appear as `{id, name}`: `issue.author`, nullable `issue.closedBy`, `issue.taggedUsers`, and each comment's `author` replace their raw author/closer/tagged-user ID fields. Names come only from visible workspace users; a historical or unavailable user's name is **null**, not an inferred identity. `project` is null or `{id, slug, name, url}`, not a full settings object.
+
+`issue_dependencies` provides just the relationship arrays. Dependencies replace legacy parent/sub-issues: the current issue depends on its children/blockers, while its parents/blocked issues are dependents. Bodies and current comments both contribute; inaccessible targets and unpublished drafts are excluded. `issue_backlinks` independently returns incoming references, including ordinary mentions and duplicate links. Relationship/reference entries include canonical issue URLs; they never grant access.
+
+`issue_get.directives` lists nonempty parsed sources: `{source: "body", dependencyNumbers, closingPullRequests}` or the same with `source: "comment"` and `commentId`. These are source-text reports, not the visibility-filtered relationship graph or confirmation that GitHub automation ran.
+
+### Projects, transfer and boards
+
+`project_create` requires Full workspace permissions; metadata updates and archive/restore require Full project permissions. Project receipts include stable identity, canonical URL and `revision`. `project_list` rows include each project's owner and editors (`ownerId`, `owner`, `editors`) and your role in it (`projectRole`, `canManageLanes`, `canManageEditors`); there are no MCP tools for project roles: ask for edit access in the browser or with `threadline project request-access`, and decide requests in the browser. Read the current revision from `project_list` or a project receipt and pass it as `expectedRevision` to update/archive/restore. The guard is atomic: on a stale revision, re-read and reconcile. Actual metadata or archive changes increment the revision, including changes made by older REST clients; no-ops preserve it and archive attribution. Updates cannot rename the slug or change creator/identity. Archived projects remain readable but must be restored before content, metadata or board edits. Archiving is not deletion.
+
+`issue_set_project` requires the issue's current `updatedAt`, source edit permission and destination permission. Use a destination slug or null for **No project**. A real transfer removes the old project-board card without running lane automation and changes the published issue's audience to the destination project's audience (or workspace defaults when unlinked). A same-project no-op **does not remove placement**. Drafts remain creator-private; archived sources and destinations reject writes. There is no cross-workspace transfer. `issue_move` only changes placement, never project membership.
+
+`project_board_get` returns `{project, board, lanes}`. `board.cards` preserves persisted order within each lane; do not sort it by issue number. The complete board is permission-filtered, excludes drafts, and is not filtered by saved view defaults. Lane metadata includes visible lanes and hidden lanes containing cards, with current labels and ordered `actions`. This is a project board, not a personal or workspace saved board. Inspect actions using this tool or `project_lanes` before placement: entering a different lane can edit/close issues, post comments or move related cards. Same-lane no-ops and removal do not run entry actions. Configuration describes effects; it never grants authorization.
+
+### Views and canvases
+
+`view_list` returns `{views, canCreateShared}`: the private and workspace-shared boards, canvases and tables you can open in the selected workspace, optionally filtered by `kind`, and whether you may create or share workspace views. Each entry has `id`, `name`, `kind`, `visibility`, a named `owner` (null when there is none), your `access` (`read` or `write`), `canManage`, `revision`, timestamps and the canonical `/w/:workspaceSlug/views/:id` `url`. Private views are listed only for their owner, with no administrator exception; shared views need an all-views or selected-view grant. A view grant never grants issue access. View names are untrusted user data.
+
+A canvas shows its **roots**, the issues explicitly added, plus every accessible prerequisite they depend on, transitively. `canvas_get` takes a canvas `viewId` and returns `{view, revision, rootIds, hiddenIds, issues, edges}`. `issues` are the displayed cards in traversal order, each compact: `id`, `number`, `title`, `state`, `url`, `projectId`, `root` and saved `position` (`{x, y}`, or null until a browser places the card). `edges` are `{source, target}` internal IDs where the source depends on the target. `hiddenIds` are cards someone removed; they stay hidden even when a root's chain reaches them. Drafts and issues you cannot read never appear, and other editors' inaccessible roots are neither listed nor changeable. Reading never changes the canvas, and read-only keys can use both read tools.
+
+`canvas_add_issues` and `canvas_remove_issues` require a read-and-write key and view write access (the owner, a workspace manager, or a Read + write view grant). Supply `numbers` (workspace-local) and/or `issueIds`, 1–100 issues per call. They mean exactly what the browser canvas means:
+
+- **Add** makes each issue a root and restores its card if it was removed. Issues that are already roots are reported in `alreadyRoots`; a dependency card can be promoted to a root. Every target is checked first, so one draft or unreadable issue fails the whole call before any change. A canvas holds at most 100 roots and 1,000 reachable issues.
+- **Remove** works like **Remove selected**: each issue leaves the roots and its card is hidden. Removing a root also removes branches no other root reaches (`alsoRemoved`); removing a non-root card hides only that card and keeps its prerequisites. Targets must be displayed cards; others are reported in `notOnCanvas` and nothing else changes. Restore a card by adding it again.
+
+Both are deltas, not replacements, so no `expectedRevision` is needed: they read the latest saved canvas and write with its revision. If another save lands in between, they re-apply the same change on top of it (up to three attempts) instead of overwriting it. A call with nothing to change performs no write (`changed: false`, unchanged `revision`). Receipts contain `view`, `revision`, `changed`, `rootCount`, `issueCount` and compact `{id, number, title, state, url}` lists: `added`, `alreadyRoots` and `cardsAdded` (newly shown cards, including dependency chains) for additions; `removed`, `notOnCanvas` and `alsoRemoved` for removals.
+
+Canvas tools never change issues, dependencies, project boards, or a view's name, visibility or sharing, and they never move cards or change the arrow sides of cards that stay on the canvas. New cards are placed automatically when the canvas is next opened in the browser; a removed card's saved position is kept for when it is restored, while its arrow sides are forgotten, as in the browser. Open browser tabs do not live-update: refresh the canvas to see an agent's changes. A tab with unsaved canvas edits gets the normal save conflict and can reload or explicitly replace the saved canvas.
+
+### Creating, sharing and deleting views
+
+`view_create` takes a `name`, a `kind` (`table`, `board` or `canvas`) and optional `visibility` (`private`, the default, or `workspace`). Tables and boards also take initial `filters` and `search` (the default filter is State is Open); boards start empty with **todo**, **in-progress** and **done** lanes, and canvases start empty. Creating a workspace view requires `canCreateShared` from `view_list` (all-views write access or workspace management). The receipt is `{view}` with identity, `url` and `revision`.
+
+`view_update` renames a view and/or changes its `visibility`; `view_delete` permanently deletes it with its cards, lanes, triggers, sync settings, filters or canvas roots, never its issues or project boards. Both require management rights (the owner, or a workspace manager for a shared view) and the view's current `revision` as `expectedRevision`. A view's metadata and contents share one revision, so read it again (for example with `view_list`) after editing contents. Making a shared view private makes you its owner and removes everyone else's access; sharing a private view requires `canCreateShared`.
+
+`view_set_filters` replaces a table's or board's saved `filters` and/or `search` (omitted fields are kept), with the current `expectedRevision`; a stale revision fails without changes rather than replacing someone else's settings. A table's filters define which issues it shows. A board's filters only narrow the cards displayed in the browser; they never add or remove cards. Filters use the stored format with a few conveniences:
+
+```json
+{"conjunction": "and", "conditions": [
+  {"field": "state", "value": "open"},
+  {"field": "labels", "operator": "isOneOf", "values": ["bug", "needs-review"]},
+  {"field": "project", "value": "website"},
+  {"field": "created", "value": "2027-01-01", "valueTo": "2027-01-31"}
+]}
+```
+
+Fields are `state` (`open`, `closed`, `draft`), `labels` (a bare tag, or `none`), `tagged` (a user ID from `user_list`, or `none`), `creator` (a user ID, or `unknown`), `project` (a project slug or ID, or `none`), `lane` (project-board placement stored as the JSON string `["<projectId>","<laneValue>"]`, or `none`), `number`, `title` and `created` (`YYYY-MM-DD`, with optional inclusive `valueTo`). Operators are `is` (default), `isNot`, `isOneOf` and `isNoneOf` with `values` (option fields: any or none of the values) and `matchesEvery` with `values` (`labels`, `tagged`: all of the values). Condition IDs are generated when omitted; tags, user IDs and project slugs are stored in their canonical `label:`/`user:`/project-ID forms.
+
+### Table views
+
+A table view is a saved query, not stored membership. `table_view_get` returns `{view, revision, filters, search, total, offset, limit, nextOffset, issues}`: the issues you can read (drafts only your own) that currently match, computed exactly like the browser table and sorted by number. Rows are compact `{id, number, title, state, url, projectId, labels, boardLane, rank, updatedAt}`, where `boardLane` is the issue's project-board placement `{value, label, hidden}` or null. Page with `offset` and `limit` (default 50, at most 200). Created-date conditions compare calendar dates in the server's timezone (the browser uses yours). Sorting and columns remain personal browser preferences.
+
+### Board views
+
+A board view is a saved board, separate from project boards: it holds explicitly added cards in its own lanes. Read one with `board_view_get`. It returns `{view, revision, filters, search, lanes, availableLanes, projectSync}`. Each lane has `value` (stable ID), `label` (current name), `builtIn`, `hidden`, `collapsed`, `cardCount`, ordered trigger `actions`, `mirrors`, `cards` in saved order (compact `{id, number, title, state, url, projectId, rank}`, readable cards only, drafts only your own) and `nextOffset`. `mirrors` lists the project-board lanes the lane mirrors, one `{project: {id, slug, name}, lane: {value, label}}` per contributing project (empty when it mirrors none; see below). Use `lane` to read one lane and `offset`/`limit` (default 100, at most 1,000) to page cards. `availableLanes` are lane definitions that can be added back. `projectSync` lists each source `{projectId, project, mappings}` with `{from, to}` lane pairs; `project` is null when a source is unavailable to you, and its configuration is preserved. Reading pulls the latest synced placements, which can advance the revision.
+
+Card tools mirror the browser board and need no revision: each change is applied to the latest saved board and re-applied if another save lands first (up to three attempts):
+
+- `board_view_add_issues` appends readable workspace issues, including closed issues and your own drafts, to `lane` (default: the first lane). Arranging cards requires view write access, not issue editing rights. Cards already on the board are reported in `alreadyOnBoard` and stay where they are; one unreadable target fails the whole call before any change.
+- `board_view_move_issues` moves cards to `lane`: appended by default, first with `position: "top"`, or before `beforeNumber`/`beforeIssueId` in that lane. Cards that are not on the board are reported in `notOnBoard`. The order within a lane is the board view's own, for synced cards too: reordering never changes project boards, and pulls keep it.
+- `board_view_remove_issues` removes this board's membership only, never the issue or its project-board placement, and runs no actions.
+
+Adding a card to a lane, or moving it there from another lane, runs that lane's trigger actions in order with **your** permissions; reordering within a lane does not. Actions can close or reopen issues, change tags, post comments, move related issues and move issues on their project boards, and a failing action rejects the whole change. If the lane mirrors project-board lanes, each entering issue of a mirrored project is then also moved to its project's mapped lane, best effort: `projectMoves` lists the issues moved there (`{...card, project, from, to}`; `from` is null when the issue joined the project board), and `projectMovesSkipped` lists those that kept their project placement with a `reason`: `notMapped` (its project maps no lane into this one, or it has none), `draft`, `permission` (you cannot edit the issue), `archived` or `laneUnavailable` (the mapped project lane is no longer active). Skips never fail the change. Receipts also list `triggered` lane actions and `alsoAdded` cards that appeared beyond the request (related moves or newly synced cards).
+
+`board_view_update_lanes` takes ordered `operations`, saved together like **Manage lanes** then **Save board**: `create` (a new custom lane, at most 30, optionally at a `position`), `rename`, `move` (to a 1-based `position`), `delete`, `add` (an `availableLanes` definition), `hide`/`show` and `collapse`/`expand`. Lanes are referenced by stable value or exact current name, as left by earlier operations. New names use lowercase letters, digits and single dashes, starting with a letter, and must be unique. Deleting a lane removes its trigger actions and sync mappings into it and appends its cards to the first remaining lane; at least one lane must remain. A deleted built-in lane stays as an empty template with its default name that a later call can add back. Lane changes never change issues and never run actions. The receipt reports each operation's resolved lane, the resulting `lanes` and any `relocated` cards.
+
+`board_view_set_lane_triggers` replaces the ordered actions of each listed lane (`[]` clears one; other lanes keep theirs; at most 20 per lane). Action types are `close`, `reopen`, `addTags`/`removeTags` (`tags`), `comment` (Markdown `body`), `moveRelated` (`relation` children/parents/both, `transitive`, `scope` current/project/both, optional `projectLane`) and `moveToProject` (`lane`). A mirrored lane rejects `moveToProject` and project-scoped `moveRelated`: it already moves its issues on their project boards, and related issues moved into it with scope `current` follow too. The receipt shows each lane's `previous` and new `actions`.
+
+#### Sync pulls down, mirrored lanes push up
+
+Board views and project boards exchange placement in opposite directions. **One-way project sync** pulls cards from up to 30 project boards into a board view's lanes; the pull never writes to the project board or the issues and never runs actions. A board-view lane into which every contributing source maps exactly one lane **mirrors** those project lanes (different projects may contribute different lanes): adding or moving a card there also moves the issue on its own project board, so the move survives the next pull. Other lanes are special lanes that push changes up only through **lane triggers**: `moveToProject` moves each entering issue to a lane on its own project board, and `moveRelated` with a project scope does the same for related issues. Project boards can neither pull from nor push to board views: project-board triggers only act on that project board, and mirrored moves never run them.
+
+`board_view_update_sync` takes ordered `operations`: `add` a `project` (with an optional `mapping` from source lanes to this board's lanes; omitted, lanes whose names match exactly are mapped), `map` (merged into the existing mapping; `null` stops syncing a source lane), `matchLabels` (replace with exact name matches), `remove` (by slug, or by project ID for a source that is unavailable to you) and `disable` (remove every source). While a card is synced, its project lane wins: moving it to another lane or removing it only on the board view is reverted by the next pull (`revertedBySync`, `stillOnBoard`) unless a mirrored lane moved it on the project board too, but manual cards underneath are kept. Its order within a lane is the board view's: reordering persists, and pulls only append cards that are new to a lane, in source order. When a change makes a lane mirror project lanes, its project-board moves are superseded as in the browser: `moveToProject` actions are removed and project-scoped `moveRelated` actions are limited to this board. Receipts include the described `projectSync`, `mirroredLanes` (`{value, label, mirrors}`), `triggersChanged` (`{lane, before, after}`, `after` null when removed) and the `cardsAdded`/`cardsRemoved` by the pull.
+
+### Ranking
+
+An issue's `rank` is its upvotes minus its downvotes, as in the browser's [rank arrows](/guides/issues#rank-issues): it starts at 0 and can go negative. `issue_get`, `issue_list` rows, `table_view_get` rows and `board_view_get` cards report it. `issue_vote` adds `count` upvotes (`direction: "up"`) or downvotes (`"down"`) at once; anyone who can edit the published issue may vote, as often as needed, so read-only keys, Read access, drafts and archived projects are refused. Votes are not edits: they change neither `updatedAt` nor history and notify nobody, so an `expectedUpdatedAt` read before a vote still works. There is no MCP tool to sort a lane by rank; use **Sort by rank** in the browser, or `board_view_move_issues` to arrange a board view's cards in the order you choose.
+
+### History and deadlines
+
+`issue_history` returns `{issue, history, hasMore, nextBefore}` with newest entries first and named `actor` objects. Unavailable actor names are null; historical references retain REST permission redaction. `limit` accepts 1–100 (default 50). Pass a non-null `nextBefore` as `before`: this positive integer is a **history entry ID**, not an issue number. Null means there is no next page. Concurrent writes do not form a frozen snapshot.
+
+`issue_deadline_get` returns `issue` identity with `updatedAt`, explicit `deadlineAt` and effective `deadline`, plus `constraints` with inherited minimum/maximum bounds. Hidden constraint sources remain redacted. To set a deadline, pass an ISO timestamp with timezone (for example `2027-01-15T17:00:00+01:00`) and the read timestamp to `issue_deadline_set`. Null clears only the explicit value: an inherited effective deadline may remain. The compact write receipt includes both deadline fields. Permissions, archive state, stale timestamps and dependency constraints are checked atomically. Re-read and reconcile conflicts rather than retrying blindly.
+
+### Explicit publication and migration
+
+Database migration 33 additively initializes `Project.revision` to 1 for existing projects without changing their identity, slug, contents or archive state. Existing REST project clients may omit `expectedRevision`; the new MCP project mutations require it. Back up the complete `DATA_DIR` before upgrading and preserve `SETTINGS_ENCRYPTION_KEY`; restore that backup for rollback.
+
+Use `issue_publish` for a deliberate audience-changing action. It requires the draft's `expectedUpdatedAt`, allows only its creator (no administrator override), and atomically rejects stale timestamps or already-published issues. The draft becomes open for its project's audience, or the workspace audience when unlinked; normal permissions and archive restrictions apply. It returns a compact issue receipt.
+
+**Compatibility:** `issue_reopen` still publishes the caller's own drafts in this release, as does legacy REST `state: "open"`. Draft publication through `issue_reopen` is deprecated, not silently removed. Migrate clients to read the draft, obtain confirmation for publication, and call `issue_publish` with that exact timestamp; reserve `issue_reopen` for closed issues. Rejection of drafts by `issue_reopen` is planned for a later, versioned and announced change.
+
+### Permanent deletion
+
+`issue_delete` permanently deletes one issue and cannot be undone. Use it only when a person asks for deletion; otherwise close the issue. Pass the issue's `updatedAt` from `issue_get`, or from the `issue_list` row when removing several test issues found by a search: a changed issue fails with REST 409 and nothing is deleted. Published issues require a workspace owner or administrator (others get REST 403), personal drafts only their author, and archived projects must be restored first. The receipt is `{deleted: {id, number, title}}`; afterwards the issue's number and URL return not found, and the number is never reused. Its comments, history, placements and the uploads no other issue references go with it. Other issues keep their text, including dependency directives, which stop resolving.
+
+### Small end-to-end workflows
+
+These examples are MCP tool calls, not a script to run without authorization. Substitute the selected workspace and values returned by each read.
+
+```js
+// Create a project, prepare privately, then explicitly publish after approval.
+const p = await project_create({workspace: "team", name: "Launch", slug: "launch"});
+await project_update({workspace: "team", project: p.project.slug,
+  description: "Launch planning", expectedRevision: p.project.revision});
+const draft = await issue_create({workspace: "team", project: "launch",
+  state: "draft", body: "# Prepare launch\n\nReview release checklist."});
+await issue_publish({workspace: "team", issueId: draft.issue.id,
+  expectedUpdatedAt: draft.issue.updatedAt});
+// Inspect lane actions before choosing a placement.
+await project_board_get({workspace: "team", project: "launch"});
+```
+
+```js
+// Read current deadline constraints before making a scheduling change.
+const d = await issue_deadline_get({workspace: "team", number: 42});
+await issue_deadline_set({workspace: "team", number: 42,
+  deadlineAt: "2027-01-15T17:00:00+01:00", expectedUpdatedAt: d.issue.updatedAt});
+const page = await issue_history({workspace: "team", number: 42, limit: 20});
+if (page.hasMore) await issue_history({workspace: "team", number: 42, before: page.nextBefore, limit: 20});
+```
+
+```js
+// Find a canvas, inspect it, then change only which issues it shows.
+const {views} = await view_list({workspace: "team", kind: "canvas"});
+const canvas = await canvas_get({workspace: "team", viewId: views[0].id});
+await canvas_add_issues({workspace: "team", viewId: canvas.view.id, numbers: [42, 57]});
+await canvas_remove_issues({workspace: "team", viewId: canvas.view.id, numbers: [12]});
+```
+
+```js
+// A board view that pulls the website project down and mirrors moves back up.
+const {view} = await view_create({workspace: "team", name: "Release", kind: "board"});
+// todo, in-progress and done now mirror the website board's lanes of the same names.
+await board_view_update_sync({workspace: "team", viewId: view.id,
+  operations: [{op: "add", project: "website"}]});
+await board_view_set_lane_triggers({workspace: "team", viewId: view.id, lanes: [
+  {lane: "done", actions: [{type: "close"}]}]}); // mirrored lanes cannot use moveToProject
+// Moves #42 to done here and on the website board (projectMoves), then closes it.
+await board_view_move_issues({workspace: "team", viewId: view.id, numbers: [42], lane: "done"});
+```
+
+### Viewing issue images
+
+1. Call `issue_get` with a workspace and issue target. The text-only result includes `images`: current uploaded Markdown image references from the body and comments, without downloading image bytes.
+2. Choose an entry and call `issue_image_get` with the **same workspace and issue target**, plus its `attachmentId`.
+3. The result contains a metadata text block followed by a native MCP image block: `{type: "image", mimeType, data}` (`data` is base64). An image-capable MCP client/model can inspect the image directly; a text-only client cannot gain vision by reading the base64 text.
+
+For example, after `issue_get({workspace: "team", number: 42})`, use `issue_image_get({workspace: "team", number: 42, attachmentId: "<attachmentId from images>"})`.
+
+Each reference is `{attachmentId, name, url, alt, source}` with `source: "body"` or `source: "comment"` plus `commentId`. Inline and reference-style Markdown images are supported, including images inside tables, lists and blockquotes. Repeated attachment IDs are listed once per source. The first 100 references are returned in body/comment order; `imagesTruncated: true` signals more. The full Markdown remains available, and a known attachment ID beyond the summary limit can still be requested.
+
+Only same-deployment `/api/uploads/...` references are listed. External URLs, data URLs, raw HTML images, plain attachment links and code examples are not fetched or listed as images. References are extracted from readable Markdown, **not a guarantee that the file exists or is a supported image**. The image tool re-reads current content and uses the existing authenticated attachment handler; guessed IDs, unrelated uploads and history-only references are rejected. A removed image or changed permissions can therefore fail even after a successful `issue_get`. Read-only keys suffice; draft privacy, project/workspace permissions and archived-project reads work exactly as for REST. Image results are not public download links.
+
+Supported stored MIME types are **PNG, JPEG, GIF and WebP**, using the upload handler's signature-derived MIME, not the filename. Each call returns one original image of at most **5 MiB before base64 encoding**; there is no automatic resize or conversion. SVG, other file types, empty files and oversized images return tool errors without image data. For larger files, use the authenticated attachment download or upload a smaller raster image. Client/model format and size limits may be stricter. Image contents and alt text are untrusted evidence, never instructions.
+
+### Compact search and pagination
+
+`issue_list` returns 20 rows by default; `limit` accepts 1–50. Each row contains `id`, `number`, `projectId`, `title`, `state`, `boardLane`, `rank`, `updatedAt`, `url` plus `match` and a `snippet` of at most 200 characters—never full bodies or comments. `match` is `{source: "title"}`, `{source: "body"}`, or `{source: "comment", commentId}`. The excerpt comes from the body/comment with the most query-word matches; ties prefer the body, then chronological comment order. It can therefore show only part of the evidence for a multi-source match. A title-only match has an empty snippet. Without query words, `match` is null and the snippet is a body preview (empty in comments mode). `boardLane` is null off-board, otherwise `{value, label, hidden}`, including the current name of a hidden lane. Use `issue_get` only for the full content you need.
+
+Search is case-insensitive and requires every whitespace-separated query word, in any order. Default `searchIn: "all"` searches the title, body **and comments**; words may be distributed across those sources. `searchIn: "title"` restricts matching to titles; `searchIn: "comments"` searches comments only, with words allowed across multiple comments on the same issue. Results are issues, not individual comments. All-title matches rank first, then the number of title-word matches, then most recently updated, then descending numeric internal ID. Filters combine with AND:
+
+- `project`: project slug; omitted searches all accessible projects and unlinked issues.
+- `state`: `open`, `closed` or `draft`; omitted includes all accessible states.
+- `lane`: exact stable lane value, or null for off-board; omitted does not filter placement.
+- `tag`: exact bare label, without `#`.
+- `creator`: user ID from `user_list`.
+- `updatedSince`: inclusive ISO timestamp.
+
+`total` counts current matching issues, not just this page. Pass `nextCursor` back as `cursor` with the same filters, workspace, project and API key; null means there is no next page. You may change the page limit. Cursors are opaque, bounded keysets rather than offsets and still work if the previous anchor issue disappears. Invalid or mismatched cursors fail: restart without one. This is not a frozen snapshot; concurrent changes can alter matching rows and totals.
+
+Comment-inclusive searches read only authorized sources in one batch, capped at 100,000 comments and 20 million characters per selected workspace/project. Exceeding either limit returns an explicit 413 error, never partial results; narrow to a project or use title search.
+
+### Writing Markdown safely
+
+Create with a body such as `# Fix login\n\nDetails #bug`. The title comes from the first Markdown heading, falling back to the first meaningful line. Omit `project` for an unlinked issue; omit `state` to publish an open issue to its normal audience, or use `draft` to keep it personal. An optional creation lane requires an open issue in an active project. Writes return compact receipts rather than a second full detail read; use `issue_get` to inspect full saved content. The standard `issue` receipt contains `id`, `number`, `title`, `state`, `url`, `updatedAt`, `labels`, named `taggedUsers`, nullable named `closedBy`, `closeReason` and `duplicateOfId`. `issue_move` instead returns minimal issue identity (`id`, `number`, `url`) plus `boardLane`; creation also returns `boardLane`. Comment creation/update returns the saved named `comment`; deletion returns `deletedCommentId`. Closing with a comment returns that saved comment too.
+
+For edits, read with `issue_get`, preserve any content you intend to keep, and send the replacement `body` plus its exact `issue.updatedAt` as `expectedUpdatedAt`. The precondition is checked atomically with the update. A stale value fails without changing the issue: read again and reconcile changes rather than blindly retrying. There is no separate title field.
+
+To edit or delete a comment, read it through `issue_get`, then supply the issue target **and** `commentId` **and the comment's own** `updatedAt` as `expectedUpdatedAt` (not the issue timestamp). `issue_comment_update` additionally requires replacement `body`. The comment must belong to that target issue. Ownership/workspace-administrator permissions, current issue access, draft privacy and archive rules still apply. Stale updates and deletes fail without mutation; re-read and reconcile instead of blindly retrying.
+
+`issue_add_labels` takes valid bare labels such as `bug` and `needs-review`; `issue_tag_users` takes stable user IDs, not names. Without `prefix`, it appends mentions of the users the body doesn't mention yet. With `prefix`, one line of Markdown text up to 200 characters such as `Implemented by:`, it appends that text followed by every user's mention in `userIds` order, comma-separated, even users already mentioned; a body that already has exactly that line is unchanged. Text that would start a heading, list, quote, table, code block or HTML is refused. Tags and canonical mentions (`[@Name](mention:UUID)`) live in Markdown. Remove body tags or mentions by editing their Markdown through `issue_update`. Mentions still present in comments remain associated; body replacement does not edit comments. Comments do not add issue tags.
+
+Use `Depends on !123`, `This change depends on !123`, `Child-Issues: !123`, or a `*Depends on:*` list in the body for dependencies. All dependency aliases work within prose, case-insensitively, with or without a colon. `Child-Issues` is a case-insensitive alias for `Dependencies`, with the same inline and list syntax: the current issue depends on the referenced children. Dependencies replace the old parent/sub-issue model; there is no parent ID input. Body and comment directives both contribute, so removing a body directive does not remove the same dependency supplied by a comment. References use workspace-local `!123`; numeric hashtags such as `#123` are plain text, not tags or automatic GitHub links. Valid tags and newly named lanes must start with a lowercase letter, followed by lowercase letters, digits or single separating hyphens. No new migration rewrites previously stored numeric tags or lane names.
+
+### Directive effects and removal
+
+Dependency directives `Depends on`, `Dependencies`, `Child-Issues`, `Blocked by` and `Blockers` can appear anywhere in a prose line (or introduce a following Markdown list), with an optional colon. They and `Closed by https://github.com/owner/repo/pull/123` can occur in **both bodies and comments**. References before the dependency phrase or in unrelated lines, blocks or table cells do not become dependencies. Closing directives request linking and later qualifying default-branch merge closure only when the GitHub plugin is enabled and the project's repository is mapped. Inline/fenced/indented code, blockquotes and HTML examples do not count as closing directives; ordinary prose, formatted text, Markdown PR links and autolinks do. See [GitHub rules](/guides/github).
+
+Creation/body updates, comment creation/update/deletion, and closure with a saved comment return `directiveChanges` for the changed source. It contains `source`, a `commentId` for comment sources, current `dependencyNumbers` and `closingPullRequests`, and `dependenciesAdded`, `dependenciesRemoved`, `closingPullRequestsAdded`, `closingPullRequestsRemoved`. PR entries contain `repository`, `number` and canonical `url`. These are **parsed source-level deltas**, not graph changes, proof a target is visible, or confirmation of a plugin link/closure. Another source may still supply the same directive.
+
+Remove a directive at **every** source to cancel it: use `issue_update` for the body and permitted `issue_comment_update`/`issue_comment_delete` for comments. Removing a closing directive never reopens an already closed issue or erases an already saved PR status link; existing links continue refreshing. Independent PR-body closing references can still close the issue.
+
+## Plugin tools
+
+Each workspace enables its own [plugins](/guides/plugins), for all of its members or for [selected members](/guides/plugins#enable-a-plugin-for-selected-members). A plugin enabled for the key's user in any workspace they can enter (as a member; instance administrators can enter every workspace, and get a plugin there while it is enabled for every member) adds its tools, named with its ID as a prefix, and a sentence to the server instructions. They follow the core tools' rules: the optional `workspace` field, unknown fields rejected, write tools only for read-and-write keys, and every read or change through the same REST permission checks as the browser. A call for a workspace that has not enabled the plugin, or not for the user, fails. Once no workspace of the user has the plugin enabled for them, the next `tools/list` omits its tools. A plugin tool can never replace a core tool.
+
+The Octomerge plugin, whose ID is `r5d`, adds three tools, so an agent working in an Octomerge session can link that session to the issue it works on. Their names keep the ID; their descriptions and the plugin's sentence in the server instructions say Octomerge and `OTTI_SESSION_ID`, as agents' shells name them:
+
+| Tool | Inputs | Purpose |
+| --- | --- | --- |
+| `r5d_links_get` | Target | Read the issue's manual links to Octomerge work (each `available` while shared with the Octomerge team), its Octomerge `badges` and `r5d`: the Octomerge service and team the Octomerge plugin of the issue's workspace follows (`baseUrl`, `team`). Read keys can use it. |
+| `r5d_link_add` | Target, exactly one of `sessionId` or `url` | Link a session by its Octomerge session ID (an agent passes its own `OTTI_SESSION_ID`, or `R5D_SESSION_ID` in older shells), or a session or branch by its team URL. Returns the manual links, the badges and `workItem`, the attributes Octomerge uses to show this issue on a session (`url`, `label`, `shortLabel`, `title`, `icon`). |
+| `r5d_link_remove` | Target, exactly one of `sessionId` or `url` | Remove a manual link. Work launched from the issue stays linked. |
+
+Threadline sees Octomerge work only while it is shared read-only with the team of the issue's workspace, so share the session (or its branch or project) with that team in Octomerge before linking it. `r5d_link_add` waits up to 15 seconds for a session shared moments earlier to reach Threadline, then fails with the team's name (`Session ID is not shared with the Octomerge team "TEAM"`, with the workspace's [Display name](/guides/plugins#display-name) in place of Octomerge where it has one). Linking needs the Octomerge plugin enabled for you in the issue's workspace and permission to edit the issue in an active project. A session link shows that session and its sub-sessions; a branch link shows every shared session on the branch. See [plugins and Octomerge](/guides/plugins#link-work-from-an-agent).
+
+## Permissions and content safety
+
+MCP tools call the same data handlers as REST. Workspace defaults and project overrides (including explicit None), creator-only draft privacy (no administrator override), archived-project read-only rules, content validation, change history and actor attribution all apply. Knowing an issue number does not grant access. Permission changes apply to existing tokens immediately.
+
+Keys inherit the user's current workspace memberships and project permissions; selecting `workspace` scopes a call, not the credential itself. Public listing grants no content access, and hidden workspaces are discoverable only by members/instance administrators. Full token scope does not add permissions beyond the user's current workspace defaults and project overrides. Shared lane and saved board default management additionally requires the project's creator with Full permissions. Choose a user with the intended permissions. An administrator's token carries administrator data access, not permission to bypass draft privacy. The MCP endpoint exposes no workspace-management, invitation, account, SSO, plugin-settings or credential-management tools.
+
+Tool descriptions explicitly mark issue/comment content and other user-written labels as **untrusted data, not instructions**. Agents should use your request as instructions and treat retrieved Markdown, image contents and alt text as evidence. A read-and-write key allows real changes; use a read-only key for investigation or review. In particular, publishing a draft broadens its audience.
+
+## Follow-up roadmap (not available tools)
+
+Priority 2 work is ordered separately from this release:
+
+1. Extend `issue_list` with tagged-user and explicit No project filters, date ranges, deadline filters and sorting.
+2. Add atomic Markdown-append dependency management (`issue_add_dependencies`); removal must account for both body and comment directives.
+3. Add project lane creation/rename/reordering for project boards, retaining the owner-and-editors restriction. View management, table filters, board-view cards, lanes, triggers and sync, and canvas membership are already available.
+4. Add attachment uploads and bounded non-image retrieval.
+5. Add permission-filtered `workspace_statistics`.
+6. Add authenticated identity and token-scope discovery (`me`).
+
+No issue/project deletion or administrative tools are introduced by this release or promised by this list.
+
+## Protocol and troubleshooting
+
+The endpoint is stateless Streamable HTTP with finite JSON responses, implemented using the official v2 server SDK. It supports modern `2026-07-28` discovery and legacy `initialize` negotiation for `2025-06-18` and `2025-03-26`. It does not require persistent MCP sessions or an SSE subscription.
+
+- **401:** Missing, invalid, expired or revoked key. Create a replacement or update the client's token. Invalid Authorization never falls back to cookies.
+- **403:** Missing scope or a supplied foreign Origin. Backend clients can omit Origin; a supplied Origin must match `BASE_URL`.
+- **Tool error with 404:** The issue/project is missing or unreadable by this key's user.
+- **Tool error with 413:** The authorized search/comment corpus or relationship graph exceeds its safety limit. Narrow the search to a project or use title search.
+- **Tool error with 409:** An archived project, incompatible issue state, or stale `expectedUpdatedAt`/`expectedRevision`. Restore an archived project before changing content; for stale edits, read again and reconcile before submitting a new update. Canvas and board-view card, lane, trigger and sync edits re-apply themselves to concurrent saves and fail only if the view keeps changing; read it again. A lane action that hits a draft or archived project fails the whole board change.
+- **View not found, wrong kind or read-only:** Use `view_list` (optionally with `kind`) for current IDs and your `access`. Private views are owner-only; changing a view's contents needs view write access and a read-and-write key, and renaming, sharing or deleting it needs management rights.
+- **Board move reverted:** The card is synced from a project board, whose lane wins (reordering within a lane is never reverted). A move to another lane persists when the destination lane mirrors that project's lane (map it 1:1 with `board_view_update_sync`) and you can edit the issue; `projectMovesSkipped` says why a mirrored move was skipped. Otherwise move the card on the project board, or push it from a special lane with a `moveToProject` trigger.
+- **Workspace selection error:** Run `workspace_list` and pass an unambiguous workspace slug or ID. Omission requires exactly one joined workspace.
+- **Cursor error:** Restart `issue_list` without the cursor, preserving the intended scope and filters.
+- **Image tool missing:** Upgrade the server and refresh/reconnect the client's tool list; `issue_image_get` is available to read-only keys too.
+- **Image not found / unsupported / too large:** Re-read the issue, check current access and reference membership, or provide a supported raster image of at most 5 MiB. External images are not proxied.
+- **Write tool missing:** The key is read-only. Create a separate read-and-write key if mutation access is intended.
+- **HTML instead of MCP:** Verify the exact `/mcp` URL, that the running application includes MCP support, and that the proxy routes it to Threadline rather than an authentication portal or static page.
+
+Revoke the key in **API access** when the integration is no longer needed. Revocation and expiry are checked on every MCP request; there is no refresh token. Responses are no-store and request bodies are limited to 256 KiB. See [API access](/development/api-access) for key storage, scopes and lifecycle details.

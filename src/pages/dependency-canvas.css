@@ -1,0 +1,81 @@
+.dependency-canvas-page { --canvas-border: var(--border); --muted: var(--text-secondary); display: grid; min-width: 0; gap: 1rem; }
+.dependency-canvas-main { min-width: 0; }
+.canvas-heading h1 { margin-bottom: .35rem; }
+.canvas-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .8rem 0; }
+.canvas-selection-actions { margin-bottom: .8rem; }
+.canvas-picker label { display: grid; gap: .3rem; margin-top: .75rem; }
+.canvas-picker input { width: 100%; }
+.canvas-picker ul { list-style: none; padding: 0; margin: .5rem 0; max-height: min(50dvh, 400px); overflow: auto; }
+.canvas-picker li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .35rem 0; }
+.canvas-picker li span { min-width: 0; overflow-wrap: anywhere; }
+.canvas-picker li button { flex-shrink: 0; }
+.canvas-surface { position: relative; height: max(420px, 62vh); border: 1px solid var(--canvas-border); border-radius: .6rem; overflow: hidden; background: var(--surface-panel); }
+.canvas-issue { width: 260px; padding: .85rem; background: var(--surface-panel); color: var(--text-primary); border: 1px solid var(--border-strong); border-radius: .55rem; box-shadow: 0 3px 10px var(--shadow-soft); }
+.canvas-issue.is-selected { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.canvas-issue.is-completed { border-color: var(--status-success-border); background: var(--status-success-surface); }
+.canvas-issue.is-completed .state-badge.closed { color: var(--status-success); background: var(--status-success-surface); border-color: var(--status-success-border); }
+.canvas-issue-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; color: var(--text-secondary); font-size: .75rem; margin-bottom: .4rem; }
+.canvas-issue-meta input { width: 1rem; height: 1rem; margin: 0; flex-shrink: 0; cursor: pointer; }
+/* The ⋮ menu sits at the end of the card's first row without making the row taller. */
+.canvas-issue-menu { margin-left: auto; display: flex; }
+.canvas-issue-menu .canvas-issue-menu-trigger { padding: 4px; margin: -4px -6px -4px 0; color: var(--text-secondary); }
+@media (pointer: coarse) {
+  .canvas-issue-meta input { width: 24px; height: 24px; }
+  .canvas-issue-menu .canvas-issue-menu-trigger { padding: 10px; margin: -10px -10px -10px 0; }
+}
+.canvas-issue-title { display: block; font-weight: 600; overflow-wrap: anywhere; color: inherit; }
+.canvas-issue-details { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: .5rem; }
+.canvas-issue .external-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.canvas-empty { position: absolute; pointer-events: none; inset: 35% 1rem auto; text-align: center; color: var(--muted); }
+.canvas-help { font-size: .8rem; margin-top: .6rem; }
+/* Dependency arrows start from the filled dots of an editable issue's "Depends on" sides. */
+.canvas-issue .react-flow__handle.source.connectionindicator { width: 12px; height: 12px; background: var(--accent); border: 2px solid var(--surface-panel); cursor: crosshair; transition: width .12s, height .12s; }
+.canvas-issue:hover .react-flow__handle.source.connectionindicator,
+.canvas-issue .react-flow__handle.source.connectingfrom { width: 16px; height: 16px; }
+@media (pointer: coarse) {
+  .canvas-issue .react-flow__handle.source.connectionindicator { width: 24px; height: 24px; }
+}
+/* While an arrow is dragged, each possible prerequisite card is a drop target. */
+.canvas-issue .react-flow__handle.target.connectionindicator { inset: 0; width: auto; height: auto; min-width: 0; min-height: 0; transform: none; z-index: 2; border-radius: .55rem; background: transparent; border: 2px dashed transparent; cursor: crosshair; }
+.canvas-issue .react-flow__handle.target.connectionindicator.connectingto.valid { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+/* Handles of sides without that role stay laid out (arrows of a kind the card has no
+ * side for attach there) but are neither shown nor interactive. */
+.canvas-issue .react-flow__handle.canvas-handle-anchor { visibility: hidden; pointer-events: none; }
+.canvas-surface .react-flow__connection-path { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 4; }
+.canvas-surface .react-flow__edge.is-editable { cursor: pointer; }
+.canvas-surface .react-flow__edge.is-editable:hover .react-flow__edge-path { stroke-width: 2; }
+.canvas-surface .react-flow__edge.is-active .react-flow__edge-path,
+.canvas-surface .react-flow__edge.is-editable:focus-visible .react-flow__edge-path { stroke: var(--accent); stroke-width: 3; }
+.canvas-edge-actions { position: absolute; z-index: 10; pointer-events: all; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem; width: max-content; padding: .4rem .55rem; font-size: .8rem; color: var(--text-primary); background: var(--surface-panel); border: 1px solid var(--canvas-border); border-radius: .5rem; box-shadow: 0 4px 14px var(--shadow-soft); }
+/* Use the public React Flow variables, not its independent OS-theme defaults. */
+.canvas-surface .react-flow {
+  --xy-background-color: var(--surface-panel);
+  --xy-background-pattern-dots-color: var(--border-strong);
+  --xy-edge-stroke: var(--text-muted);
+  --xy-edge-stroke-selected: var(--accent);
+  --xy-connectionline-stroke: var(--text-muted);
+  --xy-handle-background-color: var(--text-muted);
+  --xy-handle-border-color: var(--surface-panel);
+  --xy-controls-button-background-color: var(--surface-panel);
+  --xy-controls-button-background-color-hover: var(--surface-hover);
+  --xy-controls-button-color: var(--text-primary);
+  --xy-controls-button-color-hover: var(--text-primary);
+  --xy-controls-button-border-color: var(--border);
+  --xy-controls-box-shadow: 0 0 2px 1px var(--shadow-soft);
+  --xy-attribution-background-color: var(--surface-subtle);
+  --xy-selection-background-color: var(--focus-glow);
+  --xy-selection-border: 1px dotted var(--focus-ring);
+}
+@media (min-width: 1024px) {
+  .main-content:has(.dependency-canvas-page) { padding: 0; max-width: none; }
+  .dependency-canvas-page { height: 100dvh; gap: 0; }
+  .dependency-canvas-main { overflow: auto; padding: 16px; }
+  .dependency-canvas-page.has-detail { grid-template-columns: minmax(320px, 1fr) min(var(--issue-sidebar-width, 680px), calc(100% - 320px)); }
+}
+@media (max-width: 1023px) {
+  .dependency-canvas-page.has-detail .dependency-canvas-main { display: none; }
+}
+@media (max-width: 600px) {
+  .canvas-surface { height: 58vh; min-height: 360px; }
+  .canvas-toolbar button { white-space: normal; }
+}

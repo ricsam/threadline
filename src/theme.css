@@ -1,0 +1,199 @@
+/* Linear + shadcn/ui Zinc Semantic Design System
+ * Clean cool-neutral surfaces, crisp WCAG AA contrast, hairline borders,
+ * obsidian primary CTAs, and restrained Linear Indigo accents.
+ * The theme bootstrap resolves System/Light/Dark to data-theme before paint.
+ */
+:root {
+  color-scheme: light;
+
+  /* Typography */
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Surfaces (shadcn Zinc cool-neutral — zero lavender wash) */
+  --surface-page: #ffffff;
+  --surface-sidebar: #f9f9fb;
+  --surface-subtle: #f4f4f6;
+  --surface-panel: #ffffff;
+  --surface-hover: #f0f0f3;
+  --surface-active: #e9e9ee;
+  --surface-selected: #f1f2f9;
+
+  /* Ink (WCAG AA >= 4.5:1 on surfaces) */
+  --text-primary: #09090b;
+  --text-prose: #27272a;
+  --text-secondary: #52525b;
+  --text-muted: #64646d;
+
+  /* Borders (crisp hairlines) */
+  --border: #e4e4e7;
+  --border-subtle: #ededf0;
+  --border-strong: #d4d4d8;
+
+  /* Primary CTA (shadcn obsidian) */
+  --btn-primary-bg: #18181b;
+  --btn-primary-hover: #27272a;
+  --btn-primary-border: #18181b;
+  --btn-primary-fg: #fafafa;
+
+  /* Disciplined Linear Indigo Accent (brand mark, active selection, focus, issue refs) */
+  --accent: #5e6ad2;
+  --accent-hover: #4e5ac0;
+  --accent-solid: #5e6ad2;
+  --accent-solid-hover: #4e5ac0;
+  --accent-surface: rgba(94, 106, 210, 0.08);
+  --accent-border: rgba(94, 106, 210, 0.28);
+  --on-accent: #ffffff;
+  --focus-ring: #5e6ad2;
+  --focus-glow: rgba(94, 106, 210, 0.16);
+  --selection-bg: rgba(94, 106, 210, 0.16);
+  --selection-fg: #09090b;
+
+  /* Scrollbars */
+  --scrollbar-thumb: rgba(9, 9, 11, 0.15);
+  --scrollbar-thumb-hover: rgba(9, 9, 11, 0.28);
+
+  /* Status tones (quiet tinted surfaces + soft hairline borders, never neon currentColor boxes) */
+  --status-success: #15803d;
+  --status-success-dot: #16a34a;
+  --status-success-surface: rgba(22, 163, 74, 0.08);
+  --status-success-border: rgba(22, 163, 74, 0.22);
+
+  --status-warning: #b45309;
+  --status-warning-dot: #d97706;
+  --status-warning-surface: rgba(217, 119, 6, 0.08);
+  --status-warning-border: rgba(217, 119, 6, 0.24);
+
+  --status-danger: #be123c;
+  --status-danger-dot: #e11d48;
+  --status-danger-surface: rgba(225, 29, 72, 0.07);
+  --status-danger-border: rgba(225, 29, 72, 0.22);
+
+  --danger-solid: #dc2626;
+  --danger-solid-hover: #b91c1c;
+  --danger-solid-border: #b91c1c;
+  --on-danger: #ffffff;
+
+  --status-info: #1d4ed8;
+  --status-info-dot: #2563eb;
+  --status-info-surface: rgba(37, 99, 235, 0.08);
+  --status-info-border: rgba(37, 99, 235, 0.22);
+
+  --status-neutral: #52525b;
+  --status-neutral-dot: #71717a;
+  --status-neutral-surface: #f4f4f6;
+  --status-neutral-border: #e4e4e7;
+
+  /* Elevation */
+  --shadow-soft: rgba(9, 9, 11, 0.045);
+  --shadow-card: 0 1px 2px rgba(9, 9, 11, 0.04);
+  --shadow-raised: rgba(9, 9, 11, 0.11);
+  --shadow-dialog: rgba(9, 9, 11, 0.2);
+  --overlay: rgba(9, 9, 11, 0.42);
+
+  /* Tooltips & Charts */
+  --tooltip-surface: #18181b;
+  --tooltip-text: #fafafa;
+  --tooltip-border: rgba(255, 255, 255, 0.1);
+  --chart-created: #5e6ad2;
+  --chart-closed: #16a34a;
+  --chart-reopened: #d97706;
+
+  /* Select chevron (neutral zinc) */
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364646d' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surfaces (genuinely composed Linear obsidian dark — never mechanical inversion) */
+  --surface-page: #0b0c0e;
+  --surface-sidebar: #101114;
+  --surface-subtle: #131418;
+  --surface-panel: #18191e;
+  --surface-hover: #202229;
+  --surface-active: #272933;
+  --surface-selected: #1c1f2e;
+
+  /* Ink (WCAG AA >= 4.5:1 verified on #18191e and #202229) */
+  --text-primary: #f3f4f6;
+  --text-prose: #d4d4d8;
+  --text-secondary: #a1a1aa;
+  --text-muted: #8b8b96;
+
+  /* Borders (luminous hairline dividers) */
+  --border: rgba(255, 255, 255, 0.09);
+  --border-subtle: rgba(255, 255, 255, 0.055);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  /* Primary CTA (crisp high-contrast zinc light button on obsidian) */
+  --btn-primary-bg: #f4f4f5;
+  --btn-primary-hover: #e4e4e7;
+  --btn-primary-border: #f4f4f5;
+  --btn-primary-fg: #09090b;
+
+  /* Disciplined Linear Indigo Accent (lifted for dark surfaces) */
+  --accent: #7c86f0;
+  --accent-hover: #949df5;
+  --accent-solid: #5e6ad2;
+  --accent-solid-hover: #6e7ae0;
+  --accent-surface: rgba(124, 134, 240, 0.13);
+  --accent-border: rgba(124, 134, 240, 0.34);
+  --on-accent: #ffffff;
+  --focus-ring: #7c86f0;
+  --focus-glow: rgba(124, 134, 240, 0.24);
+  --selection-bg: rgba(124, 134, 240, 0.28);
+  --selection-fg: #ffffff;
+
+  /* Scrollbars */
+  --scrollbar-thumb: rgba(255, 255, 255, 0.14);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.26);
+
+  /* Status tones */
+  --status-success: #4ade80;
+  --status-success-dot: #22c55e;
+  --status-success-surface: rgba(34, 197, 94, 0.12);
+  --status-success-border: rgba(34, 197, 94, 0.26);
+
+  --status-warning: #fbbf24;
+  --status-warning-dot: #f59e0b;
+  --status-warning-surface: rgba(245, 158, 11, 0.12);
+  --status-warning-border: rgba(245, 158, 11, 0.28);
+
+  --status-danger: #fb7185;
+  --status-danger-dot: #f43f5e;
+  --status-danger-surface: rgba(244, 63, 94, 0.12);
+  --status-danger-border: rgba(244, 63, 94, 0.28);
+
+  --danger-solid: #dc2626;
+  --danger-solid-hover: #ef4444;
+  --danger-solid-border: #ef4444;
+  --on-danger: #ffffff;
+
+  --status-info: #60a5fa;
+  --status-info-dot: #3b82f6;
+  --status-info-surface: rgba(59, 130, 246, 0.13);
+  --status-info-border: rgba(59, 130, 246, 0.28);
+
+  --status-neutral: #a1a1aa;
+  --status-neutral-dot: #71717a;
+  --status-neutral-surface: rgba(255, 255, 255, 0.06);
+  --status-neutral-border: rgba(255, 255, 255, 0.12);
+
+  /* Elevation */
+  --shadow-soft: rgba(0, 0, 0, 0.28);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.025);
+  --shadow-raised: rgba(0, 0, 0, 0.56);
+  --shadow-dialog: rgba(0, 0, 0, 0.72);
+  --overlay: rgba(0, 0, 0, 0.65);
+
+  /* Tooltips & Charts */
+  --tooltip-surface: #272830;
+  --tooltip-text: #f3f4f6;
+  --tooltip-border: rgba(255, 255, 255, 0.12);
+  --chart-created: #7c86f0;
+  --chart-closed: #4ade80;
+  --chart-reopened: #fbbf24;
+
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238b8b96' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}

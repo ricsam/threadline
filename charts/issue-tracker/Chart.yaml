@@ -1,0 +1,12 @@
+apiVersion: v2
+name: issue-tracker
+description: A small, authenticated issue tracker for shared teams
+type: application
+version: 0.53.1
+appVersion: "0.53.0"
+home: https://github.com/ricsam/threadline
+sources:
+  - https://github.com/ricsam/threadline
+maintainers:
+  - name: ricsam
+    url: https://github.com/ricsam

@@ -1,0 +1,181 @@
+---
+title: Board
+description: Organize work in default or custom lanes, reorder cards and lanes, and resize the desktop issue panel.
+---
+
+The project board contains work explicitly placed in a project's lanes, during creation or afterward. New boards start with **todo**, **in-progress**, and **done**, with no cards. Project board lanes and placements are saved per project and shared with your team. The **Project board lane** field in issue details, creation, filters, and All issues always refers to this placement—not the independent lanes of a personal or workspace board.
+
+## Private and shared views
+
+Open **Views** to create a named Table, Board or Canvas, either **Private** or **Workspace shared**. In All issues, **Save as view** copies filters/search and defaults to Table. Table views dynamically show all accessible matching issues; unlike boards, no cards need to be added. Former personal boards, workspace boards, and saved personal canvases migrate into this area without losing their content. Project boards remain separate.
+
+In a table view, **Save filters** saves the current filters/search per view on the server. **Discard filter changes** restores your loaded settings; **Reload saved filters** fetches the latest shared settings, while **Refresh issues** updates matching issues without changing filters. Other views and All issues preferences remain independent. Sorting, columns and pagination remain personal per-view browser preferences. Shared readers cannot edit filters/search but can use separately authorized issue actions. A concurrent save reports a conflict rather than silently replacing someone else's filters.
+
+Private views are owner-only. Workspace-shared views follow the member's view scope (selected, or all current/future) and permission (Read only or Read + write), configured in workspace invitations/member settings. View permissions do not grant issue access. Members can create private views; shared creation requires all-views write access or workspace management rights.
+
+Agents connected through [MCP](/guides/mcp) or the [CLI](/guides/cli) can list the views you can open; create, rename, share and delete views you manage; change table filters and read their matching issues; add issues to or remove cards from canvases; and add, move and remove board-view cards and configure their lanes, lane triggers and project sync, all under the same view and issue permissions. The CLI also sorts board-view lanes by rank (`board sort`) and lays out canvases (`canvas place`, `canvas sides`), and sets up project boards: lanes, lane actions, default filters and sorting (`project lanes`, `project triggers`, `project filters`, `project sort`). These changes mean the same as the browser controls and are saved immediately. An open view does not live-update: refresh it to see them.
+
+Each view has a **⋮** menu: on its tile in **Views**, and beside its name when the view is open. Choose **View settings** to rename it or change sharing, or **Delete view** to delete it. Deletion asks for confirmation, names the view and then removes it with its saved layout—lanes, card placements, triggers and sync settings, saved filters, or canvas roots, positions and arrow sides—for everyone who can access it. Issues, comments and project boards are never deleted, and a deleted view cannot be restored. These actions are available to its owner or, for shared views, workspace managers; other members see them as unavailable, together with the name of the owner who can change it. Save or discard a view's pending changes (and wait for a board to finish saving) before changing or deleting it; the menu explains when that is needed. In a table view the menu also offers **Save as new view**, which copies its current filters and search. Making a shared view private makes it private to the acting manager, and removes selected-view grants. Read-only viewers can browse/refresh and use separately authorized issue actions, but cannot persist filters, layouts, lanes or placements.
+
+Both saved-board types start empty. They contain manually added cards and, when configured, cards pulled from one or more project boards. Use **Add issues** to manually select readable workspace issues and a destination lane, including closed issues and your own drafts. Filters and search narrow cards already added; they never import or remove membership. **Remove from board** removes only that saved board's membership, not the issue or its project-board placement. Filters, search, lane names/order, hidden and collapsed lanes, and card placement save automatically. Personal settings follow your account; workspace settings apply to everyone. Issue permissions remain unchanged, and drafts remain author-only. Workspace board settings are shared text, so do not put private information in them. Reopen a board to load another member's settings; stale saves cannot silently overwrite their edits.
+
+Existing explicit saved placements remain. Issues formerly shown only as implicit filter matches no longer appear until manually added; no schema migration is needed.
+
+The three board types are independent by default: equal lane names alone do not connect them. **One-way project sync** can pull project-board cards into a personal/workspace board, and lanes it maps 1:1 to project lanes **mirror** them: moving a card into such a lane also moves the issue on its project board. Optional **Lane triggers** can change issues or push placement to project boards from the other lanes. See below for their different directions. **Project board lane** filters refer to the original project placement. Deleting a saved board never deletes issues or project boards.
+
+## Lane entry actions
+
+In **Manage lanes**, configure **Lane triggers** for a destination lane. Actions run in their displayed order when a card is added to that lane or moved there from another lane, including menu and API moves—not only dragging. Reordering within a lane, repeating the same placement, changing settings, or deleting lanes does not run actions. Saving a new trigger does not process cards already in that lane.
+
+Available actions:
+
+- **Close** or **Reopen** issues. Closing uses the Completed reason; reopening clears the previous close reason and duplicate target. Drafts cannot be published by automation.
+- **Add tags** or **Remove tags** in the issue's Markdown body.
+- **Add comment**, using the normal issue/comment editor with **Write**, **Markdown**, and **Preview** modes. Type `@` for workspace teammates, `#` for existing tags, or `!` for accessible issue references in Write or Markdown mode. The comment is staged until **Save board**; dependency and closing-PR directives in the posted comment have their usual effects.
+- **Move related issues**: children (Depends on), parents (Blocks), or both. Enable transitive traversal to include deeper relationships. The relationships come from saved issue bodies and comments, not a separate hierarchy.
+- On personal/workspace boards, **Move on project boards** pushes the entering issues to a lane on each issue's own project board. Use the destination's stable lane ID or exact display label; every destination must exist and be active. It is not available on [mirrored lanes](#mirrored-lanes), which already move their issues on project boards.
+
+Moving related issues adds them to the set processed by subsequent actions. For example, **Move related issues → Children → Include transitive relationships**, followed by **Close**, moves and closes the original issues and their reachable children. Reversing the order closes the original issues before expanding that set. On project boards, related moves stay within that project. On saved boards, related moves can target the current board, each issue's project board, or both; on mirrored lanes only the current board, and related issues moved into a mirrored lane follow to their project boards like any other entering card.
+
+Actions run with the permissions of the person making the move—not those of the person who configured them. Saved-board ownership or workspace membership does not grant issue editing rights. An unavailable destination, disallowed issue change, or exceeded execution limit rejects the move and all its actions together. Automatic related moves and pushes do not recursively run destination triggers, preventing trigger loops. Ordinary placement remains independent when no actions are configured.
+
+<Warning>
+  These actions can change actual issues, comments, and project placements. Review their order and scope before saving. Workspace-board configuration is visible to workspace members; do not put private information in action comments.
+</Warning>
+
+## Project board sync
+
+Personal and workspace boards can configure **One-way project sync** in **Manage lanes**. Use **Add source project** to choose one or more readable project boards (up to 30), then map each project's source lanes to lanes on the current board. Each source has independent mappings; several projects can feed the same saved lane. Exact display-label matches are suggested automatically; choose unmatched mappings explicitly or leave a source lane unsynced. Mapping uses stable lane IDs after saving, so renaming a lane does not break an existing mapping. Existing single-project syncs continue to work.
+
+Use **Remove** on a source to stop pulling only that project, or **Disable all sync** to stop all pulls. These changes are staged until **Save board**; **Cancel** leaves the saved sources unchanged. Removing a source drops its sync-only cards but preserves manually added cards and other sources. Unavailable source settings remain intact while you edit other sources, and each viewer sees only issues they can currently read.
+
+Pull sync itself is **project → saved board only**. It copies mapped project-board membership and lanes when the saved board is loaded/refreshed or saved, without editing the issues or firing lane-entry actions. Filters still only narrow the visible result. Sync tracks imported cards separately from manually added cards, so source removal or disabling sync does not erase unrelated manual membership. Project boards cannot configure a pull from personal/workspace boards.
+
+The **order of cards within a lane belongs to the saved board**, independently of their order on the project boards. Drag synced and manually added cards into any order, in synced lanes too; reordering within a lane saves like any other move, never runs lane actions and never changes a project board, and later pulls keep your order. Reordering a project board doesn't reorder the saved board. Cards that a pull adds, or moves into another lane because their project placement changed, are appended to the end of that lane—several at once in source order, then each project's card order—unless you had already placed the card in that lane on this board.
+
+### Mirrored lanes
+
+A saved lane **mirrors** project boards when every source that maps into it maps exactly one of its lanes there—for example `todo → todo`, or Alpha's `review` and Beta's `qa` both into `review`. Mirrored lanes show a link icon in their heading, and **Manage lanes** lists them under the sync settings. Adding a card to a mirrored lane or moving it there from another lane also moves the issue to its own project's mapped lane on that project board, so the move survives the next pull. The issue joins the end of that project lane, while the saved board keeps the card where you dropped it. This happens for every way a card enters the lane: dragging, menus, **Add issues**, creating an issue from the lane, related issues moved there by a lane trigger, and API, CLI or MCP moves. Manually added cards of a mirrored project join its board in the mapped lane if they were not on it yet. Reordering within a lane, lane deletion fallback and pulls never move project cards.
+
+The project move is **best effort** and never blocks the saved-board move. It uses the mover's issue-editing permissions, and is skipped for an issue you cannot edit, a draft, an archived project or a mapped project lane that is no longer active; a notification says which issues kept their project placement. Synced cards then return to their project lane on the next pull, while manually added cards stay where you put them. Issues of projects that do not map a lane into the lane (or have no project) are unaffected. Like other automatic moves, it never runs the project board's own lane triggers.
+
+Lanes that receive several lanes of one project, or no mapped lane at all, are **special lanes**: they do not mirror, and while a card is synced its source lane wins—moving it to another lane only on the saved board is reversed by the next pull, including the save response, although the move still runs that lane's actions and retains a manual placement underneath. Reordering it within its lane still persists. Use **Move on project boards** (or **Move related issues** with a project scope) on such lanes to push moves explicitly. Mirrored lanes cannot have those actions: when a mapping change makes a lane mirror project boards, **Manage lanes** removes its **Move on project boards** actions and limits its **Move related issues** actions to this board, and explains the change before **Save board** (**Cancel** keeps the saved actions). Earlier saved boards whose sync settings staged default project-move actions read the same way, because the mirror replaces them. Pull sync alone never writes to the project board. Project changes that add, remove or move synced cards between lanes update the saved board's revision; reload if a save reports a conflict rather than overwriting another version. Every response still filters cards through the viewer's current issue permissions.
+
+## Add work
+
+1. Open a personal/workspace board, or open a project and select **Board**.
+2. Select the **+** in a lane heading, then **Existing issue** (or use the board-wide **Add issues** button).
+3. Search or select issues, confirm the preselected destination lane, then select **Add to board**.
+
+The lane's **+ → Create issue** opens the composer. On a project board, that project and lane are preselected instead of the remembered lane. On a personal/workspace board, each created issue is automatically added to the clicked saved-board lane; you can independently choose a project and its **Project board lane**, or **No project**. If that saved lane [mirrors project boards](#mirrored-lanes), an issue created in one of the mirrored projects is then also placed in the mirrored project lane, replacing the lane chosen in the composer. The composer stays open for more issues in that saved lane. Drafts can join saved boards but remain author-only and never join project boards. Filters may hide newly added cards. Check the board saving status before leaving; if placement fails after creation, retry **saving the board**, not creating the issue again. A conflict requires reloading the board and adding the already-created issue via **Existing issue**.
+
+The plus menu is also available on collapsed lanes. Creation requires issue-creation access; existing-issue eligibility stays the same as **Add issues**. Archived project boards cannot add or create issues.
+
+The **Add issues** dialog's **Select all matching issues** header checkbox replaces separate select-all/clear buttons. It selects or deselects the current search matches while preserving selections outside the search. It is checked when all matches are selected and indeterminate when only some are selected. Shift-click an issue checkbox to select a range in the matching list.
+
+**Create issue** captures Markdown content, including tags. Its **Project board lane** defaults to **Not on project board**; choose a visible built-in or custom lane to create the issue and append it to that lane in one operation. The dialog remembers your lane choice per project and your global project choice across visits in this browser. Switching project restores that project's remembered lane, or **Not on project board** if unavailable. Unlinked issues cannot have a lane. On project boards, **Add issues** lists editable existing open project issues; check **Include closed issues** to list and add closed off-board issues too. Closed issues stay closed when added. Saved personal/workspace boards instead allow any readable workspace issue, including closed issues and your own drafts, without requiring issue editing rights.
+
+Use the card's kebab menu beside its drag handle to remove only its board placement. The issue, comments, and attachments remain available in **List** and can be added back later.
+
+## Manage lanes
+
+Select **Manage lanes** to:
+
+- Restore personally hidden lanes under **Hidden lanes**, individually or with **Show all lanes**. This takes effect immediately, only for you, without saving the shared board.
+- Change a lane's position with its **Move up** and **Move down** buttons. The list order is the board's left-to-right order.
+- Rename a lane with its pencil button or delete it with its trash button, including inactive definitions under **Add an existing lane**. Confirm deletion to stage it.
+- Add an inactive lane or an available built-in template under **Add an existing lane**.
+- Enter a name under **Create a new lane**, then select **Create lane** (or press Enter).
+
+Renames and confirmed deletions are staged alongside lane additions and reordering. Select **Save board** to apply them together, or **Cancel** to discard them. Restoring personally hidden lanes is immediate and is not undone by Cancel. Keep at least one visible lane. All lane names must be unique lowercase ASCII letters and numbers separated by single dashes, like `in-review`, with 1–60 characters (the same syntax as tags). Spaces, underscores, uppercase letters, and repeated/leading/trailing dashes are rejected. Each board supports up to 30 custom lanes. Existing names migrate to kebab-case without changing lane IDs, placements, filters, or historical audit entries.
+
+<Note>
+  Deleting a lane is not hiding it. Its cards move to the first remaining lane, after that lane's existing cards, preserving their relative order and issue content/state. Project-board moves record issue history and update the moved issues' activity timestamps. A deleted custom definition is permanently removed; built-in templates can be added again after reopening Manage lanes, with their default names and without restoring old placements. If resetting a renamed built-in would duplicate another lane's name, rename that other lane first.
+</Note>
+
+The heading's **⋮ → Delete** action instead applies immediately after confirmation, without a separate **Save board**. On personal or workspace boards, lane deletion relocates only that board's saved cards, never implicit filter matches; it never moves cards on another board or changes issues. Workspace-board layout changes are shared with its members.
+
+For a personal project-board alternative to deleting a shared lane, choose **Collapse** or **Hide** from its heading's **⋮** menu. Collapsed lanes keep their heading, count, and drop target, but their cards leave selection and keyboard navigation until expanded. Hidden lanes leave your board entirely; restore them from **Manage lanes → Hidden lanes**. Collapse and hide preferences are saved per account and board in this browser, including on archived boards; they do not change team visibility or card membership.
+
+Wide boards scroll horizontally on desktop rather than squeezing the cards. Lane drop areas share the same height, including empty lanes, so the space below cards remains a consistent drag target.
+
+## Reorder lanes
+
+Drag a lane by its heading and drop it on another lane to take that lane's place; a highlighted edge shows where it will land. Its cards move with it. The new order saves immediately: project/workspace board order is shared with your team, while personal-board order stays private. If saving fails, the board shows an error and returns to the previous order.
+
+To reorder with a keyboard or on a touch screen, use the move buttons in **Manage lanes**, then select **Save board**. Restored and newly created lanes are added at the end, where you can move them.
+
+## Related issue groups
+
+An issue and its direct or transitive dependencies (children) automatically share a **Related issues** frame when they are visible in the same lane. This works on project, private, and workspace boards. Relationships come from saved issue bodies and comments. Each card appears once: overlapping families and cycles merge into one frame. Unrelated cards remain separate, and groups retain the existing relative order of their members.
+
+A readable intermediate issue can connect an ancestor and descendant even if it is filtered out, off the board, or in another lane. It is not added to the frame or moved with it. Siblings without a visible same-lane ancestor are not grouped merely because they share a parent. Inaccessible issues and drafts never supply dependency paths.
+
+Drag a frame by its **Related issues** heading to move all its visible members together, or use its **Group actions** menu with a keyboard or touch screen. A group move ignores unrelated selected cards and is disabled unless you can arrange every member. Each card retains its own handle, menu, selection, and issue link, so it can still move independently to another lane. Groups recompute after moves, relationship edits, and filtering; filtering never changes membership or moves unseen cards. Grouping is presentation only and does not rewrite saved order just by opening a board. Within a frame, a card’s **Order in group** controls reorder the visible members while keeping the frame in place; this requires permission to arrange every member. Use **Group actions** to reorder the frame in the lane.
+
+Group moves use the same save and lane-entry actions as ordinary card moves. If dependency loading fails, the board shows ungrouped cards with a retry action rather than relying on stale relationships.
+
+## Move work
+
+Drag a card by its handle before or after another card, in the same lane or another lane. A highlighted line shows where it will land. Drop in the lane's empty space to put it at the end. Only the handle starts a drag; dragging a lane heading still moves the whole lane.
+
+For keyboard or mobile access, open a card's kebab menu and use **Move up**, **Move down**, **Move to top**, or **Move to bottom**. These controls also work on a same-lane selection. Choosing a different lane from the menu appends the cards there.
+
+Moves save immediately and persist across reloads. Project/workspace board moves are shared with your team; personal-board moves stay private. Without configured lane-entry actions they do not change issue content, state, tags, or unsaved edits. With actions, entering a different lane can also apply the configured changes, and entering a [mirrored lane](#mirrored-lanes) of a personal/workspace board also moves the issue on its project board. Reordering within a lane never runs actions, and on personal/workspace boards it never changes project boards, including for [synced cards](#project-board-sync). Real project-board additions, removals, lane moves and reorders update the affected issue's activity timestamp and **Change history**. Position history shows before/after project and lane identities, position and neighboring cards. Only explicitly reordered cards receive activity—not neighbors shifted as a consequence. Repeating the same placement does not add history or change timestamps. Personal/workspace board placement and simply hiding, renaming or reordering lanes do not change issue activity.
+
+Action results appear in shared toast notifications without shifting the board. Notifications can be dismissed with **Dismiss notification**; timed notifications pause while hovered or focused. Failed operations retain their retry state, and form validation stays with the relevant controls.
+
+The board selection bar always shows board/lane counts and **Select visible issues**. **Clear selection** and bulk actions appear only when issues are selected. **Mention** adds user mentions; **Tag** adds labels, with explanatory tooltips. Each lane heading also has a checkbox for that lane's matching cards, preserving selection in other lanes. Select individual cards with their checkboxes, Cmd/Ctrl-click anywhere on a card to toggle selection, or Shift-click to select a range. Ordinary clicks on the card body, padding, or metadata open issue details; checkboxes and the kebab menu keep their own actions. Then use the selection bar or a selected card's menu to move or remove the selection, or **Close selected issues** to close selected open issues. Dragging a selected card’s handle moves the whole selection. Failed operations remain selected for retry; successful operations are kept. Changing search or filters, or hiding lanes, removes hidden cards from the selection. Removing cards never deletes their issues.
+
+Selected cards are kept in their displayed order when dragged as a group. Search filters do not remove hidden cards or scramble their relative order: drops are positioned relative to the visible target in the complete lane. Menu moves use the full lane order, including search-hidden cards. Failed reorders leave the saved order and selection intact for retry.
+
+New cards and cards moved from another lane using **Board lane** are appended; choosing a card's existing lane keeps its position. Existing boards retain their prior issue-number order on upgrade, until you rearrange them. Only the built-in **done** lane counts as completed in project progress.
+
+Closing an issue does not move its card. A closed card keeps its lane and position, shows a **Closed** tag, and no longer counts as unfinished work. **Close selected issues** skips already-closed cards. If only some closes succeed, those remain saved and failures remain selected for retry; the batch is not all-or-nothing. Move cards to **done** or remove them from the board when you no longer want to see them.
+
+The board of an [archived project](/guides/projects#archive-a-project) is read-only: shared cards and lanes cannot be changed until the project is restored. You can still collapse or hide lanes personally, and use **Manage lanes** to restore hidden lanes; its shared editing controls are disabled.
+
+## Vote and sort by rank
+
+Each card shows its issue's [rank](/guides/issues#rank-issues), upvotes minus downvotes, between **Upvote** and **Downvote** arrows. Vote there, in the side panel or in a table; the card shows the new rank at once. Voting never moves cards.
+
+To put the most wanted work first, choose **Sort by rank** in a lane heading's **⋮** menu. The lane's cards are reordered from the highest rank to the lowest, and cards of equal rank keep their current order. Every card in the lane is sorted, including cards that search or filters hide, so the order holds whatever you show later. [Related issue frames](#related-issue-groups) stay together, at the place of their highest-ranked card. The lane is sorted once: later votes do not move cards until you sort again, and you can still rearrange cards by hand. The menu reports when a lane is already sorted.
+
+- On project boards, sorting is shared with your team and moves cards just like dragging them: you need edit access to every issue in the lane, otherwise the menu explains why it is unavailable. Cards of issues you cannot see keep their places. Each moved card records its new position in the issue's change history. Archived projects must be restored first.
+- On personal and workspace boards, sorting arranges only that board, private or shared as its other placements are. It needs write access to the view, not to the issues, and never changes project boards.
+
+## Read and edit an issue
+
+Select a card body to open its issue and discussion. Mentions and tags stay in the content rather than a separate properties card or tag list. On desktop, this opens a panel alongside the board or list without losing your search.
+
+- Drag the panel's left divider to resize it. Your browser remembers the width across visits.
+- Focus the divider and use Left/Right arrows to adjust it; Shift makes larger steps. Home/End select its size limits.
+- Double-click the divider to reset to the default width.
+- Use **Open issue in full page** for a dedicated page, or close the panel to return to the collection.
+
+The panel narrows automatically on smaller desktop screens while retaining your preferred width. On mobile, issues open in a full page instead.
+
+## Implement or link work from a card
+
+When the workspace's [Octomerge plugin](/guides/plugins) (ID `r5d`) is enabled, a card's kebab menu also offers the issue page's plugin actions. Like **Close issue**, they act on that card's issue only, even when other cards are selected:
+
+- **Link Octomerge work…** opens the [Link Octomerge work](/guides/plugins#link-existing-work) dialog for the issue, named after its number. The card shows the linked work's badge as soon as you link it.
+- **Implement with Octomerge** opens an [Octomerge launch link](/guides/plugins#implement-an-issue) in a new tab, exactly as in issue details. It is built in your browser from the saved issue and its comments, read when you open the menu, and shows a spinner until it is ready. If the issue cannot be read, for example because it was deleted meanwhile, the menu says why.
+
+A workspace whose plugin has a **Display name** shows that name instead of Octomerge ([Display name](/guides/plugins#display-name)).
+
+They appear on project, personal and workspace boards for issues you can edit in active projects, including your drafts, whether or not you can arrange the board. Read-only issues and cards of archived projects do not offer them.
+
+## Find a card
+
+**Search issues** combines with the filter bar above the board. Boards start with **State is Open**; edit or remove that chip to include closed cards. Filters narrow the displayed cards without changing saved membership, lane visibility, or order; hidden lanes cannot be made visible by filtering.
+
+Filters appear as chips, for example **State is Open** AND **Tags is #bug**. Select **Add filter** or a chip to edit its field (**State**, **Issue**, **Number**, **Project board lane**, **Tags**, **Tagged users**, **Creator**, or **Created**), operator, and value in a popover, and select a chip's **×** to remove it. Toggle **AND**/**OR** to match every filter or any filter. Option fields list their values as checkboxes: check several to match any of them (**is one of**) or, with **is not**, none of them (**is none of**). Long lists can be searched, and Enter checks the first match. **Tags** and **Tagged users** also support **matches every**. Search further narrows the results, and empty filters are ignored. Filters saved by earlier versions migrate automatically: older selections become equivalent chips, and **State is Open** is added unless they already chose a state or combine active filters with OR. Project-board filters and search are remembered per board and account in this browser; project List and Board views share the search. Personal/workspace boards save filters and search on the server with their private/shared configuration. **Clear filters** removes every chip without clearing search or expanding collapsed lanes.
+
+Click a tag on a card to filter the board by it instead of opening the issue: a **Tags is #bug** chip appears and the tag is highlighted on every matching card. Cards show up to three tags, plus any tag you filter by. Click the tag again to remove the filter. Clicked tags combine with your other filters using the bar's AND/OR choice, which is AND by default. Cmd-click (Ctrl+click on Windows and Linux) excludes the tag instead, adding a red **Tags is not #bug** chip; with OR, cards that still match show the excluded tag in red with a strikethrough. Shift-click a tag to extend the selection as elsewhere on the card. Project boards remember these filters in this browser, while personal and workspace boards save them like other filter changes. Read-only boards keep filtered tags highlighted; clicking a tag there opens the issue as before. From the keyboard, use the filter bar.
+
+On project boards, select the **About project filters** info button beside the bordered filter-default actions to see whether the current filters come from this browser, the project, or the built-in open-issues default. The popover works with touch and keyboard as well as a mouse. **Restore default filters** removes only this browser's filter override. The project's owner and editors can **Save filters as project default** for everyone without an override, or **Remove project default** to return those browsers to open issues. Search and lane visibility stay personal. Save, remove, and restore feedback appears in dismissible snackbars rather than adding text above the board; failed saves leave the current filters available for retry.
+
+Remove the filters, clear search, and expand collapsed lanes to see all cards in visible lanes. If work is missing, check **Manage lanes** for hidden lanes, **Add issues** for unplaced work, or open **List** and remove its State filter to see every project issue. Project-wide board totals include closed cards and hidden lanes and do not shrink with search or filters.
+
+Members with Read + write access can edit shared view layouts. Project board lane management remains limited to the project's owner and editors ([project owners and editors](/guides/workspaces#project-owners-and-editors)); others can **Request edit access** on the project page. Card placement follows issue editing permissions. For issue content and discussion, see [issues](/guides/issues).

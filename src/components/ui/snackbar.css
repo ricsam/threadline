@@ -1,0 +1,38 @@
+.snackbar {
+  position: fixed;
+  z-index: 200;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: min(380px, calc(100vw - 32px));
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.snackbar[data-open="true"] { pointer-events: auto; }
+/* Keep toast actions in the modal focus trap without shifting the editor.
+   The zero-height anchor sits immediately above the variable-height footer. */
+.dialog-snackbar { position: relative; height: 0; flex-shrink: 0; align-self: flex-end; width: min(380px, 100%); z-index: 2; }
+.dialog-snackbar .notification { position: absolute; bottom: 8px; right: 0; width: 100%; padding: 10px 12px; }
+.dialog-snackbar .notification-content > :not(:first-child) { margin-top: 4px; }
+@media (max-width: 767px) {
+  /* Small dialogs have little editor space. Float below the title instead of
+     covering the next draft's caret and formatting toolbar. */
+  .dialog-snackbar { position: absolute; top: 80px; right: 23px; width: calc(100% - 46px); }
+  .dialog-snackbar .notification { bottom: auto; top: 0; }
+}
+.notification {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-panel);
+  color: var(--text-primary);
+  box-shadow: 0 6px 24px var(--shadow-raised);
+}
+.notification > svg { flex-shrink: 0; margin-top: 1px; color: var(--status-success); }
+.notification[data-variant="error"] > svg { color: var(--status-danger); }
+.notification-content { flex: 1; min-width: 0; }
+.notification p { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+.notification .icon-button { flex-shrink: 0; }
+.notification-content > :not(:first-child) { margin-top: 10px; }

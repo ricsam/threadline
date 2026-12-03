@@ -1,0 +1,19 @@
+.bulk-tag-fields { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 12px; }
+.bulk-tag-options { max-height: 300px; overflow: auto; display: grid; gap: 6px; }
+.bulk-tag-option { display: flex; align-items: center; gap: 12px; padding: 8px; cursor: pointer; }
+.bulk-tag-option input { width: auto; flex: 0 0 auto; }
+.bulk-tag-option span { min-width: 0; overflow-wrap: anywhere; }
+.bulk-tag-option small { display: block; }
+.bulk-label-preview { display: grid; gap: 8px; }
+.bulk-label-preview .tag { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.bulk-mention-preview { display: grid; gap: 8px; min-width: 0; }
+.bulk-mention-preview > p { margin: 0; }
+.bulk-mention-preview-line {
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  border-radius: 8px;
+  padding: 10px 12px;
+  min-width: 0;
+}
+.bulk-mention-preview-line .markdown-content > :last-child { margin-bottom: 0; }
+.bulk-mention-error { margin: 0; font-size: 12px; color: var(--status-danger); overflow-wrap: anywhere; }

@@ -1,0 +1,132 @@
+/* All projects: search, filters, sort and the card/table layout switch. */
+.projects-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.projects-toolbar .search-field {
+  flex: 1 1 220px;
+  width: auto;
+  margin-left: 0;
+}
+.projects-toolbar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.projects-toolbar-controls select {
+  width: auto;
+  max-width: 190px;
+  font-size: 12px;
+}
+.view-toggle button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+.view-toggle button.active {
+  background: var(--surface-panel);
+  color: var(--text-secondary);
+  box-shadow: 0 1px 3px var(--shadow-soft);
+}
+.projects-results {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -6px 0 10px;
+  font-size: 12px;
+}
+.projects-results .btn {
+  min-height: 28px;
+  padding: 4px 9px;
+  font-size: 12px;
+}
+
+.project-table-scroll {
+  /* Contain the visually hidden header labels, or they widen the page on phones. */
+  position: relative;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-panel);
+}
+.project-table {
+  width: 100%;
+  /* Fixed columns (766px) plus room for project names; archived adds a date column. */
+  min-width: 1006px;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+.project-table .project-name-column { width: auto; }
+.project-table.has-archived-column { min-width: 1118px; }
+.project-table .project-owner-column { width: 140px; }
+.project-table .project-access-column { width: 130px; }
+.project-table .project-count-column { width: 110px; }
+.project-table .project-date-column { width: 112px; }
+.project-table .project-pin-column { width: 52px; }
+.project-table th,
+.project-table td {
+  padding: 12px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.project-table thead { background: var(--surface-panel); }
+.project-table th { padding-bottom: 6px; border: 0; white-space: nowrap; overflow-wrap: normal; }
+.project-table .is-numeric { text-align: right; font-variant-numeric: tabular-nums; }
+.project-table th.is-numeric .column-sort { width: 100%; justify-content: flex-end; }
+.project-table time { white-space: nowrap; color: var(--text-muted); font-size: 11px; }
+.project-table .tag { white-space: nowrap; }
+.project-row-sub { display: block; margin-top: 4px; font-size: 11px; }
+.project-row-name { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.project-row-name > div { min-width: 0; }
+.project-row-name .project-icon { width: 28px; height: 28px; border-radius: 7px; flex-shrink: 0; }
+.project-row-link strong { display: block; font-size: 13px; line-height: 1.5; }
+.project-row-description {
+  margin-top: 2px;
+  font-size: 11px;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: normal;
+}
+.project-row-pin { padding-block: 6px !important; }
+.project-row { position: relative; isolation: isolate; }
+.project-row:last-child td { border-bottom: 0; }
+.project-row:hover { background: var(--surface-panel); }
+.project-row.is-archived .project-icon {
+  color: var(--text-muted);
+  background: var(--surface-subtle);
+}
+/* The name link covers the whole row on desktop; the pin button stays above it. */
+.project-row-link::after { content: ""; position: absolute; inset: 0; z-index: 1; cursor: pointer; }
+.project-row-link:hover strong { color: var(--accent); }
+.project-row-link:focus-visible { outline: none; }
+.project-row-link:focus-visible::after { outline: 3px solid var(--focus-ring); outline-offset: -3px; }
+.project-row .pin-project-button { position: relative; z-index: 2; }
+/* As for issue rows: Safari can let a stretched link escape a positioned row on
+   touch and compact layouts, so those use the name link itself. */
+@media (max-width: 1023px), (hover: none), (pointer: coarse) {
+  .project-row-link::after { content: none; }
+  .project-row-link:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+}
+
+@media (max-width: 767px) {
+  .projects-toolbar .search-field { order: 3; flex-basis: 100%; }
+  .projects-toolbar-controls { order: 4; width: 100%; margin-left: 0; }
+  .projects-toolbar-controls select { flex: 1 1 140px; max-width: none; }
+}

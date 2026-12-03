@@ -1,0 +1,23 @@
+{
+  "name": "@ricsam/threadline",
+  "version": "0.9.0",
+  "description": "Threadline CLI for humans and AI agents: a command for every web action on issues, projects and boards, status at a glance, views, notifications, plugin commands (find a repository's project, link Octomerge sessions), any MCP tool, and browser-based authentication.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricsam/threadline.git",
+    "directory": "cli"
+  },
+  "homepage": "https://github.com/ricsam/threadline#cli-and-third-party-integrations",
+  "bugs": { "url": "https://github.com/ricsam/threadline/issues" },
+  "keywords": ["threadline", "cli", "issues", "projects", "ai-agents", "mcp"],
+  "engines": { "node": ">=22.14.0" },
+  "os": ["darwin", "linux"],
+  "bin": { "threadline": "dist/threadline.js" },
+  "files": ["dist/threadline.js", "README.md", "LICENSE"],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

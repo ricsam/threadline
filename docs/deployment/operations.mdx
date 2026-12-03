@@ -1,0 +1,138 @@
+---
+title: Backups, upgrades, and recovery
+description: Preserve the database, uploaded files, and key through operational changes.
+---
+
+Threadline uses one SQLite database and one writable data directory. Treat image updates, storage changes, and credential recovery as maintenance operations with a tested rollback plan.
+
+## Back up a consistent data set
+
+1. Record the image tag, chart version, values, claim or volume identity, and the matching encryption-key reference.
+2. Stop the single application instance and confirm its process or pod has terminated.
+3. Back up the complete data directory, including the database, any WAL sidecars, and uploads. Alternatively, use a storage snapshot with an explicitly understood consistency guarantee.
+4. Back up the encryption key through your secret-management system, separately from public configuration.
+5. Restart one instance and check readiness, login, an issue, and an attachment download.
+
+For the default Helm release name:
+
+```sh
+kubectl -n issue-tracker scale deployment/issue-tracker --replicas=0
+kubectl -n issue-tracker wait --for=delete pod \
+  -l app.kubernetes.io/instance=issue-tracker --timeout=120s
+# Take the operator-managed backup before restarting.
+kubectl -n issue-tracker scale deployment/issue-tracker --replicas=1
+kubectl -n issue-tracker rollout status deployment/issue-tracker
+```
+
+Pause automation that could reconcile the replica count during maintenance. Do not run another application pod on the claim while copying data.
+
+<Warning>
+PVC retention is not a backup. It protects against normal Helm removal, not manual claim deletion, storage failure, corruption, or accidental application writes.
+</Warning>
+
+## Test restores
+
+Restore into a separate private environment with exactly one instance, using the original key. Verify a known issue and comment, download an attachment, and check OIDC settings without exposing the client secret. Avoid making the restored copy public or sending users to the wrong identity-provider callback.
+
+Record recovery time and the last included write. A backup that has never been restored is an untested assumption.
+
+## Upgrade deliberately
+
+Release **0.53.0** adds [workspace search](/guides/issues#search-the-whole-workspace) (`GET /api/issues/search`), a table layout with search and filters for [All projects](/guides/projects#find-projects), directive parsing in which a tag-like placeholder no longer hides later `Depends on` and `Closed by` lines (hidden directives are reported), and deletion of your own drafts in archived projects, with **no migration from 0.52.0**; schema remains **41** and stored data is unchanged. Directives that were ignored before count from startup for dependencies, inherited deadlines and pull-request links; GitHub's merge automation closes nothing for pull requests it has already processed. No operator values/templates change. Back up the full stopped-writer data/key set and prior image/chart, pin the verified release image/chart, and compare rows/files after rollout. The 0.52.0 application runs against the same data.
+
+Historical release **0.52.0** targets schema **41**. It lets a workspace enable a plugin for [selected members](/guides/plugins#enable-a-plugin-for-selected-members) only; for everyone else the plugin is as if it were off, while its background work still serves the whole workspace. Migration **41** adds `workspace_plugin_settings.memberScope` (`all` for every existing configuration) and the empty `workspace_plugin_members`; no setting, credential, state, link or membership changes. No operator values/templates change. Back up the full stopped-writer data/key set and prior image/chart, rehearse **40 → 41** on a private copy, pin the verified release image/chart, never use `--atomic`, and compare rows/files after rollout. An older application ignores selections and cannot save plugin settings against schema 41, so recovery restores the matching backup with its image.
+
+Historical release **0.51.0** targets schema **40**. It adds [project owners and editors](/guides/workspaces#project-owners-and-editors): every project names its owner, members can request edit access, which notifies the owner, and approving makes them an editor. Migration **40** makes each project's creator its owner where the creator still has Full permissions on it, adds `project_editors` and `project_access_requests` with four triggers, and rebuilds `notifications` (same rows, IDs and counter) so a notification can be about a project; no grant, membership, board or issue changes. No operator values/templates change. Back up the full stopped-writer data/key set and prior image/chart, rehearse **39 → 40** on a private copy, pin the verified release image/chart, never use `--atomic`, and compare rows/files after rollout. An older application doesn't know owners and editors, so recovery restores the matching backup with its image.
+
+Historical release **0.50.0** lets read-scope API keys read the enabled plugins' public settings (`GET /api/plugins`, what members' browsers read), which [Threadline CLI 0.6.0's plugin commands](/guides/cli#plugin-commands) use, and adds the plugin actions to board card menus, with **no migration from 0.49.0**; schema remains **39** and stored data is unchanged. No operator values/templates change. Back up the full stopped-writer data/key set and prior image/chart, pin the verified release image/chart, and compare rows/files after rollout. The 0.49.0 application runs against the same data.
+
+Historical release **0.49.0** reports each issue's comment count as `commentCount` wherever the REST API returns an issue (and in MCP `issue_get`), which [Threadline CLI 0.5.0](/guides/cli) shows in its issue rows, with **no migration from 0.48.0**; schema remains **39** and stored data is unchanged. No operator values/templates change. Back up the full stopped-writer data/key set and prior image/chart, pin the verified release image/chart, and compare rows/files after rollout. The 0.48.0 application runs against the same data.
+
+Historical release **0.48.0** targets schema **39**. It adds issue ranking: anyone who can edit an issue upvotes or downvotes it as often as they like, tables sort by **Rank**, and **Sort by rank** orders a board lane from the highest rank down; `POST /api/issues/:id/vote` and `POST /api/projects/:slug/board/lanes/:lane/sort` are new and MCP gains `issue_vote`. Migration **39** additively adds `issues.rank` (0 for every existing issue); other tables, rows, indexes and triggers are unchanged, and votes are not edits (no `updatedAt`, history or notification changes). No operator values/templates change. Back up the full stopped-writer data/key set and prior image/chart, rehearse **38 → 39** on a private copy, pin the verified release image/chart, and compare rows/files after rollout. Recovery requires the matching pre-upgrade data/key and old image/chart; the 0.47.0 application runs against schema 39 and leaves ranks unchanged. Open browser tabs show no ranks until reloaded; reconnect MCP clients afterwards. See [ranking issues](/guides/issues#rank-issues) and [sorting a lane by rank](/guides/board#vote-and-sort-by-rank).
+
+Historical release **0.47.0** targets schema **38**. It makes issue pages, boards and agent reads fast again in larger workspaces: each issue body and comment is parsed once and shared by dependencies, backlinks, inherited deadlines and GitHub linking until it changes; inherited deadlines are cached until issue or comment content changes; and pages refresh plugin links in one request instead of one per issue, not while hidden (`GET /api/issues/external-links?ids=…`). Migration **38** additively creates the one-row `content_revision` table and seven triggers on `issues`, `comments` and `workspaces` that advance it; existing tables, rows, indexes and triggers are unchanged. No operator values/templates change. Back up the full stopped-writer data/key set and prior image/chart, rehearse **37 → 38** on a private copy, pin the verified release image/chart, and compare rows/files after rollout. Recovery requires the matching pre-upgrade data/key and old image/chart. Open browser tabs keep the previous behavior until reloaded.
+
+Historical release **0.46.0** lets **Mention** on selected issues put text such as `Implemented by:` before the mentions, with a preview of the line each issue gets, and adds the optional `prefix` to the bulk mention REST routes and MCP `issue_tag_users`, with **no migration from 0.45.0**; schema remains **37** and stored data formats are unchanged. No operator values/templates change. Back up the full stopped-writer data/key set and prior image/chart, pin the verified release image/chart, and compare rows/files after rollout. Reconnect MCP clients afterwards. See [Mention on selected issues](/guides/issues#find-an-issue).
+
+Historical release **0.45.0** targets schema **37**. It adds notifications (a bell, inbox and live updates in the web app, and native notifications in the macOS companion 0.45.0), permanent issue deletion for workspace owners and administrators, **Add dependencies…** and **Make dependency of…** on issues, and numbered pull-request badges. Migration **37** additively creates the `notifications`, `notification_events` and `notification_sequence` tables; existing rows are unchanged. No operator values/templates change, but reverse proxies must allow requests of at least 30 seconds for the notification long-poll. Back up the full stopped-writer data/key set and prior image/chart, rehearse **36 → 37** on a private copy, pin the verified release image/chart, and compare rows/files after rollout. Recovery requires the matching pre-upgrade data/key and old image/chart; deleted issues can only be recovered from a backup. Reconnect MCP clients afterwards. See [notifications](/guides/notifications) and [deleting issues](/guides/issues#delete-an-issue).
+
+Historical release **0.44.0** targets schema **36**. Plugins become workspace-owned: each workspace's administrators configure its r5d and GitHub plugins under **Workspace settings → Plugins**, and instance Administration no longer has plugin settings. Migration **36** replaces the instance-wide plugin settings/state tables with per-workspace ones and drops the old tables; the existing configuration, with its enabled setting and encrypted credentials, goes to the workspaces it applied to (GitHub to each workspace whose projects it maps, or Default when none; r5d to Default and each workspace whose projects it maps or whose issues have manual r5d links), each with only its own mappings. No operator values/templates change. Back up the full stopped-writer data/key set and prior image/chart, rehearse **35 → 36** on a private copy, pin the verified release image/chart, and compare rows/files and each workspace's plugin settings after rollout. Older images cannot start against schema 36; recovery requires the matching pre-upgrade data/key and old image/chart. Reconnect MCP clients afterwards. See [upgrade to workspace plugins](/guides/plugins#upgrade-to-workspace-plugins).
+
+Historical release **0.43.0** adds multi-value and tag-click filters, canvas dependency arrows (drawing or removing one edits the dependent issue's Markdown), issue hover previews, view actions menus and floating suggestion menus with **no migration from 0.42.1**; schema remains **35**. Saved filters may now store the `isNoneOf` operator, which 0.42.x images ignore when reading and reject on writes. No operator values/templates change. Back up the full stopped-writer data/key set and prior image/chart, pin the verified release image/chart, and compare rows/files and placements after rollout. Reconnect MCP clients afterwards.
+
+Historical release **0.42.1** fixes reordering cards within board-view lanes that project sync feeds (the order within a board-view lane now belongs to the board view, independently of project-board order) with **no migration from 0.42.0**; schema remains **35** and stored data formats are unchanged. Existing synced cards keep their displayed order until rearranged. No operator values/templates change. Back up the full stopped-writer data/key set and prior image/chart, pin the verified release image/chart, and compare rows/files and placements after rollout.
+
+Historical release **0.42.0** adds mirrored board-view lanes (lanes that project sync maps 1:1 also move issues on their project boards) and MCP view management with **no migration from 0.41.0**; schema remains **35** and stored data formats are unchanged. No operator values/templates change. Back up the full stopped-writer data/key set and prior image/chart, pin the verified release image/chart, and compare rows/files and placements after rollout. Refresh MCP discovery afterwards.
+
+Historical release **0.41.0** adds MCP view discovery and canvas membership tools with **no migration from 0.40.0**; schema remains **35** and stored data formats are unchanged. No operator values/templates change. Back up the full stopped-writer data/key set and prior image/chart, pin the verified release image/chart, and compare rows/files and placements after rollout. Refresh MCP discovery afterwards.
+
+Historical release **0.40.0** adds selected-issue Markdown copying and multiple project-sync sources on saved boards, with **no migration from 0.39.0**; schema remains **35**. Existing manual membership, access and legacy single-source configuration are preserved. No operator values/templates change. Back up the full stopped-writer data/key set and prior image/chart, pin the verified release image/chart, and compare rows/files and placements after rollout. Older images cannot interpret newly saved multi-source arrays, so recovery must preserve newer writes and use compatible configuration/data with its matching image rather than blindly downgrade.
+
+Historical release **0.39.0** adds related-issue board groups with **no migration from 0.38.0**; schema stays **35**. Project, private and shared boards retain their stored membership/order until an explicit move. Group moves still use existing permission checks and lane actions. Back up the full stopped-writer data/key set and prior image/chart, pin the verified release image and chart, and compare existing rows/files, access and placements after rollout. No operator values/templates change.
+
+Historical release **0.38.0** targets schema **35**. Migration **34** unifies saved boards/canvases into canonical views and card/provenance tables, retaining read-only SQL compatibility aliases. Board IDs/configuration/revisions, placements and canvas content/revisions remain intact; private canvases gain view IDs and timestamps. Existing members/invitations retain all/write shared-view access, while new grants default to selected/read with no selected views. Migration **35** adds the Table kind without altering existing views/grants. Current workspace membership and independent issue access remain mandatory. Rehearse **33 → 35** on a private stopped-writer backup, compare legacy aliases, unchanged tables and uploads, and verify integrity, foreign keys and idempotence. No operator values/templates change. Recovery requires matching pre-upgrade data/key and old image/chart; older images cannot write retired stores or enforce view grants. See the [packaged migration guide](https://github.com/ricsam/threadline/blob/main/charts/issue-tracker/README.md).
+
+Historical release **0.37.0** targets schema **33**. From the post-0.36.0 schema-32 image, migration **33** adds `projects.revision` (every existing project starts at 1); from 0.36.0/schema 31, migration **32** first adds nullable issue deadlines. Existing content, access, canvases and placements remain unchanged. MCP gains guarded project lifecycle, issue transfer, deadline, history, full-board and explicit publishing tools (30 total); legacy `issue_reopen` draft publication is deprecated but still works. Canvas edits are staged until **Save canvas**. Back up the full stopped-writer data/key set, rehearse on a copy and verify revision 1 on every project and preserved rows/files. Refresh MCP discovery. Recovery requires the matching pre-upgrade data/key and old image/chart, never image-only rollback: older binaries do not maintain project revisions. See the [packaged migration guide](https://github.com/ricsam/threadline/blob/main/charts/issue-tracker/README.md).
+
+Historical release **0.36.0** targets schema **31**. From schema 30, migration **31** adds nullable workspace ownership and membership-integrity triggers; existing owners start unset and memberships, grants, content and placements remain unchanged. Ownership is assigned only by an existing workspace/system administrator, and grants workspace-wide Full access plus scoped management without administrator-role escalation. Closed published issues can now join project boards without reopening; configured lane actions still apply. GitHub/r5d PR badges are deduplicated without deleting stored links. Back up the full stopped-writer data/key set, rehearse on a copy and verify owners remain unset and existing rows/files are preserved before assigning any owner. Refresh MCP discovery. Recovery requires the matching pre-upgrade data/key and old image/chart, never image-only rollback. See the [packaged migration guide](https://github.com/ricsam/threadline/blob/main/charts/issue-tracker/README.md).
+
+Historical release **0.35.0** targets schema **30**. From schema 28, migration **29** adds empty private-canvas hidden-card settings and **30** adds empty project lane actions and two empty saved-board sync provenance tables; schema-29 deployments run only 30. Existing content, access, settings/revisions and manual placement remain unchanged. Actions and one-way sync are opt-in, disabled until configured. Back up the complete stopped-writer data/key set including WAL/SHM and uploads, rehearse on a copy, preserve storage/routes/operator values, and pin the verified image. Check empty initial automation/provenance data and unchanged placements after startup. Refresh MCP discovery. Recovery requires matching pre-upgrade data/key and old image/chart, not automatic or image-only rollback.
+
+Historical release **0.34.0** keeps schema **28** and all operator values unchanged. Personal/workspace boards retain explicitly saved cards only; former implicit filter matches need manual addition. New boards start empty. `Child-Issues` joins the existing dependency-directive aliases. Back up the complete data/key set, preserve saved placements and permissions, pin the verified new image, and refresh MCP tool discovery. No database migration is added from 0.33.x.
+
+Release **0.33.0** runs migration **28**, converting legacy parent/child edges into `Depends on !number` directives in parent bodies, preserving existing content, timestamps and history, dropping the old relationship table and creating private canvas storage. Back up the full data directory including WAL/SHM and matching key before startup; verify converted references and preserved metadata after upgrade. Old sub-issue APIs and `parentId` input are removed. No new operator values are needed. See the [packaged migration guide](https://github.com/ricsam/threadline/blob/main/charts/issue-tracker/README.md).
+
+Historical migration **27** replaces legacy project restrictions with workspace permission overrides, including explicit None, preserving existing effective access, memberships and defaults. It drops the old project visibility/owner/sharing and legacy-membership schema. Ordinary new accounts require invitations; only new instance administrators automatically join the initial workspace. Read [upgrade to workspace-only permissions](/guides/workspaces#upgrade-to-workspace-only-permissions). This was released in 0.32.0; 0.33.0 retains these protections.
+
+Pin the chart version and published image digest independently after successful release CI. Back up first, inspect release notes, then render the intended manifests. Release **0.31.0** upgrades schema **24 → 26**: migration **25** adds workspace-owned saved boards and **26** normalizes all lane display names/overrides to lowercase kebab-case. Lane IDs, card order/placement, saved filter values, issues and audit history stay stable. No new operator values are required. Existing personal boards stay private; workspace board settings may be edited by every member without granting issue writes. Functional verification is manual in the UI; automated tests were removed at the owner's request. Release 0.30.0 added workspace statistics without a migration. Release 0.29.0 introduced schema **24**. From 0.28.0/schema 22, migration **23** adds permission sets and immutable project creators, preserving legacy grants and backfilling creators; migration **24** adds personal boards and project default filters. Personal boards start empty and project default filters remain unset, with no drift in existing shared boards, placements, content or timestamps. No new deployment values are required. For the historical workspace migration, set `migration.workspaceName`/`migration.workspaceSlug` before migration 22 first runs; defaults are `Default`/`default`. See the [migration guide shipped in the chart](https://github.com/ricsam/threadline/blob/main/charts/issue-tracker/README.md). That historical release applies migrations 20 through 26 when upgrading from migration 19; 0.33.0 also applies migrations 27–28. Existing IDs, content and initial display numbers are retained; the canonical URL namespace changes to `/w/SLUG/...`.
+
+Keep writers stopped between the pre-upgrade backup and upgrade. Preserve PVC/PV binding, UID/GID/fsGroup, settings Secret, ingress and BASE_URL. The backup procedure above restarts the app for an ordinary backup; **omit that restart when immediately upgrading**.
+
+```sh
+helm repo update
+helm template issue-tracker issue-tracker/issue-tracker \
+  --version 0.46.0 --namespace issue-tracker -f production-values.yaml
+helm upgrade issue-tracker issue-tracker/issue-tracker \
+  --version 0.46.0 --namespace issue-tracker -f production-values.yaml --wait --timeout 5m
+kubectl -n issue-tracker rollout status deployment/issue-tracker
+```
+
+Update `image.tag` in your values file to `sha-<published-commit>@sha256:<verified-registry-digest>` before running the upgrade; resolve the digest from the registry after CI publishes it, rather than guessing. `Recreate` stops the old pod before starting the replacement, so expect downtime. Do not add replicas or change the strategy to avoid that downtime.
+
+Database migrations run during application startup. Do not use `--atomic`, automatic Helm rollback, or old-image-only rollback across this upgrade. If recovery is needed, stop the new application, retain any newer data separately, restore the complete matching pre-upgrade `DATA_DIR` and settings-Secret backup, then start its matching old image/chart. Never start an old image against the migrated database.
+
+Before reopening writes on latest source, verify migration version **37** with empty notification tables, and each workspace's plugin settings (the expected workspaces, enabled settings, project mappings and saved credentials) with preserved plugin state, unchanged project revisions/deadlines/owners, existing memberships/invitations with preserved all/write view access and unchanged project grants, and identical legacy board/canvas content through compatibility aliases. Compare all unaffected rows, retained files, card order, sync provenance and view revisions against rehearsal. Verify owner-private views, reader/writer access to shared views, independently enforced issue permissions, creator-only drafts, known issue IDs/numbers, local login, OIDC and an attachment download. Ordinary new accounts receive no automatic workspace membership; new view grants start selected/read with no selected views. Project boards retain their creator-only lane/default policy. If installing a historical release, verify its documented schema and behavior instead.
+
+A retained PVC can outlive its release. To reuse it in a new release, supply `persistence.existingClaim` and the matching settings key rather than creating an empty data volume.
+
+## Offline administrator recovery
+
+The recovery script resets an **existing administrator's** local password and invalidates that user's sessions. It does not create a new administrator, promote a member, reopen setup, or change OIDC identities.
+
+Stop the server and back up first. Run from the application directory with access to the original data directory:
+
+```bash
+read -r -s -p 'New admin password (12–1024 characters): ' ADMIN_PASSWORD
+printf '\n'
+printf '%s' "$ADMIN_PASSWORD" | \
+  DATA_DIR=/data bun server/recover-admin.ts admin@example.com
+unset ADMIN_PASSWORD
+```
+
+The password is supplied through stdin, not command arguments. Select the real existing administrator email and the correct mounted `DATA_DIR`.
+
+For Kubernetes, use an operator-controlled temporary recovery pod with the same image, UID 1000, and filesystem group 1000, mounting the retained claim **only after** the Deployment's pod is gone. Run the script there, stop the recovery pod, then restore exactly one application replica. For Docker, stop the app container and use the same volume with the recovery command in a temporary container.
+
+After recovery, log in with the new local password. Preserve the original encryption key throughout; password recovery does not repair lost encrypted-setting keys.
+
+## Diagnose without destroying state
+
+| Symptom | Safe next check |
+| --- | --- |
+| Startup rejects the key | Verify canonical base64 text and decoded length in the secret-management system; do not print it to logs. |
+| Pod cannot write `/data` | Check PVC binding and UID/GID/fsGroup ownership support. |
+| Setup reappears unexpectedly | Stop and inspect `DATA_DIR`/claim selection: you may be using a new empty volume. |
+| OIDC fails after restore | Verify matching key, external origin, provider configuration, and verified-email claims. |
+| Storage usage keeps increasing | Unreferenced uploads are retained; there is no automatic garbage collector. |
+
+Never delete the database, encryption key, or PVC as a login troubleshooting step.

@@ -1,0 +1,400 @@
+.issue-detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-panel);
+}
+.is-standalone-detail > .detail-form > .issue-detail-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.issue-detail-header .detail-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: nowrap;
+}
+.issue-back-button.icon-button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 6px;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+.issue-back-button.icon-button:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+.issue-detail-header h2 {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.issue-detail-header .state-badge-action {
+  font-family: inherit;
+  cursor: pointer;
+}
+.issue-detail-header .state-badge-action:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  filter: brightness(0.97);
+}
+.issue-detail-header .state-badge-action:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.issue-detail-header .state-badge-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.issue-permalink {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  text-decoration: none;
+  letter-spacing: -0.01em;
+}
+.issue-permalink:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.issue-permalink:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+.issue-window-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+.issue-window-actions .btn,
+.issue-window-actions .icon-button {
+  min-height: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 6px;
+  color: var(--text-secondary);
+}
+.issue-window-actions .icon-button {
+  width: 28px;
+  padding: 0;
+}
+.issue-window-actions .issue-share-button,
+.issue-window-actions .issue-edit-inline {
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 0 8px;
+}
+.issue-window-actions .issue-edit-inline:hover:not(:disabled),
+.issue-window-actions .issue-share-button:hover:not(:disabled) {
+  color: var(--text-primary);
+  background: var(--surface-hover);
+}
+
+/* Compact Linear metadata strip right below sticky header */
+.issue-properties-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 6px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--surface-panel);
+}
+.issue-created-meta {
+  margin-left: auto;
+  font-size: 11.5px;
+  font-weight: 400;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+/* Whisper-quiet inline linked status pills above prose — 0px when empty */
+.issue-quick-links {
+  display: flex;
+  align-items: center;
+  padding: 6px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--surface-panel);
+}
+.issue-quick-links:not(:has(.external-links)) {
+  display: none;
+}
+.issue-quick-links .external-links-compact {
+  margin: 0;
+}
+
+.issue-draft-note {
+  margin: 12px 18px 0;
+}
+
+/* Read-first hero issue surface: borderless, crisp typography, zero editor chrome until editing */
+.issue-detail-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.issue-detail-body.is-reading {
+  padding: 18px 20px 14px;
+}
+.issue-detail-body.is-editing {
+  padding: 12px 16px 8px;
+}
+.issue-read-surface {
+  min-width: 0;
+  min-height: 80px;
+}
+.issue-read-surface .markdown-content > h1:first-child {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.022em;
+  margin: 0 0 14px;
+}
+.issue-detail-body > .settings-help {
+  margin: 0;
+  font-size: 12px;
+}
+
+/* Unified Linked Work & Relations block BELOW the description */
+.issue-relations-block {
+  display: flex;
+  flex-direction: column;
+  margin: 8px 18px 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-subtle);
+  overflow: hidden;
+}
+.issue-relations-block:empty {
+  display: none;
+}
+.issue-linked-work {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.issue-linked-work:not(:has(.plugin-issue-actions > *, .external-links)) {
+  display: none;
+}
+.issue-linked-work-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.issue-relations-subheading {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.detail-container .issue-relations-block .issue-dependencies,
+.detail-container .issue-relations-block .issue-backlinks {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 12px 14px;
+}
+.detail-container .issue-relations-block .issue-dependencies + .issue-backlinks {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.detail-container .detail-heading {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.detail-container .detail-heading .save-actions {
+  margin-left: auto;
+  gap: 6px;
+  width: auto;
+}
+.detail-container .detail-heading .btn {
+  padding: 5px 9px;
+  font-size: 12px;
+}
+
+.detail-container .comments {
+  margin-top: 16px;
+  padding: 18px 20px 24px;
+  max-width: none;
+}
+.detail-container .issue-history {
+  margin: 14px 18px 24px;
+}
+
+/* Standalone full-page detail layout keeps generous centered padding on desktop */
+.main-content > .detail-container {
+  background: var(--surface-panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: clip;
+}
+
+/* One persistent panel/scroll container for sidebar and fullscreen presentations. */
+.issue-detail-sidebar {
+  display: flex;
+  flex-direction: column;
+}
+.issue-detail-sidebar .issue-detail-scroll {
+  flex: 1;
+  padding: 0;
+}
+.issue-detail-sidebar .detail-container {
+  max-width: none;
+}
+/* Keep the header sticky through the discussion, not just the issue form. */
+.issue-detail-sidebar .detail-form {
+  display: contents;
+}
+.issue-detail-sidebar .issue-detail-header {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: var(--surface-panel);
+}
+.issue-detail-sidebar .read-only-note,
+.issue-detail-sidebar .detail-container > .error {
+  margin: 10px 16px 0;
+}
+.issue-detail-sidebar.is-expanded {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  z-index: 75;
+  border: 0;
+  border-radius: 0;
+  box-shadow: 0 0 0 100vmax var(--overlay);
+}
+.issue-detail-sidebar.is-expanded .issue-detail-scroll {
+  padding: 0;
+}
+.issue-detail-sidebar.is-expanded .detail-container {
+  max-width: 960px;
+  margin: 0 auto;
+}
+.issue-detail-sidebar.is-expanded .issue-detail-header {
+  top: 0;
+}
+
+.issue-share-popover {
+  z-index: 100;
+  width: min(360px, calc(100vw - 32px));
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-panel);
+  box-shadow: 0 12px 32px var(--shadow-raised);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 12px;
+}
+.issue-share-popover label {
+  display: grid;
+  gap: 6px;
+  font-weight: 500;
+}
+.issue-share-popover input {
+  width: 100%;
+  min-width: 0;
+  font-size: 12px;
+}
+.issue-share-popover p {
+  margin: 0;
+}
+
+/* Mobile Issue Detail (<= 767px): edge-to-edge native screen, sticky 48px bar, safe-area padding */
+@media (max-width: 767px) {
+  .main-content > .detail-container {
+    border: 0;
+    border-radius: 0;
+    min-height: 100dvh;
+  }
+  .issue-detail-header {
+    min-height: 48px;
+    height: 48px;
+    flex-wrap: nowrap;
+    padding: 0 8px 0 6px;
+    gap: 4px;
+  }
+  .issue-detail-header .detail-title {
+    gap: 5px;
+  }
+  .issue-back-button.icon-button {
+    width: 34px;
+    height: 34px;
+  }
+  .issue-window-actions .icon-button {
+    width: 32px;
+    height: 32px;
+  }
+  .issue-window-actions .issue-share-button {
+    width: 32px;
+    padding: 0;
+    justify-content: center;
+  }
+  .issue-window-actions .issue-share-button span {
+    display: none;
+  }
+  .issue-window-actions .issue-edit-inline {
+    height: 30px;
+    min-height: 30px;
+    padding: 0 8px;
+  }
+  .issue-properties-strip {
+    padding: 8px 14px;
+    gap: 6px;
+  }
+  .issue-created-meta {
+    margin-left: 0;
+    flex-basis: 100%;
+  }
+  .issue-quick-links {
+    padding: 7px 14px;
+  }
+  .issue-detail-body.is-reading {
+    padding: 16px 14px 12px;
+  }
+  .issue-detail-body.is-editing {
+    padding: 10px 12px 8px;
+  }
+  .issue-read-surface .markdown-content > h1:first-child {
+    font-size: 19px;
+  }
+  .issue-relations-block {
+    margin: 8px 14px 0;
+  }
+  .detail-container .comments {
+    padding: 16px 14px max(28px, env(safe-area-inset-bottom));
+  }
+  .detail-container .issue-history {
+    margin: 12px 14px max(24px, env(safe-area-inset-bottom));
+  }
+}

@@ -1,0 +1,26 @@
+.board-dependency-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin-top: 12px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.board-dependency-count, .board-dependency-percent { flex: none; white-space: nowrap; }
+.board-dependency-percent { min-width: 4ch; text-align: right; }
+.board-dependency-track {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  height: 8px;
+  border-radius: 5px;
+  background: linear-gradient(to right, var(--accent) var(--dependency-completion), var(--surface-subtle) var(--dependency-completion));
+  /* Gaps are transparent so the selected-card background still shows through. */
+  mask-image: repeating-linear-gradient(to right, #000 0, #000 calc(100% / var(--dependency-segments) - 2px), transparent calc(100% / var(--dependency-segments) - 2px), transparent calc(100% / var(--dependency-segments)));
+}
+@media (forced-colors: active) {
+  .board-dependency-track { forced-color-adjust: none; background: linear-gradient(to right, Highlight var(--dependency-completion), GrayText var(--dependency-completion)); }
+}

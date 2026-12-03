@@ -1,0 +1,68 @@
+---
+title: GitHub pull-request linking and closure
+description: Link GitHub pull requests, track their status and close Threadline issues on resolving merges in mapped repositories.
+---
+
+## Pull requests only
+
+Threadline owns the issues. The GitHub plugin links pull requests from Threadline issue bodies and comments, tracks their GitHub status, and monitors mapped repositories for resolving merges. A qualifying default-branch merge closes matching Threadline issues. No corresponding GitHub issue is required. Each workspace configures its own GitHub plugin, token and mappings, which act only on that workspace's projects and issues.
+
+The plugin does not import issues, synchronize content or comments, discover GitHub Projects, copy board lanes, or write to GitHub. Any one-off migration is a separate operator script that can be discarded afterward—not a plugin feature or API. Issues copied during a one-off migration are ordinary, independent Threadline issues. There are no migration badges or GitHub issue-number mappings.
+
+## Configure
+
+A workspace administrator opens **Workspace settings → Plugins → GitHub** and sets:
+
+- A dedicated GitHub personal access token. Prefer a fine-grained token restricted to the selected repositories with **Metadata: read** and **Pull requests: read**. Issues and GitHub write permissions are not needed. Organization approval/SSO may be required.
+- Explicit Threadline project → `owner/repository` mappings for the workspace's own projects. Each Threadline project has one repository mapping.
+
+Members see the mappings of the projects they can read, and the [CLI](/guides/cli#find-the-project-of-a-repository) answers which project a repository belongs to: `threadline plugin github project` in a git checkout matches its remotes against the mappings (or pass a remote URL or `owner/repo`), and `threadline plugin github mappings` lists them.
+
+The administrator saving settings becomes the workspace's automation actor. That account must remain an administrator of the workspace **and** keep Full access to each mapped project as a workspace member, which a workspace administrator has. Instance administration alone is not a background content grant: an instance administrator who is not a member of the workspace cannot become its actor. Access and archive state are checked again on every mutation. Saving settings as another administrator explicitly transfers this responsibility. Manual polls must be requested by the bound administrator.
+
+Tokens are encrypted at rest by the existing settings encryption key and are never returned to browsers. A blank token on save keeps the saved secret. Requests go only to `https://api.github.com`, never follow redirects, and time out. Only read-only GitHub GET requests are made. Enabling checks repository metadata and Pull requests read access for every mapping. There is no public webhook endpoint or OAuth application requirement.
+
+## Link a pull request from Threadline
+
+Add a directive in the prose of a Threadline issue body or comment (paste the example as prose, not inside a code block):
+
+```text
+This is closed by https://github.com/owner/repo/pull/123 once the change merges.
+```
+
+`closed by` is case-insensitive and does not need to be on a standalone line. Follow it with a canonical `https://github.com/owner/repo/pull/123` URL (bare, autolink, or Markdown link). Code blocks, inline code, blockquotes, HTML, images, link definitions and keywords inside link labels never activate directives; excluded content cannot join pieces of a keyword or separate the keyword from its URL. Emphasis around or within the keywords is supported.
+
+The editor and preview highlight recognized directive keywords. Highlighting indicates syntax only, not plugin configuration, repository eligibility, permissions, or a saved PR link.
+
+Creating an issue, editing its body, adding a comment or editing a comment triggers a best-effort early linking check. The regular poll also recovers pre-existing directives. Only pull requests in the issue project's configured repository are eligible. Issues must be non-drafts in active mapped projects, and the automation actor must retain the access described above.
+
+You can link before merge. Read-only GitHub checks fetch PR metadata: the link carries the pull request's title and **Open**, **Draft**, **Closed** or **Merged** status, and its badge shows the PR number with a state icon ([pull-request badges](/guides/plugins#pull-request-badges)). Adding the directive never closes an issue just from its text. A later default-branch merge after mapping activation can close matching issues using the merge-processing rules below. Previously processed merges do not close issues again, including when a new directive is added afterward.
+
+Removing a directive prevents new closure through that source, but another body/comment may still supply the same directive. Remove it at every source: edit the issue body and edit/delete the relevant comments you may manage. Removal does not reopen an already closed issue or unlink a PR already saved on the issue. Saved links—including any created by older parsing of examples—are retained and continue to have their metadata refreshed by the regular poll; the parser change does not clean them up. Other active directives or resolving PR-body references can still close the issue.
+
+[MCP](/guides/mcp) reads and write receipts report parsed closing directives and source-level `directiveChanges`. Those reports do not confirm that a repository is mapped, that linking has completed, or that a merge has closed an issue.
+
+## Closing references in a pull request
+
+Add a standalone line to the resolving pull request **body**, for example:
+
+```text
+Closes https://threadline.example/w/my-workspace/issues/42
+```
+
+Use the deployment's canonical origin and exact workspace issue URL. The referenced issue must currently belong to the mapped Threadline project; references to another workspace's issues are ignored. Bare `#42`, `owner/repository#42`, and GitHub issue URLs are ignored; they are not Threadline references. This rule is the same for every Threadline issue, regardless of how it was created.
+
+Use one directive and one reference per line. `close`, `closes`, `closed`, `fix`, `fixes`, `fixed`, `resolve`, `resolves`, and `resolved` are accepted, case-insensitively. Quoted text, fenced code, inline code, Markdown-link syntax, lists of references and ordinary mentions are intentionally not interpreted. Only explicit Threadline issue URLs are recognized. PR titles, comments and commit messages are not scanned.
+
+Only pull requests merged into the repository's current default branch are processed for automatic issue closure; merely closing a PR or merging into another branch does not close issues. Manual links can still display those PRs and their status. The repository default branch is fetched on every poll. Merges before a mapping was first configured are ignored. Removing and re-adding a mapping starts a new activation window. Disabling retains merge-processing receipts. Re-enabling an unchanged mapping can process merges made while disabled.
+
+A merge closes only open, non-draft issues in active mapped projects. It records the actor, normal issue history, a comment linking the merged PR, and an external link. It does not change issue content or board placement. Each merge has a persistent processing receipt: reopening an issue manually will not cause the same merge to close it again. Skipped draft/already-closed/moved issues are not retried for that merge.
+
+## API and operation
+
+All plugin settings endpoints require a browser session of a workspace administrator (or an instance administrator), existing CSRF protections and no bearer API key. `WORKSPACE` is the workspace's URL slug:
+
+- `PUT /api/workspaces/WORKSPACE/plugins/github`: `{ "enabled": true, "values": { "token": "…", "projects": [{ "projectId": "…", "repository": "owner/repo" }] } }`
+- `POST /api/workspaces/WORKSPACE/plugins/github/poll`: manually run a poll; returns `{ "ok": true }`.
+
+Polling normally runs about every minute for each workspace with the plugin enabled, recovers directives from existing issue bodies and comments, refreshes saved PR links, exhausts GitHub closed-PR pagination and uses durable merge receipts rather than a lossy event cursor. The administrator's **Check PR links and merges now** action runs the same checks. Network/rate-limit failures retry with backoff (respecting GitHub retry/reset headers); partial polls are safe to repeat. Large repositories may take longer and consume more read requests. An error status gives a redacted configuration/access warning. Repository activation times, the automation actor and merge-processing receipts live in the workspace's plugin state and should be included in ordinary database backups.

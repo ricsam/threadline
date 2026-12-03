@@ -1,0 +1,328 @@
+---
+title: Issues
+description: Create actionable issues, organize them with tags, and discuss work with your team.
+---
+
+An issue holds one Markdown body, tags, tagged users, and an open, closed, or personal draft state. There is no assignee or assignment role.
+Its display title is derived from that body rather than entered in a separate field.
+Its discussion keeps comments alongside the work.
+Published issues follow workspace default permissions and project overrides, including explicit None to deny a project; unlinked issues use workspace defaults. Personal drafts are visible only to their creator, regardless of the project's audience. Issues can belong to a project or be unlinked.
+
+Choose a [workspace](/guides/workspaces) first. Read permits viewing published issues; Create issues permits creation and viewing one's own issues; Read + create issues combines both. Authors can edit/comment on their own issues while retaining non-None access. Full permits collaborative writes. Only a project's creator with Full permissions can manage its shared lanes and saved board defaults. Cross-workspace moves, duplicate targets and parent/child relationships are not supported.
+
+## Create an issue
+
+1. Select **Create issue** in the sidebar or press **Alt+N**. You can also create from a project's **List** or **Board**.
+2. Choose an active **Project** or **No project**. On project pages the current project is preselected; elsewhere your last global project choice is restored, or **No project** if it is unavailable.
+3. Choose **Published issue** (default) or **Draft** under **Visibility**. For published issues, leave **Project board lane** at **Not on project board**, or choose a visible lane in the selected project, including custom lanes. This is independent of personal and workspace board lanes. Your last lane choice is remembered separately for each project. Hidden or unavailable lanes fall back to **Not on project board**; **No project** has no board. These preferences are personal to your account in this browser and survive closing the dialog and reloading.
+4. Start typing in the single issue editor, which receives focus when the creation dialog opens. Use a heading for the desired outcome, followed by context, reproduction steps, or a checklist.
+5. Optionally add tags such as `#bug` or `#needs-review` to the body.
+6. Select **Create issue** (or **Save draft**) to save. The dialog clears and refocuses for another issue, keeping the selected project and lane; select **View issue** in the temporary snackbar to open it, or **Done** to close the dialog. The snackbar has no copy button, pauses while hovered or focused, and remains available briefly after **Done**.
+
+The **Project**, **Visibility**, and **Project board lane** pickers focus a search field when opened. Type any part of a name to filter the list (case-insensitive), use **↑ / ↓** to highlight a match, then **Enter** to choose it, or click an option. **Escape** cancels without changing the value. The checkmark shows the saved/current choice; highlighting alone does not change it. Search clears each time the picker opens. The project and lane pickers in issue details work the same way, but commit placement changes immediately.
+
+On mobile, the creation dialog fills the available screen and follows the visible viewport when the keyboard opens. The editor starts compact and grows with your content in Write and Markdown modes. Long content scrolls within the editor while the placement pickers and save actions stay accessible; on exceptionally short screens, scroll the form to reach all fields. Desktop dialogs and the standalone `/new` composer retain their existing layout.
+
+New published issues are open; personal drafts have the Draft state and stay off-board. **Not on project board** is the initial default; choosing a lane creates the issue and appends its card atomically. You can also [add existing issues later](/guides/board).
+The issue body must contain non-whitespace content; tags may be empty.
+Numbers are allocated within each workspace across its projects and unlinked issues, displayed as `!12`, with URLs such as `/w/team/issues/12`. Internal issue IDs remain globally stable and are distinct from display numbers. Moving an issue between projects keeps its number and URL; unlinked issues cannot join project boards.
+
+## Personal drafts
+
+Choose **Draft** when creating an issue to keep it private. Other users, including administrators and project owners, cannot discover or open it through the application. Its comments, history, and attachments follow the same access. Mentions do not share a draft. Linked drafts also require continued project access, and archived projects are read-only.
+
+Find saved drafts by choosing **Draft** in the **State** filter in a project table or **All issues**. The default **Open** filter hides them; removing the State filter includes all visible states. Your filter choice persists across reloads.
+
+Edit and save the draft, then select **Publish issue** when ready. Publishing shares the saved content, comments, and history with users allowed to read all published issues under the project's effective permissions (Read, Read + create issues, Full, or administrator access). For **No project**, workspace defaults apply. Save or discard body edits before publishing. Publishing cannot be undone by returning to draft. Moving a draft does not publish it, and drafts must be published before closing or adding to a board.
+
+## Deadlines
+
+Open an issue and choose **Set deadline**, or click its own deadline's relative time (for example, **in 5 days**), to select a date and time in your browser's timezone. Saving a deadline is separate from saving the issue body and preserves unsaved text.
+
+Deadlines follow the dependency graph transitively: if a parent depends on a child, the child inherits the earliest explicit deadline among all its ancestors. On an inheriting issue, the relative time links to the issue supplying the deadline. Choose **Set own deadline** to give the child an earlier deadline. **Remove own deadline** restores inheritance rather than removing the parent's deadline.
+
+- A child's own deadline must be **at or before** every ancestor's deadline.
+- A parent's own deadline must be **at or after** every descendant's own deadline.
+- The selector shows **Earliest allowed** and **Latest allowed**, with links to the issues imposing those bounds. An invalid save leaves the deadline unchanged. References to inaccessible issues are redacted, but their deadline bounds still apply.
+- Multiple parents are supported. Cycles are safe; explicit deadlines within a cycle must be equal. Drafts do not inherit or constrain other issues until published. Closed issues retain their deadlines.
+- Changes to dependency directives in bodies or comments are also checked atomically; an invalid relationship change is rejected without partial saves.
+
+Cards show time remaining, such as **2 days left**, or how overdue an issue is. Hover a relative deadline to see the exact date, time, and timezone. Tables show **Time left** by default; enable the exact **Deadline** column using **Columns**. Both columns sort by the effective deadline, keeping issues without deadlines last. These are elapsed durations (24 hours per day), not calendar-day counts. Deadlines never schedule reminders or automatically close issues; changing an issue's own deadline [notifies](/guides/notifications) the people mentioned in it.
+
+## Rank issues
+
+Every issue has a **rank**, as on Reddit or Stack Overflow: its upvotes minus its downvotes. New issues start at 0, and a rank can go negative. Vote with the arrows beside the state badge in issue details and the side panel, in the **Rank** column of tables, or on [board cards](/guides/board#vote-and-sort-by-rank): **Upvote** adds one, **Downvote** subtracts one.
+
+- There is no limit per person: everyone may vote as often as they like, and every click counts. The number changes at once; quick clicks are saved together a moment after you stop clicking, and a failed vote shows an error and restores the saved rank.
+- Anyone who can edit an issue can vote on it: members with Full access, and authors on their own issues. Read-only issues, personal drafts and issues in archived projects show their rank with unavailable arrows; hover them to see why. Publish a draft before voting on it.
+- Votes are anonymous and are not edits: they never change the issue's last update, change history or [notifications](/guides/notifications), and never save or discard unsaved body or comment drafts.
+
+Tables in projects, **All issues** and table views have a **Rank** column right after **Issue**. Click its heading to show the highest rank first, and again for the lowest first; equal ranks keep number order. Column layouts saved before ranking existed gain **Rank** at the end; move it using **Columns**. On boards, choose **Sort by rank** in a lane's **⋮** menu to put its highest-ranked issues at the top. Agents and scripts use the `issue_vote` [MCP tool](/guides/mcp#ranking).
+
+## Tags, mentions and issue references
+
+| Property | Available values or limits |
+| --- | --- |
+| Issue body | Required Markdown; up to 101,000 characters |
+| Display title | Derived from the body; up to 300 characters |
+| State | Open, Closed, or Draft |
+| Rank | Upvotes minus downvotes; starts at 0 and can be negative |
+| Tagged users | Deduplicated users mentioned in the saved issue or its comments |
+| Tags | Up to 30 entries, each up to 50 characters |
+
+Tags come from `#tag` text in saved issue prose, including Unicode tags. Type `#` in Write or Markdown mode to find existing tags from this project. Use Up/Down and Enter/Tab, or click a suggestion; Escape dismisses the menu. Keep typing to use a new tag. Remove the tag from the body to remove it. Code, links, URLs, and images do not create tags, and tags in comments do not affect the issue’s tags. Escaped hashes in Markdown still count when rendered as tags. Tags containing spaces or punctuation use extended syntax such as `#[needs%20review]`; existing tags are migrated without removing original content or changing stored titles or timestamps.
+Type `@` and select a teammate in an issue or comment to associate them with the issue. Mentions have no roles or ownership and do not restrict editing. Mentioned people are [notified](/guides/notifications) about the mention and about later changes and comments on the issue. Removing a user's last saved mention removes their association.
+
+Type `!` in an issue or comment in Write or Markdown mode to reference another issue. Search by number or title across the whole workspace, including closed and archived issues. Use Up/Down and Enter/Tab, or click a suggestion; Escape dismisses the menu. Plain `!12` renders as a link to issue 12; `#12` is a tag, not an issue reference. Code, images, URLs and existing links are not interpreted as references.
+
+The `@`, `#` and `!` suggestion menus float directly under the character you typed, aligned with it. Near the bottom of the window they open above it instead and stay on that side while you type. The editor never resizes as you filter, and Up/Down scroll only the menu, so the text you are typing stays in view on narrow screens too.
+
+The workspace upgrade puts existing issues in Default and preserves their IDs, display numbers, content, comments, board placement/order and lifecycle. Use canonical `/w/default/issues/NUMBER` links; old UUID links are not supported. Back up before upgrading; restoring an earlier app requires restoring the matching database backup.
+
+## How display titles work
+
+The first Markdown heading outside code supplies the title shown in lists and board cards.
+Without a heading, Threadline uses the first meaningful text line, removes common inline formatting and link destinations, and limits the display to 300 characters.
+Image-only or code-only content can display **Untitled issue**.
+The full Markdown body remains available when you open the issue.
+
+On upgrade, existing titles become escaped leading Markdown headings above their original descriptions, unless an equivalent heading is already present.
+This automatic migration preserves the original description bytes, timestamps, and other issue metadata and does not repeat on restart.
+
+## Edit and save
+
+Open an issue by selecting its title in the list or its card body on the board. Use the sidebar to return to a project or **All issues**; there is no separate top app bar or breadcrumb row. Select **Close navigation** beside the Threadline logo to hide the sidebar on desktop and give the page more room. The floating **Open navigation** button at the bottom-left brings it back. Desktop visibility and the resized sidebar width are remembered in this browser. On mobile, the same floating button opens the navigation drawer without changing your desktop preference. Creation metadata appears beside the issue number and state; there is no separate properties card or tag list.
+The issue body opens in **Preview**, both on the full page and in the desktop side panel. Select **Write** or **Markdown** to edit it, then select **Save changes**, or press Cmd+S on macOS / Ctrl+S elsewhere while focused on the issue. New issues and comment editors still start in **Write** mode.
+Edit the heading or first text line in the body to change the derived display title. **Save changes** is disabled when the body has no unsaved changes. **Discard changes** restores the last saved issue body only: it leaves new-comment drafts and comment edits alone, and does not undo saved state or project changes.
+Wait for the **Changes saved** toast before leaving the page. Action results use shared toast notifications without shifting the editor; validation and retry controls remain beside the relevant form.
+The **Copy issue body** icon at the right of the editor toolbar copies the current Markdown, including unsaved body edits but excluding comments. It is available in every editor mode and on archived issues, and never saves the issue.
+Edits on the detail page are not automatically saved. Navigating away, switching workspaces, signing out, or closing a new-issue dialog asks for confirmation when there are unsaved issue changes or comments. Cancel the prompt to keep editing; continuing discards unsaved content, not previously saved issues. Reloading or closing the browser tab uses the browser’s own warning. Empty composers and saved or reverted edits do not prompt.
+When switching issues in the desktop side panel, the previous issue remains visible but non-interactive while the new one loads. A failed load shows an error and **Retry** without replacing the previous content.
+In an open list, board, or dependency-canvas issue panel, clicking a same-workspace issue link or `!number` reference opens that issue in the same panel, including when expanded. This works in issue bodies, comments, and relationship lists, even for issues outside the current collection. Unsaved edits still require confirmation; unavailable links leave the current issue intact. Modified clicks retain their normal behavior, and external or other-workspace links are not redirected into the panel.
+
+<Note>
+  The close/reopen controls beside **Post comment** save immediately without saving or discarding unsaved issue-body edits.
+  **Close with comment** also posts the comment draft atomically; reopening leaves comment drafts untouched.
+</Note>
+
+Use [rich text and Markdown](/guides/rich-text) for structured issue bodies.
+Use [uploads](/guides/uploads) for screenshots and supporting files.
+Wait for an upload to finish before saving the surrounding content.
+
+## Sidebar links and browser history
+
+On desktop, opening an issue in a list, board, or dependency canvas adds `#issue-NUMBER` to that collection's URL. The number is local to the current workspace. Each different issue adds a browser-history entry; **Back** and **Forward** revisit earlier selections, including the closed panel. Closing the panel removes its issue fragment without leaving the collection.
+
+Bookmark or reload that URL, or navigate away and return with **Back**, to reopen the selected issue automatically—even if filters hide it or it is outside the current collection. Access checks still apply; an unavailable issue shows an error rather than opening another issue. Invalid issue fragments do not open a panel. Unsaved issue and comment drafts require confirmation before history changes discard them; cancelling keeps both the draft and its URL.
+
+On narrow screens, collection links continue to open the full issue page. Opening a bookmarked collection URL with an issue fragment also opens that full page.
+
+## Hover previews
+
+Rest the mouse pointer on an issue link for a moment to preview that issue without leaving the page. Previews open for `!number` references and same-workspace issue links in issue bodies and comments (in **Preview** and **Write**), the **Depends on**, **Blocks** and **Referenced in** lists, **Duplicate of** links and deadline links. They also work inside an expanded issue panel and in dialogs.
+
+A preview shows what the issue sidebar shows, read-only: the issue number, state, project and project board lane, deadline, plugin links, creation and closure details, the rendered body, its dependencies, the issues it blocks, incoming references and the discussion. It has no actions: no editor, pickers, selection, close, comment or save controls. It loads through the same permission checks as the issue itself, so an issue you cannot read shows an error instead of its content.
+
+- Move the pointer into the preview to scroll it, select text or follow its links. Its **ISSUE !number** heading opens the issue exactly like the hovered link would, for example in the side panel of a list, board or canvas; other links open their page.
+- The preview closes when the pointer leaves both it and the link, when you click elsewhere, type, or press **Escape**. Escape closes only the preview, never an expanded issue or a dialog underneath it.
+- Board cards, table rows and canvas cards do not show previews, because clicking them already opens the issue beside the collection. The **ISSUE !number** heading of the issue you are viewing has no preview either.
+- Previews need a mouse or pen. Touch and keyboard users open issues as before.
+
+## Keyboard shortcuts
+
+Hover **Create issue** or **Save changes** to see its shortcut. Cmd+N on macOS / Ctrl+N elsewhere opens a new issue anywhere in the workspace when the browser allows it. Choose a project or leave it unlinked. Some browsers reserve that key for a new window; use **Alt+N** instead. While focus is inside the Create issue dialog, **Cmd+Enter** on macOS / **Ctrl+Enter** elsewhere creates the draft in Write, Markdown, or Preview mode. The dialog stays open with a blank editor for the next issue. Empty drafts, held-key repeats, and shortcuts during a pending request do not submit. Cmd/Ctrl+S still saves the focused issue or creates the focused new draft, without submitting a comment or saving an issue behind another dialog. **Cmd+K** / **Ctrl+K** opens [workspace search](#search-the-whole-workspace).
+
+## Find an issue
+
+Open **All issues** in the sidebar to see issues from every project and issues with no project. Add a **Project** filter in the filter bar to choose a specific project or **No project**. Archived-project issues remain visible but read-only; they can still be selected as prerequisites for an existing writable parent. All other table controls, including bulk actions, work across projects and unlinked issues.
+
+### Search the whole workspace
+
+Select **Search** at the top of the sidebar or press **Cmd+K** on macOS / **Ctrl+K** elsewhere, from any page of the workspace, also while typing in an editor. Press the shortcut again or Escape to close it.
+
+- With an empty search it lists the most recently updated issues you can read.
+- Type to search issues in every project and unlinked issues, open and closed, plus your own drafts. Every word must appear, without case sensitivity, somewhere in the issue: its title, its body or one of its comments. An issue number such as `12` or `!12` puts that issue first; then come issues whose title holds the most words, most recently updated first. Each result shows its state, number, project and an excerpt of the body, or of the comment marked **Comment** that matched, with the words highlighted.
+- Matching projects (by name or URL slug, archived ones included), saved views you can open and pages such as **All issues**, **Statistics** or **Create issue** are listed too.
+- Use Up/Down and Enter to open a result, or click it. **Cmd+Enter** / **Ctrl+Enter** opens it in a new tab, as does Cmd/Ctrl-clicking or middle-clicking.
+
+Search shows the best 20 issues; add words to narrow it. It follows the same permissions as the issue lists. It does not open while another dialog, such as an issue draft, is open.
+
+### Search a list
+
+Within either a project or **All issues**, **Search issues** matches title text, issue numbers, tagged users, and tags without case sensitivity.
+It does not search the full issue body or comments.
+The list starts with a **State is Open** filter. Edit that chip to show closed issues or personal drafts, or remove it to show all visible states together; the **State** column shows each issue's state.
+Search applies within the active filters, so check them if an expected issue is missing.
+
+The **Project board lane** column, visible by default in **All issues** and project lists, shows each issue's project placement, including custom lanes. It never shows personal or workspace board placement: those lanes are independent, even when names match. Hidden project lanes are marked **(hidden)**; unplaced and unlinked issues show **Not on project board**. Add a **Project board lane** filter to see a specific project lane or issues not on a project board. In **All issues**, each option includes its project name so same-named lanes from different projects remain distinct. Closed issues retain their project lane, and changes from **Board lane** update the column immediately. Lane names use lowercase letters, numbers, and single dashes, like `in-progress`, using the same syntax as tags.
+
+Click a column heading to sort, and click it again to reverse the order. Issues with nothing to sort by in that column, such as issues that are not on a project board, have no project, tags or tagged users, or have no deadline, stay last in either direction. Filters appear as chips in the horizontal bar above the table, for example **State is Open** AND **Tags is #bug**. Select **Add filter** or a chip to choose its field, operator, and value in a popover, and select a chip's **×** to remove it. Toggle **AND**/**OR** to require every filter or any filter. Option fields such as **Tags**, **Tagged users**, **Creator**, **Project**, **Project board lane** and **State** list their values as checkboxes, so one filter can cover several values: **is** matches any checked value (the chip reads **is one of** when several are checked), and **is not** excludes every checked value (**is none of**). Search long lists and press Enter to check the first match; **Clear selection** unchecks every value. **Tags** and **Tagged users** also support **matches every** to require all checked values. Use **does not contain** or **is outside range** to exclude text and date matches; created-date ranges include both boundary dates. Filters combine with search, and empty filters are ignored. Filters, the AND/OR choice, and sorting are remembered per account and list in this browser. **Clear filters** removes every chip without changing search or sorting.
+
+Click a tag in the **Tags** column to filter by it: a **Tags is #bug** chip appears and the tag is highlighted in every remaining row. Click more tags to narrow the list further; clicked tags combine with your other filters using the bar's AND/OR choice, which is AND by default. Cmd-click (Ctrl+click on Windows and Linux) excludes a tag instead, adding a red **Tags is not #bug** chip. Excluded tags are usually hidden along with their rows; with OR, rows that still show one mark it in red with a strikethrough. Click a highlighted tag again to remove its filter, or Cmd/Ctrl-click an included tag to exclude it instead. With the keyboard, focus a tag and press Enter, or Cmd+Enter/Ctrl+Enter to exclude it; if its row disappears, focus moves to the new chip. Shift-click still selects a range. Saved table views treat tag clicks like other filter edits: choose **Save filters** to keep them. Read-only views keep filtered tags highlighted but not clickable.
+
+Choose **Columns** beside the issue count in the filter row to show or hide columns and move them up or down in the left-to-right order. **Issue** stays visible so you can open issues. Choose **Save columns** to apply, **Cancel** to discard, or **Reset to defaults** then save to restore the original layout. Preferences are saved for your account in this browser, with separate layouts for project lists and **All issues**; they do not change anyone else's view. Hiding a column keeps its sorting active; its filters stay in the filter bar.
+
+On mobile, swipe sideways across the table to reach more columns, and vertically to reach more rows. Tap an issue's title to open it; the **Board** toggle opens the project board.
+
+The list shows 25 rows per page by default. Use **Rows per page** to choose 10, 25, 50, or 100, and **Previous**/**Next** to navigate. Your choice is remembered per account in this browser, separately for each project list and **All issues**. Changing page size, search, filters, or sort returns to the first page.
+
+Use Up/Down to open adjacent issues, including across page boundaries. Shift+Up/Down or Shift-click selects a range in the current filtered and sorted order.
+
+Selection actions appear only when issues are selected. Choose **Mention** (tooltip: **Mention user in selected issues**) to add teammates as saved body mentions. Existing body mentions are not duplicated, and original content is preserved. Users already mentioned only in comments still receive a body mention. Archived projects cannot be tagged.
+
+To say something about the teammates, type it in **Text before the mentions**, such as `Implemented by:`. The **Preview** then shows the single line every selected issue gets, for example **Implemented by: @Alex, @Sam**: the text, then the mentions separated by commas, in the order you chose the teammates. With text, the line names every chosen teammate, even ones an issue already mentions, and an issue that already has exactly that line is left unchanged. The text is Markdown on one line of up to 200 characters, so `**Implemented by:**` is bold and a `#tag` in it tags the issues; it can't start a heading, list, quote, table, code block or HTML. Without text, the preview shows the mentions alone, and each issue gets only the teammates it doesn't mention yet.
+
+Select issues in the list or board and choose **Tag** (tooltip: **Tag selected issues with labels**) to tag them together. Choose existing tags, type new tags such as `#bug #needs-review`, or combine both. Tags must use lowercase kebab-case; spaces and bracketed tags are not supported. The preview shows the tags that will be added.
+
+Tags are appended to each selected issue’s latest saved body without replacing text or duplicating existing tags. If an unclosed Markdown block would hide the tags, they are inserted near the top instead. Closed issues can be tagged; archived projects are read-only. If a selected issue has an unsaved draft, you are asked before discarding it. A failed batch leaves all issues unchanged and keeps the dialog open for retry.
+
+## Move an issue to another project
+
+Use **Move issue** in full-page details or the desktop detail panel. Choose an active project or **No project**, then confirm. The source project must also be active; restore an archived project before moving its issues.
+
+Moving within the same workspace preserves the issue's stable internal ID, workspace-local number, URL, saved body, comments, tags, tagged users and draft/open/closed history. Unsaved issue and comment drafts stay in the editor: moving neither saves nor discards them. A changed project removes the old board placement without adding the issue to the destination board; use **Board lane** afterward if needed. Choosing the same project keeps the existing lane and card order. Failed moves leave the issue and board unchanged.
+
+## Change project board lanes
+
+Select one or more issues in a project list, **All issues**, or a project board's **Unassigned issues** dialog, then choose **Board lane** (tooltip: **Change project board lane**). In full-page issue details and the desktop detail panel, use the **Project board lane** picker instead.
+
+Choose a visible lane for each project's selected issues. The choices include that board's custom lanes. Issues not yet on the board are added; existing cards move to the chosen lane, including cards currently in hidden lanes. A single issue already on the board defaults to its current lane when visible.
+
+- A project board lane works like a tag: closed issues can be added to the board or moved between lanes just like open issues, and they stay closed. Lanes with configured triggers can still change issues.
+- Unlinked issues have no board and are skipped with an explanation. Archived projects are read-only.
+- Personal drafts are skipped; publish them first.
+- Each project's changes are atomic, with a maximum of 1,000 issues per project. If one project fails, other successful projects stay saved. Retry only the remaining projects, or reload their lanes if the board changed.
+- Successfully placed issues are deselected; failed or skipped issues remain selected. Select **Done** to return to the list or issue.
+- Placement changes only the board. It neither saves nor discards unsaved issue edits or comments, and it does not change issue state unless a destination lane trigger does.
+
+## Add dependencies from an issue
+
+The **Depends on** and **Blocks** section of an issue, on its page or in a list, board or canvas panel, has a button for each direction:
+
+- **Add dependencies…**, next to **Depends on**: search by title or `!number` and check the issues this one should depend on. Their references are added to this issue's body.
+- **Make dependency of…**, next to **Blocks**: choose one existing issue that should depend on this one. The reference is added to that issue's body; this issue is not edited. **Blocks** and its button show even when the issue blocks nothing yet.
+
+Both open the dialogs described in [Add dependencies in bulk](#add-dependencies-in-bulk), for this issue only, and save the same way. Issues that are already linked in that direction are listed as **Already a dependency** or **Already depends on !number** and cannot be chosen again; the issue itself is never offered. After saving, a notice names the new links (for example **!12 now depends on !34 and !35.**), the lists and progress refresh, and focus returns to the button. If the issue you chose has a deadline, the inherited deadline appears right away.
+
+**Add dependencies…** needs edit access to the issue and an active project, so it is not shown on read-only or archived issues. Save or discard pending edits before using it. **Make dependency of…** needs edit access only to the issue you choose, so it also works on read-only and archived issues, offers only issues you can edit, and keeps your unsaved edits.
+
+## Add dependencies in bulk
+
+Select published issues in a table, project/personal/workspace board, dependency canvas, or relationship list, then choose:
+
+- **Add dependencies**: search by title or `!number` and check one or more prerequisites. Each selected issue will depend on every chosen prerequisite.
+- **Make dependencies of…**: choose one existing parent issue. That parent will depend on every selected issue; the selected issues themselves are not edited.
+- **Create parent issue**: start a new issue with the selection already included in its dependency directive.
+
+The first two actions add the references to the latest saved parent body, preserving existing content and links. They join the body's last simple dependency directive in its own style: `Depends on: !12` becomes `Depends on: !12, !34`, `Depends on !1, !2 and !3` becomes `Depends on !1, !2, !3 and !4`, and a list under a `Depends on:` label gains an item. Without such a directive, a `Depends on: !12 !34` line is appended; if unfinished Markdown would hide it, it is inserted near the top instead. Dependencies already declared in the body or comments are not duplicated. Changes are atomic: a permission or validation failure leaves every issue unchanged. Repeating an unchanged operation does not create new history or activity.
+
+Only the issues whose bodies change need edit access and active projects. Prerequisites may be read-only, archived, closed, or in another project in the same workspace. Drafts and self-links are excluded. Search selections persist when you change the search; chosen issues can be removed before confirming. Save or discard pending edits before using dependency actions in relationship lists; collection previews ask before discarding unsaved changes.
+
+Dependencies come from saved Markdown, not a separate parent field. An issue may have several dependents, and cycles are supported. To remove a dependency, remove its directive references from the body and every comment that supplies it, or remove its arrow in a dependency canvas. Removing a reference never deletes an issue or changes board placement.
+
+## Draw dependencies on a canvas
+
+In a dependency **Canvas** view, arrows point from an issue to its prerequisites, and you can edit them where you see them:
+
+- **Add**: drag from a filled dot of a card for an issue you can edit (on its right edge unless you changed its [arrow sides](#card-menu-and-arrow-sides)) and drop it on another card. The dragged issue now depends on the card you dropped it on. The reference joins the dependent issue's last simple directive as described above, or a `Depends on:` line is added. A card cannot depend on itself, and existing dependencies cannot be added twice.
+- **Remove**: click an arrow, or press Tab until it is focused and press Enter, then choose **Remove dependency**. Delete or Backspace on a focused arrow does the same, and Escape closes the arrow's actions. After you confirm, the prerequisite's references are removed from the dependent issue's dependency directives, in its body and in comments you may edit (your own, or any comment as a workspace administrator). List items and label lines that are left with nothing to list go too; all other text, tags, mentions and examples in code, quotes or HTML stay.
+
+Both save immediately to the dependent issue, with normal change history, and need edit access to that issue only. They work in read-only canvas views too, and **Discard changes** does not undo them. If someone else's comment also declares the dependency, or it is written in a way that cannot be removed without changing anything else, such as an HTML entity, nothing changes and you are asked to edit the Markdown yourself. Cards and the view stay in place while arrows change, including canvas layout changes you have not saved yet; a card leaves the canvas only when no root issue reaches it any more.
+
+### Card menu and arrow sides
+
+Each card has a **⋮** menu at its top right with quick actions for that card, whether or not it is selected:
+
+- **Arrow sides…** chooses where the card's arrows attach (see below).
+- **Remove from canvas** hides the card, like **Remove selected**. It changes only the canvas and is kept with **Save canvas**.
+- **Add dependencies…** and **Make dependency of…** open the same dialogs as in the selection bar, for this issue only.
+- **Close issue** or **Reopen issue** changes the issue right away.
+
+For each side of a card (top, right, bottom and left), **Arrow sides…** chooses one of:
+
+- **Depends on**: arrows to the issues this one depends on start here. The side shows a filled dot; drag from it onto another card to add a dependency.
+- **Blocks**: arrows from the issues that depend on this one end here.
+- **None**: nothing attaches here.
+
+By default arrows leave a card on the right and arrive on the left. The **Arrows point** presets switch a card to arrows pointing down, left or up in one click, and a card may use several sides of one kind, even all four. With several sides of a kind, each arrow uses the pair of sides closest to the other card. While you drag a new arrow, only cards with a Blocks side are drop targets, and the arrow connects at the closest one. Arrows of a kind a card has no side for, such as dependencies added in Markdown, still show at its closest side.
+
+To change several cards at once, select them and choose **Arrow sides…** in the selection bar. Sides on which the selected cards differ start as **Keep current**, which leaves each card's own choice.
+
+Changing arrow sides never moves cards. **Auto-organize** and the placement of newly added cards follow the way most cards' arrows point: cards pointing down are arranged in rows from top to bottom, for example, and a new prerequisite is placed below the card that depends on it. Hover **Auto-organize** to see the direction it will use.
+
+Arrow sides belong to the canvas layout, like card positions: they need write access to the view, stay in your tab until **Save canvas**, and **Discard changes** undoes them. Removing a card from the canvas forgets its arrow sides. In read-only views the menu lists the layout actions as unavailable and says why; the issue actions follow your issue permissions.
+
+## Select related issues
+
+Each row in the **Depends on**, **Blocks**, and **Referenced in** lists shows the related issue's number, title, state and project. Unlinked issues show **No project**; hover a truncated project name to see it in full.
+
+These lists have the same selection actions as issue tables and project boards. Select individual checkboxes or **Select all** within a list. Shift-click selects a range; Up/Down focuses adjacent links, and Shift+Up/Down extends or shrinks the selection. Enter opens the focused issue. Selections are independent between lists and are cleared when you open another issue; refreshed lists drop rows that are no longer present.
+
+Use **Close selected issues**, **Mention**, **Tag**, or **Board lane** to act on the selected issues. Closing affects only editable open issues and updates dependency completion. Successful closes or board placements are deselected; failed closes and skipped placements remain selected for retry. Tags and mentions preserve saved content. These actions do not replace unsaved edits in the issue you are viewing.
+
+Read-only and archived issues cannot be changed. You may still select readable published rows for **Make dependencies of…**; if you can create issues, **Create parent issue** starts a new issue with a dependency list. For mixed editable/read-only selections, **Close selected issues** acts only on editable open rows, while mentions, tags and board placement stay disabled until all selected rows are editable. The server rechecks permissions on every save.
+
+## Change history and activity
+
+Expand **Change history** to see newest-first saved changes, their author and time; use **Load older changes** for more. Body and comment entries retain before/after Markdown. Parent and sub-issue entries show additions, removals and replacements, with stable IDs alongside display numbers and titles. Project-board entries show before/after project, lane, position and neighboring issues, including stable identities so equal labels are distinguishable.
+
+Real issue edits, comment creation/edit/deletion, project-board placement/reorders and relationship changes update issue activity (`updatedAt`). A relationship change updates the child and affected parents together. Repeating an unchanged operation does not create activity; cards merely shifted by another card's reorder do not receive new timestamps or history.
+
+History does not grant access to related issues or projects. Structured references are checked against your current permissions whenever history loads; inaccessible references display as **Unavailable**, without their IDs, numbers or titles. Older entries remain readable, but new position/relationship history is not invented for past changes.
+
+## Add to the discussion
+
+Write in **Add a comment**, then select **Post comment**. An empty discussion shows only the comment editor, without an empty-state message.
+Comments must contain non-whitespace content and may be up to 100,000 characters.
+Posting a comment is separate from saving changes to the issue itself.
+Closed issues still accept comments.
+
+The comment author and administrators can select **Edit comment**, then **Save comment**.
+They can also select **Delete comment** and confirm with **Confirm delete**.
+Other members can read the discussion and post their own comments, but cannot edit someone else's comment.
+
+<Warning>
+  Comment deletion is permanent and has no undo action.
+  Deleting a comment does not remove its uploaded files, and its content remains in the issue's change history.
+  To remove an issue with all of its comments and history, [delete the issue](#delete-an-issue).
+</Warning>
+
+## Close or reopen an issue
+
+Use the split close button beside **Post comment** in issue details. Its arrow offers **Close as completed** (done, fixed, resolved), **Close as not planned** (won’t fix, can’t reproduce, stale), and **Close as duplicate**. For a duplicate, search by title or `!number` and select an accessible published issue. Choosing a reason or target does not close immediately; press the main close button to confirm.
+
+With a nonblank comment draft, the button becomes **Close with comment**. The comment and closure save together, or neither saves if validation fails. The posted comment clears on success, while unsaved issue-body edits stay in place. **Post comment** alone never closes the issue.
+
+The issue shows a **Closed** badge and its reason, records who closed it and when, and moves from **Open** to **Closed** in the list. Closure reasons also appear in change history; duplicate links are shown only while you can access the target. It keeps its content and comments, can still be edited, and still counts toward the project's total issue count. Select **Reopen issue** beside Post comment to return it to the open list and clear the close reason and duplicate link, without posting or discarding a comment draft.
+
+To close several open issues from the list or board, select their checkboxes and choose **Close selected issues**. In the list, the header checkbox selects issues on the current page only; selections persist across pages but filtering removes hidden issues. On the board, selection uses the cards matching its filters in visible lanes, and the board defaults to all states. Only selected open issues are closed, with the completed reason. **Clear selection** deselects everything. If some closes fail, successful ones stay closed and failed ones remain selected for retry. Closing an issue with a pending draft in the side panel asks before discarding that draft. Closed issues can be selected for tagging, but cannot be closed again. Archived projects cannot use bulk actions.
+
+Closing never changes the board: a closed issue keeps its lane, and its card shows a **Closed** tag.
+Move the card to **done** or remove it from the board if you want it out of the way.
+**Add issues** lists open issues; check **Include closed issues** to add closed ones too.
+For a visual workflow, continue with [the board guide](/guides/board).
+
+Issues in an [archived project](/guides/projects#archive-a-project) are read-only, including their state, until the project is restored.
+
+## Delete an issue
+
+Deleting removes an issue permanently, for example test issues created by mistake. To get finished or abandoned work out of the way, close it instead (for example as **Not planned**): closing can be undone, deleting cannot.
+
+- **Who can delete:** workspace owners and administrators, including system administrators, can delete any published issue. Every member can delete their own personal drafts, whatever their project permission and also in archived projects. Other members do not see the action, and the server refuses it.
+- **One issue:** open it on its full page or in the side panel of a list, board, saved board or canvas, choose **⋮ Issue actions → Delete issue…** and confirm with **Delete issue**. The full page then returns to the issue's project (or **All issues** for an issue without a project); a side panel closes.
+- **Several issues:** select them in a project list, **All issues** or a table view and choose **Delete selected issues**. The confirmation lists every selected issue. All of them are deleted, or none if any one cannot be. The action is unavailable while the selection includes an issue you cannot delete.
+
+The confirmation names what is deleted and focuses **Cancel** first. Unsaved edits or a comment draft in the open issue go with it, and the confirmation says so. Published issues in an archived project cannot be deleted until the project is restored; your own drafts there can.
+
+Deleting an issue removes:
+
+- the issue itself, its comments, its change history and everyone's notifications about it;
+- its project-board placement, its cards on saved boards and canvases, its tags, mentions and plugin links (such as GitHub pull request and r5d session badges);
+- uploaded files that no other issue references; files another issue also references stay;
+- the issue's number and title from other issues' change history, where it already showed as **Unavailable**.
+
+Other issues keep their own text: a `Depends on !12` directive or a `!12` mention stays as written but no longer opens anything, and the dependency leaves their **Depends on** lists, board progress and inherited deadlines (any change to an inherited deadline is recorded in their history). An issue closed as its duplicate keeps the **Duplicate** reason without the link. Issue numbers are never reused, so `!12` can never come to mean a different issue. Statistics stop counting a deleted issue.
+
+<Warning>
+  Deletion cannot be undone in the application. The only way back is restoring a backup of the complete data directory, which also undoes every later change.
+</Warning>

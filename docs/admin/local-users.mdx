@@ -1,0 +1,92 @@
+---
+title: Local users
+description: Claim the first administrator, add local members, and keep a recovery login for SSO outages.
+---
+
+Local accounts sign in with an email address and password.
+The first account is an administrator; accounts added through Administration are members.
+Local login remains available when OIDC is enabled.
+
+## Claim the first administrator
+
+On an empty installation, the sign-in screen shows **Make this workspace yours**.
+Complete this setup over private access before exposing the service publicly.
+There is no invitation code protecting an unclaimed installation.
+
+1. Open the installation while access is restricted to the intended operator.
+2. Enter your **Full name** and **Email address**.
+3. Choose a password of at least 12 characters.
+4. Select **Create workspace**.
+5. Store these administrator credentials securely before inviting others.
+
+<Warning>
+  The first local account receives administrator privileges.
+  Setup is claimed atomically and cannot be repeated once a user exists.
+  Do not expose an unclaimed workspace and assume you can choose its administrator later.
+</Warning>
+
+After setup, the same screen becomes the ordinary email-and-password sign-in form.
+For installation context, start with the [quickstart](/quickstart).
+
+## Create a local member
+
+1. Sign in as an administrator and open **Administration → Manage users**.
+2. Find **Create local user**.
+3. Enter the person's **Full name** and **Email address**.
+4. Set a **Temporary password** of at least 12 characters.
+5. Select **Create user** and wait for the success notice.
+6. Select the new user in the directory and use **Add to workspaces**, or add/invite their email through **Workspace settings** with the intended default permissions and project overrides. Ordinary accounts are not automatically enrolled, even in the public initial workspace.
+7. Share the login URL and credentials through a secure channel.
+
+| Field | Validation |
+| --- | --- |
+| Full name | Required; up to 100 characters |
+| Email address | Valid email; up to 254 characters; stored lowercase |
+| Password | Between 12 and 1,024 characters |
+
+Email addresses must be unique across existing users, including SSO-created accounts.
+The **Manage users** directory lists names and email addresses; **View profile** shows the global role and access details.
+New local users always receive the **member** role; the form has no role selector.
+
+<Note>
+  Although the form calls it a temporary password, the current release does not provide
+  a forced first-login password change, password-reset screen, or self-service password editor.
+  Treat the supplied password as a real credential, not a disposable invitation token.
+</Note>
+
+## Review and manage access
+
+**Administration → Manage users** (`/admin/users`) is the system-administrator directory. Search by name/email and select users, or follow **View profile** (`/admin/users/USER_ID`) to inspect their account, workspace memberships, and each project's effective permissions. Profiles distinguish inherited defaults, explicit project overrides, and administrator access, including archived projects.
+
+Select target workspaces and use **Bulk membership changes** to add, update, or remove memberships across them. Profile pages offer the same controls for one person across many workspaces/projects. **Add to workspaces** adds only missing memberships (Member/None unless specified); existing memberships are never overwritten. **Update existing members** requires every selected person to belong to every selected workspace. Choose only fields/projects to change; omitted fields and other overrides are preserved. Use None to deny a project and Inherit to remove its override. All selected changes commit together or are rejected together.
+
+System administrators retain implicit Full access to all workspaces/projects, even without explicit memberships. Removing their membership or changing overrides does not revoke their system role. Global-role changes, account deletion and password resets are not included. See [bulk workspace controls](/guides/workspaces#bulk-membership-and-project-changes) for limits and safeguards.
+
+## Explain member access
+
+Workspace membership controls access separately from the instance member role. Defaults and project overrides support None, Read, Create issues, Read + create issues, and Full. Overrides replace defaults; explicit None denies a project. Read does not grant collaborative writes, but authors retain editing/commenting on their own issues while they have non-None access. Configure [workspace invitations and permissions](/guides/workspaces) rather than assuming a local account can access every workspace. Unlinked issues use default permissions. Only new instance administrators are automatically enrolled into the initial workspace; existing memberships are preserved. Personal drafts are visible only to their creator; administrators and project owners have no application-level bypass. Uploads follow saved issue access, including personal draft privacy. Unreferenced uploads remain uploader-only with administrator recovery access. Tagging does not grant project access or share drafts.
+The available workspace user directory includes names and email addresses.
+
+Only administrators can manage OIDC settings and create local users.
+Comment editing/deletion requires comment authorship or workspace/instance administration as well as permission to edit the issue.
+Being tagged on an issue does not grant special permissions over other people's comments.
+
+## Keep recovery access
+
+Retain the first administrator's local credentials even after adopting SSO.
+If the identity provider fails, use the normal email-and-password form to sign in.
+Then open Administration to repair the provider settings or disable OIDC login.
+This is recovery through an existing local account, not a password-reset mechanism.
+
+Do not expect an SSO account to accept a local password: SSO signup does not create one.
+Do not create a local account with the same email to link it to SSO.
+Read [OIDC account matching](/admin/oidc) before planning account provisioning.
+
+## Know the management limits
+
+The current interface and API do not provide user deletion, instance-role changes, or password resets. Workspace roles and invitations can be managed separately.
+There is also no built-in local self-registration after first setup.
+If sign-in fails, check the email and password rather than trying to run setup again.
+Repeated authentication requests are rate-limited; wait before retrying after a rate-limit response.
+
+For the complete access and retention boundaries, see [current limitations](/admin/limitations).

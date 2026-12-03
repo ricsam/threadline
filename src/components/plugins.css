@@ -1,0 +1,277 @@
+.plugin-settings { margin-top: 2rem; }
+.plugin-settings > .settings-card { margin-top: 1rem; }
+.github-pull-requests { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.github-pull-requests h3 { margin-top: 1rem; }
+.github-pull-requests p { overflow-wrap: anywhere; }
+.plugin-project-table { border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
+.plugin-members { display: grid; gap: .75rem; min-width: 0; margin-bottom: 16px; border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
+.plugin-members legend { font-weight: 600; }
+.plugin-members > label, .plugin-members > small { margin-bottom: 0; }
+.plugin-members > p { margin: 0; overflow-wrap: anywhere; }
+.plugin-project-row { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-bottom: 1rem; }
+.plugin-project-row label { flex: 1 1 180px; min-width: 0; }
+.plugin-project-row input, .plugin-project-row select { width: 100%; }
+
+/* Detail-drawer plugin action triggers: quiet inline micro-actions */
+.plugin-issue-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+}
+.plugin-issue-actions .btn {
+  min-height: 24px;
+  height: 24px;
+  padding: 0 7px;
+  gap: 5px;
+  border-radius: 5px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.plugin-issue-actions .btn:hover:not(:disabled) {
+  color: var(--text-primary);
+  background: var(--surface-hover);
+}
+
+/* Calm Linear + shadcn external links: subtle neutral surface + hairline border.
+ * Semantic tone is carried strictly by icons and quiet status text — never neon boxes. */
+.external-links {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  margin: 0;
+}
+.external-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.4;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+.external-link:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+/* Tones apply cleanly ONLY to semantic indicators (icons / status labels), not loud box borders! */
+.external-link.tone-neutral > svg,
+.r5d-activity.tone-neutral .r5d-activity-link > svg { color: var(--status-neutral-dot); }
+.external-link.tone-info > svg,
+.r5d-activity.tone-info .r5d-activity-link > svg { color: var(--status-info-dot); }
+.external-link.tone-success > svg,
+.r5d-activity.tone-success .r5d-activity-link > svg { color: var(--status-success-dot); }
+.external-link.tone-warning > svg,
+.r5d-activity.tone-warning .r5d-activity-link > svg { color: var(--status-warning-dot); }
+.external-link.tone-danger > svg,
+.r5d-activity.tone-danger .r5d-activity-link > svg { color: var(--status-danger-dot); }
+
+/* Dropdown status pills still get subtle tinted badge surfaces */
+.r5d-session-status.tone-neutral, .pull-request-menu-status.tone-neutral { color: var(--status-neutral); background: var(--status-neutral-surface); }
+.r5d-session-status.tone-info, .pull-request-menu-status.tone-info { color: var(--status-info); background: var(--status-info-surface); }
+.r5d-session-status.tone-success, .pull-request-menu-status.tone-success { color: var(--status-success); background: var(--status-success-surface); }
+.r5d-session-status.tone-warning, .pull-request-menu-status.tone-warning { color: var(--status-warning); background: var(--status-warning-surface); }
+.r5d-session-status.tone-danger, .pull-request-menu-status.tone-danger { color: var(--status-danger); background: var(--status-danger-surface); }
+
+/* Compact chips on Kanban cards and Table rows: calm inline wrap */
+.external-links-compact {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin: 6px 0 0;
+}
+.external-links-compact .external-link {
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  gap: 4px;
+}
+/* Badge links stay siblings of the card link, with the same content inset. */
+.board-card:has(> .external-links) > .issue-link { padding-bottom: 6px; }
+.board-card > .external-links { margin: 2px 12px 10px; }
+/* Keep badges clickable above the table row's stretched issue link. */
+.issue-row .external-link, .issue-row .r5d-activity { position: relative; z-index: 2; }
+
+.r5d-activity {
+  display: inline-flex;
+  align-items: stretch;
+  min-width: 0;
+  max-width: 100%;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+.r5d-activity:hover {
+  border-color: var(--border-strong);
+}
+.r5d-activity .external-link {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  border-radius: 5px 0 0 5px;
+}
+.r5d-activity-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.r5d-activity-link > svg { flex: none; }
+.r5d-activity-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+.external-links-compact .r5d-activity-title {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+/* A compact badge's status stays whole; the service name before it gives way. */
+.r5d-activity-status {
+  flex: none;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+.r5d-activity-detail-status {
+  margin-left: auto;
+  flex: none;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 500;
+}
+.r5d-activity.tone-success .r5d-activity-detail-status { color: var(--status-success); }
+.r5d-activity.tone-warning .r5d-activity-detail-status { color: var(--status-warning); }
+.r5d-activity.tone-info .r5d-activity-detail-status { color: var(--status-info); }
+.r5d-activity.tone-danger .r5d-activity-detail-status { color: var(--status-danger); }
+.r5d-activity.tone-neutral .r5d-activity-detail-status { color: var(--text-muted); }
+
+.r5d-sessions-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  padding: 0 6px;
+  color: var(--text-muted);
+  background: transparent;
+  border: 0;
+  border-left: 1px solid var(--border);
+  border-radius: 0 5px 5px 0;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.r5d-sessions-trigger:hover, .r5d-sessions-trigger[data-state="open"] {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+.r5d-sessions-trigger:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+.external-links-compact .r5d-activity {
+  border-radius: 5px;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.external-links-compact .r5d-activity .external-link {
+  padding: 2px 5px 2px 6px;
+  gap: 4px;
+}
+.external-links-compact .r5d-sessions-trigger {
+  padding: 0 4px;
+}
+
+.r5d-sessions-menu { width: 380px; }
+.r5d-session-item { justify-content: space-between; color: inherit; text-decoration: none; }
+.r5d-session-title { min-width: 0; overflow-wrap: anywhere; }
+.r5d-session-title small, .r5d-manual-links small { display: block; color: var(--text-muted); margin-top: .2rem; }
+.r5d-session-status { padding: .15rem .35rem; border-radius: 4px; font-size: 11px; flex: none; font-weight: 500; }
+
+/* Pull requests: a semantic state icon + crisp mono #number + truncated title in detail rows */
+.pull-request-link, .pull-request-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pull-request-link > svg, .pull-request-group > svg { flex: none; }
+.pull-request-label {
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+.external-links:not(.external-links-compact) .pull-request-label {
+  color: var(--text-muted);
+}
+.pull-request-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-primary);
+  font-weight: 450;
+}
+.pull-request-status-label {
+  flex: none;
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.pull-request-link.tone-info .pull-request-status-label { color: var(--status-info); }
+.pull-request-link.tone-success .pull-request-status-label { color: var(--status-success); }
+.pull-request-link.tone-danger .pull-request-status-label { color: var(--status-danger); }
+
+.pull-request-group:hover, .pull-request-group[data-state="open"] {
+  text-decoration: none;
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+.pull-request-group:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.pull-request-menu { width: 380px; }
+.pull-request-menu-source { overflow-wrap: anywhere; }
+.pull-request-menu-item { color: inherit; text-decoration: none; }
+.pull-request-menu-title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pull-request-menu-title .pull-request-label { font-weight: 600; color: var(--text-primary); }
+.pull-request-menu-status { flex: none; padding: .15rem .35rem; border-radius: 4px; font-size: 11px; font-weight: 500; }
+
+.r5d-link-form { display: grid; gap: .5rem; margin-top: 1rem; }
+.r5d-link-form input { width: 100%; min-width: 0; }
+.r5d-link-form p { margin: 0; font-size: .85rem; }
+.r5d-link-form .btn { justify-self: start; }
+.r5d-manual-links { padding: 0; list-style: none; max-height: 35vh; overflow-y: auto; }
+.r5d-manual-links li { display: flex; align-items: start; gap: .5rem; border-top: 1px solid var(--border); padding: .75rem 0; }
+.r5d-manual-links li > div { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.r5d-manual-url { display: block; font-size: .75rem; overflow-wrap: anywhere; color: var(--text-muted); margin-top: .25rem; }
+
+@media (max-width: 600px) {
+  .r5d-activity-title, .pull-request-title { max-width: 48vw; }
+}
+@media (pointer: coarse) {
+  .r5d-sessions-trigger { min-width: 40px; min-height: 30px; justify-content: center; }
+  .pull-request-group { min-height: 30px; }
+}

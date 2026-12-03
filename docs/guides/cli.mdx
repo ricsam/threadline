@@ -1,0 +1,365 @@
+---
+title: Threadline CLI
+description: Use Threadline from a terminal or an AI agent with scoped, revocable API tokens.
+---
+
+## Install from npm
+
+The package is `@ricsam/threadline` and the executable is `threadline`. Requires Node.js 22.14+ on Linux or macOS; Bun is not required to run the npm package.
+
+```sh
+npm install --global @ricsam/threadline
+threadline --help
+# Or run without a global installation:
+npx @ricsam/threadline --help
+```
+
+`threadline --version` prints the version you run, and `threadline --help` starts with it. Update with `npm install --global @ricsam/threadline@latest`.
+
+<Warning>
+Update any CLI 0.1.0 or 0.1.1 install. These first releases look up an issue number as the internal issue ID. Internal IDs count issues across all workspaces and numbers count them per workspace, so wherever the two differ, as they soon do on a server with several workspaces, `issue view 280` shows another issue (`!274` above a `/issues/280` link) and `issue edit`, `issue comment`, `issue close` and `issue reopen` change that other issue. From 0.2.0 every version resolves numbers inside the selected workspace with `GET /api/issues/by-number/NUMBER`.
+</Warning>
+
+## Install from source or build a binary
+
+Clone this repository and install dependencies with Bun (the version in `package.json`):
+
+```sh
+bun install --frozen-lockfile
+bun cli/index.ts --help
+bun run build:cli
+./.local/bin/threadline --help
+```
+
+The build script uses `bun build --compile ./cli/index.ts --outfile .local/bin/threadline`. Keep CLI binaries out of `dist`, which is the public web-asset directory and is cleared by Vite. Copy the compiled binary to a directory on your PATH, for example `~/.local/bin/threadline`. Build on the target platform, or use Bun's supported cross-compilation targets. Source invocations below can also use `bun cli/index.ts` instead of `threadline`.
+
+## Select a host and sign in
+
+Save your server once, including its scheme. There is no inferred host or current-directory config discovery:
+
+```sh
+threadline auth config --host https://issues.example.com
+threadline auth login
+threadline auth status
+```
+
+The host is saved in `~/.config/threadline/config.json` (0600), separately from `hosts.json` credentials. `XDG_CONFIG_HOME` or `THREADLINE_CONFIG_DIR` relocates both files. `threadline auth config` displays the saved/effective host and file path without revealing tokens; `auth config --clear` clears only the saved host. These commands are local-only. `THREADLINE_HOST` overrides the saved setting without changing it. Changing the host never forwards another host's saved token. Unset the environment variable to use your saved setting.
+
+Use your own installation's URL. HTTPS is required except for `http://localhost`, `http://127.0.0.1` and `http://[::1]` development origins (ports are allowed). Host paths, credentials, query strings and fragments are rejected.
+
+`auth login` requests a device code, displays a verification URL/code on stderr, and opens the system browser on Linux/macOS without invoking a shell. The opener is limited to three seconds; if it hangs or fails, the CLI prints a fallback notice and continues polling. Sign in there and approve the displayed request. The CLI polls without a bearer token until approval, denial or expiry. `--no-browser` only prints the fallback URL; it is useful on remote machines. The code expires in ten minutes; the issued token expires in 90 days. `--name 'Work laptop'` changes the token's display name. Verify the host, requested scopes and device code before approving.
+
+For a manually created API key, click your profile name at the bottom of the web UI's sidebar and choose **API access**:
+
+```sh
+# Obtain the value from a secret manager, not a command-line argument.
+secret-manager read threadline-token | threadline auth login --with-token
+```
+
+`--with-token` reads a single token from stdin and validates it using `GET /api/me` before saving. It never prompts. Login does not print the token. Replacing a saved token does not revoke the old token; revoke unused keys in the web UI.
+
+## Server compatibility and Invalid origin
+
+CLI **0.9.0** targets Threadline **0.51.0 or newer**, the first server with [project owners and editors](/guides/workspaces#project-owners-and-editors): `project request-access` and `project withdraw-request` need it, `project view` shows the owner, editors and your role from it, and the notification commands also list notifications about edit access and project roles; with older servers those two commands fail, `project view` leaves the roles out and the notification commands show notifications about issues only. CLI 0.6.1 and older show only notifications about issues. Threadline **0.50.0** is the first server that gives API keys the public settings of the workspace's plugins, which [`plugin list`](#plugin-commands) and the plugins' `project` and `mappings` commands read; with older servers `plugin list` shows whether plugins are enabled as `unknown`, those commands fail with that explanation, and `plugin otti link`, `unlink` and `links` work with **0.44.0 or newer**. Most other commands work with **0.42.0 or newer**: workspace selection needs a workspace-capable server (0.28.0+), and the [view, table, canvas and board commands](#views-boards-tables-and-canvases) rely on the view endpoints, multi-project board sync and mirrored-lane behavior of 0.42.0; older servers lack some of them or behave differently. [`run-mcp-tool` and `list-mcp-tools`](#run-mcp-tools) work with every server that has the MCP endpoint (0.25.0+); the tools they find depend on the server's version and the plugins enabled in your workspaces. CLI 0.8.0 and older have no `plugin otti` (their Octomerge commands are `plugin r5d …`) and read only `R5D_SESSION_ID` and `R5D_BASE_URL`: in a shell that sets only `OTTI_SESSION_ID`, their `plugin r5d link` and `unlink` without `--session` or `--url` fail with a usage error (exit 2) and change nothing, and with `--session` they leave the session's work items unchanged and skip the check that the session runs on the service the plugin follows. Where the server refuses an unshared session in Octomerge's name rather than r5d's, CLI 0.6.0 to 0.8.0 no longer add their hint to run the command again with `--share`; 0.9.0 recognizes both wordings. CLI 0.6.0 runs Octomerge's CLI only as `r5dctl`: where a shell has only `otti`, its `plugin r5d link --share` shares and links nothing, and its `link` and `unlink` leave the session's work items unchanged. CLI 0.5.0 has no plugin commands. CLI 0.4.0 has none of the commands for the other web actions, such as `issue move`, `issue vote`, `project lanes`, `notification` and `status`, and prints plainer text output; 0.5.0 keeps every JSON field it printed. CLI 0.3.0 has no MCP commands. CLI 0.2.0 has no `issue delete` and ignores **is none of** (`isNoneOf`) conditions in `table view`, so it lists issues those conditions exclude. CLI 0.7.0 and older accept only a project's slug where they take a project. CLI 0.1.1 predates workspaces and views, and resolves issue numbers as internal IDs (see the warning above).
+
+`issue undepend` needs **0.43.0 or newer**, `canvas sides` 0.44.0 (older servers drop arrow sides), the [notification commands](#notifications-status-and-statistics), `status` and `issue delete` 0.45.0 (older servers answer `issue delete` with `HTTP 404: Not found` and delete nothing), `issue mention --prefix` 0.46.0, and `issue vote`, `project sort` and `board sort` 0.48.0 (older servers have no ranks). Issue rows show comment counts from servers that report `commentCount` (0.49.0); with older servers the **COMMENTS** column shows `-` and `commentCount` is `null`, except in `issue view`, which counts the comments it reads.
+
+Device login requires a server containing the CLI/API-key changes (Threadline 0.24.0 or newer; current images are published at `ghcr.io/ricsam/threadline`). Updating the npm CLI alone does not upgrade the server. Older deployments apply cookie CSRF checks before routing, so a device-code POST can return `403 Invalid origin` even though the real problem is missing device-auth support. Back up the complete data directory before upgrading the server.
+
+On supported servers, JSON requests to `/api/auth/device/code` and `/api/auth/device/token` may omit Origin. Keep `BASE_URL` equal to the browser-visible origin and route both endpoints unchanged through the proxy. Browser-only authentication gateways may need operator configuration too. The CLI reports upgrade/proxy guidance for this rejection; it never disables TLS/CSRF, fabricates a browser session, or retries a mutation with weaker security.
+
+## Automation and scopes
+
+For CI or AI agents, inject `THREADLINE_TOKEN` using your runner's secret store. It overrides any saved token for the selected host and is never saved by ordinary commands. Do not put tokens in command arguments, URLs, source files, or logs. An explicitly selected host is a trust decision: automation must not let untrusted input choose `THREADLINE_HOST`.
+
+Keys have `read`, or `read` plus `write`. Read permits viewing/listing data; write also permits mutations allowed by the user's current workspace and project access; a write key cannot override read-only membership. Browser CLI login requests both scopes. Use a manually created read-only key for read-only agents. Tokens do not grant access to other users' personal drafts or bypass archived projects/access rules. Token authentication cannot manage accounts, SSO, or mint other keys. Cookie-only authentication endpoints are intentionally not exposed by this CLI.
+
+```sh
+threadline project list --json
+threadline issue list --project website --state open --label bug --limit 20 --json
+printf '# Investigate login failure\n\nReproduction steps…\n' |
+  threadline issue create --project website --lane todo --body-file - --json
+threadline issue comment 12 --body 'Verified the fix in staging.' --json
+threadline issue close 12 --json
+threadline issue list --json | jq '.issues[] | select(.boardLane.label == "in-review") | .number'
+```
+
+## Select a workspace
+
+Run `threadline workspace list --json` to discover accessible or publicly listed workspaces. `role: null` means discovery only, not membership or content access. Hidden workspaces appear only to members and instance administrators.
+
+All data commands accept `--workspace SLUG`; this overrides `THREADLINE_WORKSPACE`. If neither is set, `default` is used. For example:
+
+```sh
+export THREADLINE_WORKSPACE=team
+threadline issue view 12
+threadline project list --workspace another-team
+threadline issue view https://issues.example.com/w/team/issues/12
+```
+
+A URL infers the workspace when no setting is supplied. It must agree with an explicit flag or the effective environment setting; conflicts fail before requests. Data calls send `X-Workspace-Slug`, and numeric targets resolve through `/api/issues/by-number/:number` before stable-ID mutations. Workspace management/invitations remain browser-session operations. This CLI requires a workspace-capable server; successful device login alone does not establish that compatibility.
+
+## Commands
+
+`threadline --help` shows every command; `threadline auth --help`, `threadline project --help`, `threadline issue --help` (also `comment`), `threadline notification --help` (also `status`, `stats`), `threadline view --help` (also `canvas`, `table`, `board`), `threadline run-mcp-tool --help` and `threadline plugin --help` (`threadline plugin PLUGIN` for one plugin's commands) show one part. Help never needs authentication, and neither does `threadline --version`.
+
+Text output shows status at a glance; `--json`, or `-o json`, prints one complete JSON result on stdout for `jq` (not a gh-style field selector). Diagnostics, device instructions and errors go to stderr. No agent operation opens an editor or asks an interactive question. Only browser device authorization requires human approval. See [Read status at a glance](#read-status-at-a-glance) for the output formats and the issue object.
+
+| Command | Options and behavior |
+| --- | --- |
+| `auth config` | `--host URL` saves the default, `--clear` clears it, no flags shows config; no network requests |
+| `auth login` | `--no-browser`, `--name NAME`; alternatively `--with-token` reads stdin |
+| `auth status` | Validates current token; shows user, source, scopes and expiry, never the token |
+| `auth logout` | Revokes the current token on the server, then removes a matching saved token |
+| `workspace list` | Lists accessible/discoverable workspaces and membership role |
+| `status` | Your overview: unread notifications, open issues that mention you, your drafts, and open issues that are overdue or due within 7 days |
+| `project list` | Lists accessible projects, including archived projects, with access, open and issue counts and whether you pinned them |
+| `project view PROJECT` | The project page: description, state, access and your role, owner, editors, creator, counts, pin, default filters, and its board's lanes with card counts and cards (`--limit N` cards per lane, default 10) |
+| `project board PROJECT` | The project board: lanes with their actions and cards as issue rows; `--lane LANE`, `--limit N` (cards per lane, default 100), `--offset N` |
+| `project create` | Requires `--name NAME`; `--slug SLUG` (default: generated), `--description TEXT` or `--description-file PATH\|-` |
+| `project edit PROJECT` | `--name NAME` and/or `--description TEXT`/`--description-file PATH\|-`; optional `--revision N` stale guard |
+| `project archive PROJECT` / `project restore PROJECT` | Archives (read-only, nothing deleted) or restores; optional `--revision N` |
+| `project lanes PROJECT` | Repeatable, applied in order and saved together: `--create NAME`, `--rename LANE=NAME`, `--move LANE=POSITION`, `--delete LANE`, `--hide LANE`, `--show LANE` |
+| `project triggers PROJECT` | `--file PATH\|-` with JSON `{"LANE": [actions]}` and/or repeatable `--clear LANE` |
+| `project filters PROJECT` | `--filters-file PATH\|-` sets the board's default filters; `--clear` restores the application defaults |
+| `project sort PROJECT LANE` | Orders a project-board lane by rank, highest first, for everyone |
+| `project pin PROJECT` / `project unpin PROJECT` | Pins (`--before PROJECT` places it) or unpins a project in your own sidebar |
+| `project request-access PROJECT` | Asks the project's owner to make you an editor, like **Request edit access**; `--message TEXT` (at most 1000 characters) |
+| `project withdraw-request PROJECT` | Withdraws your pending request for edit access |
+| `issue list` | `--project PROJECT`, `--state open\|closed\|draft\|all`, repeated `--label TAG`, `--lane LANE\|none`, `--creator USER`, `--mentions USER`, `--updated-since TIME`, `--search TEXT` with `--search-in title\|body\|comments\|all`, `--sort number\|updated\|created\|rank\|deadline`, `--limit N`, `--offset N` |
+| `issue view ISSUE` | The issue page: overview fields, the body with `@Name` mentions, the discussion and recent activity |
+| `issue create` | `--project PROJECT`, `--lane LANE` (needs `--project`), `--body TEXT` or `--body-file PATH\|-`, `--title TITLE`, `--state open\|draft`, `--deadline TIME` |
+| `issue edit ISSUE` | `--body TEXT` or `--body-file PATH\|-`, `--title TITLE`, `--project PROJECT` or `--no-project` (moves the issue), `--deadline TIME\|none`, `--expected-updated-at TIME` |
+| `issue comment ISSUE` | Requires `--body TEXT` or `--body-file PATH\|-` |
+| `issue close ISSUE...` | `--reason completed\|not-planned\|duplicate`, `--duplicate-of ISSUE` (implies duplicate), `--comment TEXT` or `--comment-file PATH\|-` |
+| `issue reopen ISSUE...` | Reopens closed issues; publishes a personal draft (prefer `issue publish`) |
+| `issue publish ISSUE` | Publishes your draft to its project's audience; `--expected-updated-at TIME` |
+| `issue delete ISSUE... --yes` | Permanently deletes issues with their comments and history; cannot be undone, so `--yes` is required. Published issues need a workspace owner or administrator, drafts only their author. Several issues are deleted together or not at all; one issue is refused if it changed after the CLI read it (or since `--expected-updated-at`) |
+| `issue move ISSUE...` | `--lane LANE` places the issues on their project boards (appended), `--top` or `--before ISSUE` orders them in the lane; `--remove` takes them off |
+| `issue tag ISSUE... TAG...` | Adds `#tags` to every issue's Markdown in one atomic request |
+| `issue mention ISSUE...` | Repeated `--user USER` mentions people in every issue in one atomic request; `--prefix TEXT` adds one line such as `Implemented by: @Alex, @Sam` |
+| `issue vote ISSUE...` | Upvotes, or `--down` downvotes; `--count N` adds 1–100 votes |
+| `issue depend ISSUE... --on ISSUE...` / `issue undepend ISSUE... --on ISSUE...` | Adds or removes dependencies like **Add dependencies…**, **Make dependency of…** and removing a canvas arrow; repeat `--on` |
+| `issue history ISSUE` | The change history, newest first; `--limit N` (at most 100), `--before ENTRY` |
+| `issue deps ISSUE` | Dependencies with progress, and dependents, as issue rows |
+| `issue backlinks ISSUE` | Issues that reference this one, marking duplicates |
+| `issue attach ISSUE FILE...` | Uploads 1–20 files (10 MiB each) into the description, or `--comment` into a new comment with optional `--body TEXT`/`--body-file PATH\|-` before them |
+| `comment edit COMMENT` | Requires `--body TEXT` or `--body-file PATH\|-`; `--expected-updated-at TIME` |
+| `comment delete COMMENT --yes` | Permanently deletes a comment; `--expected-updated-at TIME` |
+| `notification list` | Your notifications, newest first; `--unread`, `--limit N` (at most 50), `--before CURSOR` |
+| `notification read` | Marks notification IDs read, or `--issue ISSUE`, or `--all` |
+| `notification wait` | Waits until a notification changes after `--after SEQUENCE` (default: now), up to `--timeout SECONDS` (default 60, at most 3600) |
+| `stats` | The statistics page: `--days 7\|30\|90\|365` (default 30) or `--period PERIOD`, `--project PROJECT\|none` |
+| `view list` | `--kind board\|canvas\|table`; lists the views you can open with ID, kind, visibility, access and revision |
+| `view create` | Requires `--name NAME` and `--kind board\|canvas\|table`; `--visibility private\|workspace` (default private); tables and boards accept `--filters-file PATH\|-` and `--search TEXT` |
+| `view edit VIEW` | `--name NAME` and/or `--visibility private\|workspace`; optional `--revision N` stale guard |
+| `view delete VIEW` | Deletes a view you manage; optional `--revision N` stale guard |
+| `view filter VIEW` | Replaces a table's or board's `--filters-file PATH\|-` and/or `--search TEXT`; optional `--revision N` |
+| `canvas view VIEW` | Shows root and dependency cards as issue rows |
+| `canvas add VIEW ISSUE...` / `canvas remove VIEW ISSUE...` | Adds issues as roots / removes displayed cards (1–100 issues) |
+| `canvas place VIEW ISSUE=X,Y...` | Sets card positions in canvas coordinates |
+| `canvas sides VIEW ISSUE...` | `--top`, `--right`, `--bottom`, `--left` with `dependencies`, `dependents` or `none`, or `--reset` |
+| `table view VIEW` | Shows the table's filters/search and matching issues; `--limit N` (default 50, at most 200), `--offset N` |
+| `board view VIEW` | Shows lanes, cards, trigger actions, mirrored project lanes and project sync; `--lane LANE`, `--limit N` (cards per lane, default 100), `--offset N` |
+| `board add VIEW ISSUE...` | Appends cards to `--lane LANE` (default: first lane) |
+| `board move VIEW ISSUE...` | Requires `--lane LANE`; appends, or `--top`, or `--before ISSUE` |
+| `board remove VIEW ISSUE...` | Removes this board's cards only |
+| `board sort VIEW LANE` | Orders a board-view lane by rank, highest first |
+| `board lanes VIEW` | Repeatable, applied in order and saved together: `--create NAME`, `--rename LANE=NAME`, `--move LANE=POSITION`, `--delete LANE`, `--add LANE`, `--hide`/`--show`/`--collapse`/`--expand LANE` |
+| `board triggers VIEW` | `--file PATH\|-` with JSON `{"LANE": [actions]}` (replaces those lanes' actions) and/or repeatable `--clear LANE` |
+| `board sync VIEW` | Repeatable, applied in order: `--add PROJECT[:SRC=DEST,...]`, `--map PROJECT:SRC=DEST,...`, `--unmap PROJECT:SRC,...`, `--match-labels PROJECT`, `--remove PROJECT`, `--disable` |
+| `list-mcp-tools [NAME...]` | Lists the [MCP tools](#run-mcp-tools) your key can call with their access and inputs; with names, each tool's description and JSON input schema |
+| `run-mcp-tool NAME [JSON]` | Calls one MCP tool with a JSON object of arguments, or `--file PATH\|-`; prints its result |
+| `plugin list` | The [plugins with CLI commands](#plugin-commands), whether each is enabled for you in the selected workspace, and their commands |
+| `plugin github project [REMOTE]` / `plugin otti project [REMOTE]` | The projects that REMOTE, or the remotes of the git checkout in the current directory, map to in the plugin's project mappings; exit 1 when none does |
+| `plugin github mappings` / `plugin otti mappings` | The plugin's project mappings that you can read |
+| `plugin otti link ISSUE` | Links your own Octomerge session (`OTTI_SESSION_ID`), `--session ID` or a session or branch `--url URL` to the issue, and adds the issue to your session's work items with `otti`; `--share` first shares your session with the team the workspace's plugin follows; `--no-work-item` |
+| `plugin otti unlink ISSUE` | Removes that manual link and, for your own session, the issue from its work items; `--session ID`, `--url URL`, `--no-work-item` |
+| `plugin otti links ISSUE` | The issue's manual links to Octomerge work, its Octomerge badges and the Octomerge service and team the workspace's plugin follows |
+
+`ISSUE` is a positive workspace-local issue number (`12`), quoted `!` number (`'!12'`), or canonical same-origin URL (`https://issues.example.com/w/team/issues/12`). Cross-host URLs are rejected before any request. Query strings, fragments and old unscoped URLs are not accepted. CLI targets are display numbers, not internal `issue.id` keys (the `id` fields of `--json` output); two workspaces can both have `!12`. Output links are canonical workspace-prefixed URLs. `PROJECT` is a project's slug from `project list`, or its name or short slug (its slug without the random suffix of a generated slug: `website` for `website-1a2b3c4d`), ignoring case, when that names exactly one project; a name that fits several projects, or none, fails with exit code 2 and lists the projects it could mean, and nothing is changed. Board sync options (`board sync --add` and the others) still take a slug or project ID. `LANE` is a project-board lane's stable value (`todo`, `in_progress`, `done`, `custom_…`) or exact current name, as on board views. `USER` is a user ID, email, exact name (case-insensitive) or `me`. `TIME` is ISO 8601 with a zone (`2026-12-01T17:00:00+01:00`, `2026-12-01T16:00Z`) or a local date and time in your timezone (`2026-12-01T17:00`). `COMMENT` is a comment ID, shown in `issue view` and its JSON.
+
+List defaults are `--state open --limit 30`, newest issue number first. Labels match exactly, with repeated labels requiring all matches. `--search` is case-insensitive text search over the Markdown body, which includes the title; `--search-in title` searches titles only, `comments` comments only and `all` bodies and comments. `--lane none` lists issues that are not on a project board. Current list APIs return all accessible issues; these filters, the sort and the page are applied locally, so `--limit` does not bound the API response size. `--state all` includes accessible drafts and closed issues. A page that has more issues ends with `More: --offset N`.
+
+Creation without `--project` creates an unlinked issue. Bodies are Markdown; `--body-file -` consumes stdin verbatim. `--body` and `--body-file` are mutually exclusive. `--title` is a compatibility input for the server's heading conversion, not a separate stored title: creation prepends a heading; title-only editing replaces the leading heading or prepends one if absent. Body plus title editing replaces the body and applies the supplied title. Prefer editing the Markdown heading directly. Create requires a body or title; edit requires at least one field. Labels are derived from `#tags` in issue Markdown; no assignee, milestone, repository selection, or arbitrary gh flags are supported. Unknown flags and extra arguments are errors, not silently ignored.
+
+## Read status at a glance
+
+The output follows kubectl: list commands print one row per issue, and `issue view` and `project view` describe one object with labelled fields, while `--json` prints the complete objects to combine with `jq`.
+
+Issue rows, in `issue list`, `issue deps`, `issue backlinks`, `status`, `table view`, `board view`, `canvas view`, `project view` and `project board`, have the status columns of the web table:
+
+```
+NUMBER  STATE        LANE         DEADLINE    RANK  COMMENTS  UPDATED  TITLE
+!7      open         -            2d overdue  0     1         5m       Renew the TLS certificate
+!4      duplicate    -            -           0     1         1h       Release 1.0
+!3      open         in-progress  20d left    3     2         1h       Ship the 1.0 release
+```
+
+**STATE** is `open`, `draft`, `closed` (completed), `not-planned` or `duplicate`; **LANE** the project-board lane; **DEADLINE** the time left until the effective deadline, own or inherited; **UPDATED** how long ago the issue changed. Each row stays on one line: in a terminal the title, last, is cut at the terminal's width, and so are rows when `COLUMNS` is set; piped output is never cut. `-o wide` adds **PROJECT**, **TAGS**, **MENTIONS**, **CREATOR**, **CREATED** and **LINKS** (pull-request and Octomerge statuses), and `--no-headers` drops the header row for `awk` and `cut`.
+
+`issue view` starts with an overview like the issue page and its hover preview: the URL; the state, with how, by whom and when it was closed and the issue it duplicates; the project and board lane; the deadline, exact and relative, the issue it is inherited from, and the window its dependencies allow; rank, tags and mentioned people by name; author and dates; whether you can edit it; dependencies with their progress (`1 of 2 closed`) and dependents; issues that reference it; pull requests and Octomerge sessions with their status; and the number of comments. The body follows, without its title heading and with mentions shown as `@Name`, then the discussion, each comment with its author, time and ID, and the latest five history entries. Reading an issue does not mark its notifications read; [`notification read --issue`](#notifications-status-and-statistics) does that explicitly.
+
+With `--json`, every command prints issues as the same object: every field of the REST issue as the server sends it (`authorId`, `taggedUserIds`, `projectId`, `labels`, `rank`, `deadline`, `externalLinks`, `updatedAt` and so on, so new server fields appear without a CLI update), plus:
+
+| Field | Contents |
+| --- | --- |
+| `url` | Canonical issue URL |
+| `author`, `closedBy`, `taggedUsers` | People as `{id, name}`; `name` is `null` for someone who is not a visible workspace member |
+| `project` | `{id, slug, name, url, archived}` or `null` |
+| `boardLane` | Project-board lane `{value, label, hidden}` or `null` |
+| `duplicateOf` | `{id, number, title, state, url}` of the issue it duplicates, or `null` |
+| `dependencies`, `dependents` | Issues it depends on and issues that depend on it, as `{id, number, title, state, url}` |
+| `commentCount` | Number of comments (`null` from servers before 0.49.0 in lists) |
+| `canEdit` | Whether you may edit it: edit access and an active project |
+
+`issue view --json` adds `references` (issues that mention this one, with `duplicate`) and `deadlineConstraints` (`min` and `max` with the issue that sets each) to the issue, and prints `comments` (each with `author`), the latest `history` entries (each with `actor`) and `historyHasMore` next to it. Lists, table rows, board and canvas cards and the receipts of issue writes carry the same object; `issue list --json` adds `total`, `offset`, `limit` and `nextOffset`. The fields that 0.4.0 printed are kept, so existing `jq` filters keep working. View write receipts (`board add`, `canvas remove`, …) keep the MCP view tools' shapes.
+
+## Work with issues
+
+```sh
+# One command creates an issue on a project-board lane with a deadline.
+threadline issue create --project website --lane in-progress --deadline 2026-12-01T17:00 --body-file issue.md
+threadline issue edit 12 --deadline none --no-project
+threadline issue close 12 --reason not-planned --comment 'Superseded by !40.'
+threadline issue close 13 14 --duplicate-of 12
+threadline issue publish 15
+threadline issue move 12 13 --lane done              # on each issue's own project board
+threadline issue move 12 --lane done --before 9
+threadline issue tag 12 13 release qa
+threadline issue mention 12 --user alice@example.com --user me --prefix 'Implemented by:'
+threadline issue depend 20 --on 12 --on 13            # !20 depends on !12 and !13
+threadline issue undepend 20 --on 13
+threadline issue vote 12 --count 2
+threadline issue attach 12 screenshot.png --comment --body 'After the fix:'
+threadline comment edit COMMENT-ID --body-file comment.md
+```
+
+Commands mean what the browser's buttons mean and use its permission checks: the server's. `issue create --lane` places the new issue atomically and runs the lane's entry actions; with `--deadline` it takes a second write, and if that fails the command prints the created issue, reports the error and exits non-zero, so retry with `issue edit --deadline` rather than creating it again. Lane names resolve per project, so `--lane in-progress` works on every board that has a lane of that name; an unknown lane fails with the board's lanes before anything is written. `issue move` changes project-board placement only, like **Board lane** on a selection: one atomic request per project, and entering a lane runs its actions. Use `issue edit --project` or `--no-project` to change an issue's project, which also takes it off its old board.
+
+Commands that take several issues use the server's atomic requests where they exist: `issue tag`, `issue mention`, `issue depend`, `issue undepend`, `issue delete` and `issue move` (per project) change all issues or none. `issue close`, `issue reopen` and `issue vote` write each issue in turn, like the browser's selection actions; they report the issues that succeeded on stdout and fail with the others (exit 1). `issue close` without a reason, duplicate or comment stays the idempotent close of earlier versions; with them it fails for an issue that is already closed. `issue depend` adds `Depends on` directives to each dependent's Markdown, joining an existing one; `issue undepend` removes references from the dependent's body and from comments that declare them, as removing a canvas arrow does, and fails with an explanation when a comment by someone else declares one. `issue attach` uploads exactly as the browser's editor does: images as `![name](url)`, other files as links, appended to the description (guarded by the version just read) or as a new comment.
+
+Writes that replace content are guarded against concurrent changes: `issue publish`, `issue delete` and deadline changes send the version the CLI just read, and `--expected-updated-at TIME` (an `updatedAt` from `--json`) makes `issue edit`, `issue publish`, `issue delete`, `comment edit` and `comment delete` fail without changes if the issue or comment changed since you read it. Project edits accept `--revision N` the same way.
+
+## Projects and project boards
+
+```sh
+threadline project view website                      # the project page with its board
+threadline project board website --lane in-progress -o wide
+threadline project create --name 'Docs site' --slug docs --description 'Guides and references'
+threadline project lanes website --create review --move review=3 --rename todo=backlog
+printf '{"done": [{"type": "close"}]}' | threadline project triggers website --file -
+printf '[{"field": "labels", "value": "bug"}]' | threadline project filters website --filters-file -
+threadline project sort website in-progress
+threadline project archive docs
+threadline project pin website --before api
+threadline project request-access website --message 'I would like to fix the docs'
+```
+
+Project board setup needs the project's owner or an editor on an active project, as **Manage lanes** does; `project view` shows who they are and your own role. `project request-access` asks the owner (or, for a project without one, the workspace's owners and administrators) to make you an editor, like **Request edit access** on the project page: they get a notification and answer in the browser, and you get a notification with the answer. Approving and declining requests, adding and removing editors and transferring ownership need the browser: API keys can't change project roles. `project lanes` applies its options in command-line order and saves the board once. `--delete` removes a lane and moves its cards to the first remaining lane; a deleted built-in lane (`todo`, `in-progress`, `done`) stays available to `--show`. `--hide` takes a lane off the board for everyone while keeping its cards (hidden, and nothing can be moved into it) and `--show` puts it back; personally hidden or collapsed lanes stay browser preferences. `project triggers` takes the same JSON as `board triggers`; project-board actions move issues only on the project's own board, so `moveToProject` and project-scoped `moveRelated` are refused. `project filters` takes the same filters as `view filter`, except that default filters cannot filter by project. `project sort` changes the lane's order for everyone and needs edit access to every issue in it that you can see. Pins are personal. `project edit`, `project archive` and `project restore` read the current revision unless you pass `--revision N`, which makes a stale change fail.
+
+## Notifications, status and statistics
+
+```sh
+threadline status
+threadline notification list --unread
+threadline notification read --issue 12
+threadline notification wait --timeout 600 && threadline notification list --unread
+threadline stats --period last-month --project website
+```
+
+`status` is a personal overview like `gh status`: your unread notifications, the open issues that mention you, your drafts, and open issues whose effective deadline has passed or falls within 7 days, ten rows each with a command for the rest. Notifications are personal and cross every workspace, so `notification` commands list rows as `WORKSPACE!NUMBER`, or `WORKSPACE/PROJECT` for notifications about edit access and project roles (from CLI 0.7.0 with Threadline 0.51.0); `--workspace` only selects the workspace of `--issue`. Unlike opening an issue in the browser, reading it with the CLI marks nothing read: use `notification read` with notification IDs from `notification list`, `--issue ISSUE` (every notification of that issue, as opening it in the browser does) or `--all`. `notification wait` long-polls like the browser's bell: it returns as soon as a notification changes after `--after SEQUENCE` (the `latestSequence` of `--json`, default: now), or after `--timeout` seconds without changes; either way it exits 0, and `--json` reports `changed`. `stats` prints the statistics page's summary and leaderboards for `--days` or a calendar `--period` (`current-` or `last-` `week`, `month`, `quarter`, `half-year` or `year`), optionally for one project or `none` (issues without a project); `--json` adds the daily series.
+
+## Views, boards, tables and canvases
+
+The view commands use the same operations as the [MCP view tools](/guides/mcp#views-and-canvases), so they mean exactly what the browser means and their write commands return the same JSON receipts with `--json`. `table view`, `board view` and `canvas view` print their rows and cards as [issue objects](#read-status-at-a-glance), keeping the fields of the MCP rows. `VIEW` is a view ID from `view list` or a canonical same-origin view URL such as `https://issues.example.com/w/team/views/ID`; a URL infers the workspace like issue URLs. `ISSUE` arguments are issue targets as above. `LANE` is a stable lane value (`todo`, `in_progress`, `done`, `custom_…`) or an exact current lane name.
+
+```sh
+threadline view create --name Release --kind board --visibility workspace --json
+threadline board lanes VIEW --create review --move review=3 --rename todo=backlog
+threadline board sync VIEW --add website            # pull lanes with matching names
+threadline board sync VIEW --map website:qa=review --unmap website:archive
+printf '{"done": [{"type": "addTags", "tags": ["shipped"]}, {"type": "close"}]}' |
+  threadline board triggers VIEW --file -
+threadline board add VIEW 12 '!13' --lane review
+threadline board move VIEW 12 --lane done           # mirrored: also moves !12 on its project board
+threadline board view VIEW                          # mirrored lanes show "mirrors website: done"
+printf '[{"field": "labels", "value": "bug"}, {"field": "state", "value": "open"}]' |
+  threadline view filter TABLE-VIEW --filters-file -
+threadline table view TABLE-VIEW --limit 20
+threadline board sort VIEW review                   # highest rank first
+threadline canvas add CANVAS-VIEW 42 57
+threadline canvas place CANVAS-VIEW 42=0,0 57=320,0
+threadline canvas sides CANVAS-VIEW 42 --top dependents --left none
+```
+
+Board views pull cards **down** from project boards through `board sync`. A lane into which every project that maps a lane there maps exactly one **mirrors** those project lanes: adding a card to it or moving one there also moves the issue to its project's mapped lane on its own project board, best effort and with your permissions. The output lists the issues `Also moved on project boards`, and those `Not moved on project boards` with the reason (no edit access, draft, archived project, unavailable lane, or a project that maps no lane there); skips never fail the command. Other lanes push changes **up** only through lane triggers such as `moveToProject`, which mirrored lanes cannot have: when a sync change makes a lane mirrored, `board sync` removes its `moveToProject` actions, limits its project-scoped `moveRelated` actions to the board and reports both. Project boards never push to views, and sync itself never writes to project boards or issues: while a card is synced, its project lane wins over a move to another lane that its project board did not follow. The order of cards within a lane is the board view's own, synced cards included: `board move` reorders them without changing project boards, and pulls keep that order. Adding a card to a lane or moving it there from another lane runs that lane's actions with your permissions; reordering within a lane, lane changes and sync never do. Actions can close/reopen issues, edit tags, post comments and move issues on project boards, and a failing action rejects the whole command.
+
+Card, lane, trigger and sync commands apply their change to the latest saved board and re-apply it if another save lands first, so they need no revision. `view edit`, `view delete` and `view filter` replace settings: they use the current revision unless you pass `--revision N`, which makes a stale save fail instead. Lane and sync options repeat and are applied in command-line order as one save. `board triggers --file` takes `{"LANE": [actions]}` (or `[{"lane", "actions"}]`) where each list replaces that lane's ordered actions and `[]` clears it. Action types are `close`, `reopen`, `addTags`/`removeTags` with bare `tags`, `comment` with a Markdown `body`, `moveRelated` with `relation`, `transitive`, `scope` (`current`, `project`, `both`) and optional `projectLane`, and `moveToProject` with `lane`. `--filters-file` takes `{"conjunction", "conditions"}` or just the conditions array, in the format described in the [MCP guide](/guides/mcp#creating-sharing-and-deleting-views); bare tags, user IDs and project slugs are converted to their stored forms.
+
+`board sort` orders a board-view lane by rank, highest first, like **Sort by rank** in the lane menu: every card you can read is sorted, including cards the filters hide, cards of equal rank keep their order, and like any reorder it needs no issue rights and runs no lane actions. On canvases, `canvas place` sets the positions of displayed cards in canvas coordinates (`ISSUE=X,Y`, several at once), and `canvas sides` sets the arrow sides of one or more cards like **Arrow sides**: `--top`, `--right`, `--bottom` and `--left` take `dependencies` (arrows to the issues it depends on start there; also `depends-on`), `dependents` (arrows from the issues it blocks end there; also `blocks`) or `none`, other sides keep their roles, and `--reset` restores the default (dependencies right, dependents left). Both change only the layout, applied to the latest saved canvas; issues that are not displayed are reported in `notOnCanvas`.
+
+## Plugin commands
+
+[Plugins](/guides/plugins) add commands under `threadline plugin PLUGIN`, compiled into the CLI as the plugins are compiled into the server. They work while the plugin is enabled for you in the selected workspace (for every member, or with you selected): `plugin list` shows which plugins are, and a command of a plugin that is not enabled for you there says so and exits 1. Like every other command they act through the REST API, with your key's permissions. The Octomerge plugin's commands are `plugin otti …`, after Octomerge's CLI; the plugin keeps its ID, `r5d`, in its MCP tools, API and settings, and `plugin r5d …` runs the same commands, which help and messages spell `plugin otti`.
+
+```sh
+threadline plugin list                          # PLUGIN, NAME, ENABLED, COMMANDS
+threadline plugin otti project                  # the project of this checkout's remotes
+threadline plugin github project acme/api       # or of a remote URL, HOST/PATH or OWNER/REPO
+threadline plugin otti link 12 --share          # share and link your Octomerge session to !12
+threadline plugin otti links 12
+threadline plugin otti unlink 12
+```
+
+### Find the project of a repository
+
+`plugin github project` and `plugin otti project` tell you which Threadline project a repository belongs to, from the plugin's project mappings: the GitHub plugin maps projects to `owner/repo` repositories, the Octomerge plugin maps them to git remotes with a default branch. Without an argument they read the remotes of the git checkout in the current directory (`git remote -v`, origin first). Otherwise `REMOTE` is a remote name of that checkout, a remote URL (`https://github.com/acme/api.git`, `git@github.com:acme/api.git`, `ssh://git@github.com/acme/api`), `HOST/PATH` (`github.com/acme/api`) or a GitHub `OWNER/REPO`. Remotes are compared by host and path, ignoring case, credentials, ports and a `.git` suffix, so every spelling of one repository matches. Each matching project is printed with its mapping and the remote it matched (`--json`: `projects`, each a project reference with `mapping` and `remote`). When no mapping matches they exit 1, so a script can rely on the project it gets:
+
+```sh
+project=$(threadline plugin otti project --json | jq -r '.projects[0].slug') &&
+  threadline issue list --project "$project"
+```
+
+`plugin github mappings` and `plugin otti mappings` list every mapping. Both commands read the mappings from `GET /api/plugins`, which, as in the browser, includes only mappings of projects you can read; remote URLs are printed without credentials. They need Threadline 0.50.0 or newer.
+
+### Link Octomerge work from an agent
+
+`plugin otti link ISSUE` does what **Link Octomerge work** does in the browser (where a workspace's own [Display name](/guides/plugins#display-name) can replace Octomerge), for the session the command runs in: in an Octomerge session, where `OTTI_SESSION_ID` is set, it links that session. Shells on workers and installations from before Octomerge renamed its variables set `R5D_SESSION_ID` and `R5D_BASE_URL` instead, which the command reads where `OTTI_SESSION_ID` and `OTTI_BASE_URL` are unset. `--session ID` links another session instead, and `--url URL` a session or branch URL from the team's pages in Octomerge. Threadline sees only work shared read-only with the Octomerge team that the workspace's plugin follows (`plugin otti links` shows which), so `--share` first shares your session with that team through `otti share session`. Sharing lets the team's members read the session's whole transcript. Before sharing, the command checks that the link can be made (a read-and-write key, edit access to the issue, an active project) and that the session runs on the Octomerge service the plugin follows (`OTTI_BASE_URL`), so a refused link shares nothing. The server waits up to 15 seconds for a session shared moments ago.
+
+Linking your own session also adds the issue to the session's work items with `otti session work-items add`, with the attributes that [`r5d_link_add`](/guides/mcp#plugin-tools) returns as `workItem` (label `WORKSPACE!NUMBER`, short label `!NUMBER`, the title and the `issue` icon), so Octomerge shows the issue on the session. `--no-work-item` skips that. `otti` is Octomerge's CLI, which agents' shells from before 2026-11-20 call `r5dctl`: these commands run whichever they find, `otti` first, and with neither the link is made and a warning says the work items are unchanged. `plugin otti unlink ISSUE` removes the manual link and, for your own session, the work item. The manual link goes at once, and the association through the work item ends as soon as Octomerge's feed reports its removal, normally within seconds. Work launched from an issue stays linked. Linking again changes nothing, so after an `otti` failure (exit 1, reported after the link was made) the command can simply run again. `--json` prints the `issue`, the Octomerge service and team (`r5d`), the manual `links`, the issue's Octomerge `badges`, `workItem`, `shared` and `workItemAdded`.
+
+An agent working on a Threadline issue, here `!123`, needs one command:
+
+```sh
+threadline plugin otti link 123 --share
+```
+
+## Run MCP tools
+
+`run-mcp-tool` calls any tool that the server's [MCP endpoint](/guides/mcp) offers your key, with a JSON object of arguments, and `list-mcp-tools` lists those tools. Every browser action on issues and boards has a dedicated command, and plugins add [their own](#plugin-commands), so these are the escape hatch for an agent that has the CLI but no MCP connection, for plugin tools without a command, and for tools that a newer server adds before the CLI has a command for them:
+
+```sh
+threadline list-mcp-tools                        # NAME, ACCESS (read/write) and INPUTS (? marks optional)
+threadline list-mcp-tools issue_update           # its description and JSON input schema
+threadline run-mcp-tool issue_get '{"number": 12}'
+threadline run-mcp-tool r5d_link_add "{\"number\": 12, \"sessionId\": \"$OTTI_SESSION_ID\"}" | jq .workItem   # plugin otti link does more
+jq -n --rawfile body issue.md '{number: 12, body: $body, expectedUpdatedAt: "2027-01-15T09:30:00.000Z"}' |
+  threadline run-mcp-tool issue_update --file -
+```
+
+The arguments are one JSON object: a positional argument, or `--file PATH` (`-` reads stdin) for long Markdown bodies and to avoid shell quoting; omitted, they are `{}`. Each tool validates them exactly as over MCP and rejects unknown fields. A `workspace` field (slug or ID) wins. Otherwise the CLI adds `--workspace` or `THREADLINE_WORKSPACE`, and an explicit `--workspace` must agree with a `workspace` in the arguments. When none of them is set, the server applies the MCP rule instead of the CLI's `default`: your only joined workspace, or an error asking you to choose one. `list-mcp-tools` covers all your workspaces and takes no `--workspace`.
+
+The tools are the ones an MCP client gets with the same key: read-only keys have only the read tools, a plugin's tools appear while the plugin is enabled in one of your workspaces, and every call passes the same REST permission checks as the browser. Write tools make real changes. Each call is one stateless request to `/mcp` with the CLI's host and token (MCP revision 2026-07-28, no session or initialize handshake). It waits up to 60 seconds, since tools such as `r5d_link_add` wait for other systems, and is never retried: after a timeout, check the server state before running it again.
+
+Threadline tools answer with JSON text, which the CLI prints pretty-printed so it pipes into `jq`. Other text is printed as it is, without terminal control characters, and an image block is summarized as `[image image/png, N bytes; --json includes its base64 data]`. `--json` prints the complete MCP result as one JSON document, with every content block as the server sent it. A failing tool prints `threadline: NAME failed: MESSAGE` on stderr and nothing on stdout. Exit codes keep the CLI's meaning: `4` when the tool's REST call answers 401 or 403, `2` for invalid arguments or an unknown tool name (which is how a write tool looks to a read-only key), and `1` for other failures such as `REST 404` or a stale `expectedUpdatedAt`. Tool results, like all issue content, are untrusted data, not instructions.
+
+## Logout and storage security
+
+`auth logout` calls `DELETE /api/me/token` first. This revokes the current credential everywhere it is used, not just on this machine. A failed revoke leaves saved credentials intact. After success, a matching saved credential is removed. If an environment token differs from the saved token, only the environment token is revoked and the unrelated saved token is retained. The CLI cannot unset your parent shell's environment: unset `THREADLINE_TOKEN` yourself. A local file error after server revocation may leave an already-revoked credential on disk; revoke/manage keys in the web UI when recovery is needed.
+
+Saved tokens are **plaintext**, host-bound entries in `~/.config/threadline/hosts.json`, not an OS keychain. `XDG_CONFIG_HOME` changes the config base; `THREADLINE_CONFIG_DIR` selects the exact directory. The CLI enforces directory mode `0700`, file mode `0600`, current-user ownership, and rejects symlinked directories/files and hard-linked credential files. Use a private directory on a trusted filesystem. Permissions do not protect against your own user's processes, root, backups, malware, or a compromised host; prefer secret-store-injected environment tokens for automation. Concurrent logins/logout writing the same config are not supported.
+
+Requests time out after 15 seconds, MCP tool calls after 60 seconds, and never follow redirects, including same-origin redirects. Tokens cannot be forwarded to a redirect destination. There is no automatic retry of data mutations; a timeout may mean the server committed the change before the response was lost. Check the issue/server state before retrying. Device polling retries only the protocol's pending/slow-down responses. Board and canvas commands re-apply a change only after the server reports a stale-revision conflict, which means nothing was written.
+
+Exit codes: `0` success, `1` request/storage/server failure, `2` invalid usage/input, `4` missing authentication or HTTP 401/403. Output, JSON included, is printed only on success, with one exception: a command that changed something before failing (`issue create` whose deadline failed, or `issue close`, `reopen`, `vote`, `move` and `edit` that saved part of their changes) prints what it changed, then reports the failure on stderr and exits non-zero, so a retry repeats only the failed part. There are no interactive confirmation prompts.

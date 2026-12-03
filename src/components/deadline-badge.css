@@ -1,0 +1,20 @@
+.deadline-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.deadline-badge.is-overdue {
+  color: var(--status-danger);
+  background: var(--status-danger-surface);
+  border-color: var(--status-danger-border);
+}

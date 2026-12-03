@@ -1,0 +1,19 @@
+.project-issues .board { grid-template-columns: var(--board-template); }
+.board-lane-add-trigger.icon-button,
+.board-lane-menu-trigger.icon-button { padding: 3px; width: 24px; height: 24px; flex: none; }
+.board-column.is-collapsed { padding: 4px; width: 32px; min-width: 0; box-sizing: border-box; }
+.board-column.is-collapsed .board-lane-heading { flex-direction: column; gap: 12px; margin: 0; }
+.board-column.is-collapsed .board-lane-indicator,
+.board-column.is-collapsed .lane-grip { display: none; }
+.board-column.is-collapsed h2 { flex: none; writing-mode: vertical-rl; text-orientation: sideways; gap: 9px; max-height: 300px; }
+.board-column.is-collapsed .lane-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-height: 230px; }
+.board-column.is-collapsed h2 .count { margin: 0; flex: none; }
+.board-column.is-collapsed .board-lane-menu-trigger { order: -1; }
+.board-lane-cards[hidden] { display: none; }
+@media (max-width: 767px) {
+  .project-issues .board { grid-template-columns: var(--board-mobile-template); }
+  /* The compact rail stays 36px wide when the board scrolls horizontally on mobile. */
+  .board-column.is-collapsed { min-height: 260px; width: 36px; }
+  .project-issues .board-column.lane-drop-before { box-shadow: inset 3px 0 var(--accent); }
+  .project-issues .board-column.lane-drop-after { box-shadow: inset -3px 0 var(--accent); }
+}

@@ -1,0 +1,215 @@
+/* Unified Floating Bottom Command Dock for Board and Table bulk selection */
+.issue-selection-actions.bulk-command-dock {
+  position: fixed;
+  bottom: 20px;
+  left: calc(var(--navigation-width, 232px) + (100vw - var(--navigation-width, 232px)) / 2);
+  transform: translateX(-50%);
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 4px;
+  max-width: calc(100vw - 32px);
+  padding: 5px 7px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface-panel);
+  color: var(--text-primary);
+  box-shadow: 0 12px 32px var(--shadow-raised), 0 2px 8px var(--shadow-soft);
+  font-size: 12px;
+  animation: bulk-dock-enter 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.is-navigation-closed .issue-selection-actions.bulk-command-dock {
+  left: 50%;
+}
+
+/* Keep the dock neatly contained inside dialogs (e.g., Unassigned issues modal) */
+.dialog-content .issue-selection-actions.bulk-command-dock {
+  position: sticky;
+  bottom: 0;
+  left: auto;
+  transform: none;
+  z-index: 5;
+  margin: 10px 16px 0;
+  max-width: calc(100% - 32px);
+}
+
+@keyframes bulk-dock-enter {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.dock-count-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding-left: 5px;
+  flex-shrink: 0;
+}
+
+.issue-selection-actions .issue-selection-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dock-count-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.dock-clear-btn.icon-button {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 5px;
+  color: var(--text-muted);
+}
+
+.dock-clear-btn.icon-button:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+.dock-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--border);
+  margin: 0 2px;
+  flex-shrink: 0;
+}
+
+.dock-primary-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bulk-command-dock .dock-action-btn.btn {
+  min-height: 28px;
+  height: 28px;
+  padding: 0 9px;
+  gap: 5px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.bulk-command-dock .dock-action-btn.btn > svg {
+  color: var(--text-secondary);
+}
+
+.bulk-command-dock .dock-action-btn.btn:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.bulk-command-dock .dock-action-btn.btn:hover:not(:disabled) > svg {
+  color: var(--text-primary);
+}
+
+.bulk-command-dock .dock-more-icon {
+  display: none;
+}
+
+.dock-mobile-only-item {
+  display: none;
+}
+
+.dock-more-menu {
+  min-width: 210px;
+}
+
+@media (max-width: 767px) {
+  .issue-selection-actions.bulk-command-dock {
+    left: 12px;
+    right: 12px;
+    transform: none;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    max-width: none;
+    justify-content: space-between;
+    padding: 6px 8px;
+    animation-name: bulk-dock-enter-mobile;
+  }
+
+  .is-navigation-closed .issue-selection-actions.bulk-command-dock {
+    left: 12px;
+  }
+
+  @keyframes bulk-dock-enter-mobile {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .dock-primary-actions {
+    flex: 1;
+    justify-content: center;
+    gap: 2px;
+  }
+
+  .bulk-command-dock .dock-action-btn.btn {
+    min-height: 34px;
+    height: 34px;
+    padding: 0 8px;
+    font-size: 12.5px;
+  }
+
+  .dock-clear-btn.icon-button {
+    width: 30px;
+    height: 30px;
+  }
+
+  .dock-count-word {
+    display: none;
+  }
+
+  .bulk-command-dock .dock-copy-btn {
+    display: none;
+  }
+
+  .dock-mobile-only-item {
+    display: flex;
+  }
+
+  .bulk-command-dock .dock-more-label,
+  .bulk-command-dock .dock-more-chevron {
+    display: none;
+  }
+
+  .bulk-command-dock .dock-more-icon {
+    display: inline-flex;
+  }
+
+  .bulk-command-dock .dock-more-btn.btn {
+    width: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+}
