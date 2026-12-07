@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { useLocation } from "react-router-dom";
-import { ArrowRight, Layers3, ShieldCheck } from "lucide-react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 import type { AuthStatus } from "../../shared/types";
 import { api, message } from "../lib/api";
+import { ThreadlineLogo, ThreadlineStoryMotif } from "../components/brand";
 import { Button, ErrorNotice } from "../components/ui/primitives";
 import { ThemePicker } from "../components/theme-picker";
 export function AuthPage({
@@ -43,7 +44,7 @@ export function AuthPage({
     <main className="auth-layout">
       <section className="auth-story">
         <div className="brand">
-          <Layers3 /> Threadline
+          <ThreadlineLogo height={26} />
         </div>
         <div>
           <span className="eyebrow">LESS FRICTION. MORE FORWARD.</span>
@@ -56,18 +57,14 @@ export function AuthPage({
             A thoughtful space for your projects, issues, and the conversations
             that move them forward.
           </p>
-          <div className="story-lines">
-            <span />
-            <span />
-            <span />
-          </div>
+          <ThreadlineStoryMotif className="story-motif" />
         </div>
         <small>Built for teams that build together.</small>
       </section>
       <section className="auth-main">
         <div className="auth-card">
           <div className="brand mobile-brand">
-            <Layers3 /> Threadline
+            <ThreadlineLogo height={24} />
           </div>
           <div className="auth-icon">
             <ShieldCheck />

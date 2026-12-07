@@ -17,7 +17,7 @@ cp Resources/Info.plist "$app/Contents/Info.plist"
 swift scripts/generate-icons.swift "$PWD/build/icons"
 iconutil -c icns "$PWD/build/icons/AppIcon.iconset" -o "$app/Contents/Resources/AppIcon.icns"
 cp build/icons/MenuBarIcon*.png "$app/Contents/Resources/"
-cp Resources/NOTICE.txt ../LICENSE "$app/Contents/Resources/"
+cp ../LICENSE "$app/Contents/Resources/"
 # Ad-hoc signing is for local development. Developer ID signing enables distribution/notarization.
 identity="${SIGNING_IDENTITY:--}"
 if [[ "$identity" == "-" ]]; then

@@ -148,7 +148,7 @@ struct ComposerView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
-                Image(systemName: "square.stack.3d.up").foregroundStyle(.secondary)
+                ThreadlineMark(size: 16).foregroundStyle(.secondary)
                 Text(session.location).font(.caption).lineLimit(1).truncationMode(.middle)
                     .help(session.location).textSelection(.enabled)
                 Spacer(minLength: 0)

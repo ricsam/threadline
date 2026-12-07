@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type Ref } from "react";
 import { createBrowserRouter, RouterProvider, Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
-import { Building2, Layers3, LayoutGrid, Columns3, ChartNoAxesCombined, List, Plus, Search, Settings, Menu, X, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { Building2, LayoutGrid, Columns3, ChartNoAxesCombined, List, Plus, Search, Settings, Menu, X, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import type { AuthStatus, Project, User, Workspace } from "../shared/types";
 import { canCreateIssues } from "../shared/access";
 import { api, AUTH_EXPIRED_EVENT, message, setApiWorkspace, getApiWorkspace } from "./lib/api";
@@ -21,6 +21,7 @@ import { GlobalSearchProvider, useOpenGlobalSearch } from "./components/global-s
 import { Tooltip, TooltipProvider } from "./components/ui/tooltip";
 import { NotificationProvider } from "./components/ui/snackbar";
 import { Button, ErrorNotice, Loading } from "./components/ui/primitives";
+import { ThreadlineIcon } from "./components/brand";
 import { AuthPage } from "./pages/auth";
 import { ProjectsPage } from "./pages/projects";
 import { WorkspacesPage, WorkspaceSettingsPage, WorkspaceMemberPage, AdminWorkspacesPage } from "./pages/workspaces";
@@ -227,7 +228,7 @@ function AppContent() {
         {mobile && <button className="nav-backdrop" aria-label="Close navigation" onClick={() => setMobile(false)} />}
         <aside id="workspace-navigation" className={`sidebar ${mobile ? "is-open" : ""}`} inert={!navigationOpen}>
           <div className="sidebar-header">
-            <Link to={base} className="brand"><span className="brand-mark"><Layers3 size={13} strokeWidth={2.2} /></span>Threadline</Link>
+            <Link to={base} className="brand"><ThreadlineIcon size={22} className="brand-mark" />Threadline</Link>
             <Tooltip content={navigation.desktop ? "Close navigation" : null}><button ref={closeNavigation} type="button" className="icon-button" aria-label="Close navigation" aria-expanded={navigationOpen} aria-controls="workspace-navigation" onClick={() => setNavigationOpen(false)}>
               {navigation.desktop ? <PanelLeftClose size={15} strokeWidth={1.75} /> : <X size={16} strokeWidth={1.75} />}
             </button></Tooltip>
