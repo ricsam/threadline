@@ -1,6 +1,13 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/logo/threadline-logo-dark.svg">
+    <img src="brand/logo/threadline-logo.svg" alt="Threadline" height="44">
+  </picture>
+</p>
+
 # Threadline
 
-A small, self-hosted issue tracker for focused teams.
+A small, self-hosted issue tracker for projects, conversations and progress.
 
 Threadline brings workspaces, projects, Markdown issues, Kanban boards, dependency canvases, comments, file uploads, a CLI, an MCP server, and optional OIDC SSO together in a single Bun + SQLite process with zero external database dependencies.
 
@@ -146,7 +153,7 @@ helm lint charts/issue-tracker --set image.tag=ci --set baseUrl=https://issues.e
 helm template issue-tracker charts/issue-tracker --set image.tag=ci --set baseUrl=https://issues.example.com --set existingSecret=issue-tracker-settings >/dev/null
 ```
 
-Additional references: [API contract](docs/api-contract.md), [development reference](docs/development/reference.mdx), [Helm publishing](docs/development/helm-publishing.md), and [npm CLI publishing](docs/development/npm-publishing.md).
+Additional references: [brand guidelines](brand/README.md), [API contract](docs/api-contract.md), [development reference](docs/development/reference.mdx), [Helm publishing](docs/development/helm-publishing.md), and [npm CLI publishing](docs/development/npm-publishing.md).
 
 ## Contributing, security, and license
 

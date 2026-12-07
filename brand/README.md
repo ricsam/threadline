@@ -144,15 +144,16 @@ In a terminal:
 
 ![Favicon, app icon, sign-in, social card and terminal](preview/in-use.png)
 
-These show where the kit is meant to go. The app, the docs site and the macOS app still carry their earlier marks; moving them over is a separate change:
+Where the kit is applied across the product:
 
-| Where | Today | With the kit |
+| Surface | Files | Assets used |
 | --- | --- | --- |
-| App sidebar and sign-in (`src/App.tsx`, `src/pages/auth.tsx`) | Lucide `Layers3` on the accent colour | The app icon and the logo |
-| App favicon (`index.html`, `public/`) | None | `favicon/` |
-| App accent (`src/theme.css`) | Indigo `#5E6AD2`, `#7C86F0` on dark | Thread Violet `#7050D9`, Lilac `#A796FA` on dark (`tokens/tokens.css` has every role) |
-| Docs (`docs/logo/`, `docs/favicon.svg`, `docs/docs.json`) | A purple tile with a T and a dot | `logo/threadline-logo.svg`, `-dark.svg`, `favicon/favicon.svg` |
-| macOS app (`macos/scripts/generate-icons.swift`) | Lucide Layers on `#7352D5` | The mark's three shapes on `#7050D9` |
+| App sidebar and sign-in | `src/components/brand.tsx`, `src/App.tsx`, `src/pages/auth.tsx` | App icon tile (sidebar), horizontal logo lockup and thread motif (sign-in) |
+| App favicon, manifest and link previews | `index.html`, `public/` | `favicon/` (`favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, PWA icons), `social/og-card.png` |
+| App theme tokens | `src/theme.css` | Thread Violet `#7050D9`, Lilac `#A796FA` on dark (`tokens/tokens.css`) |
+| Docs | `docs/logo/`, `docs/favicon.svg`, `docs/docs.json` | `logo/threadline-logo.svg`, `-dark.svg`, `favicon/favicon.svg`, `#7050D9` / `#A796FA` / `#5838B4` |
+| macOS app | `macos/scripts/generate-icons.swift`, `macos/Sources/Threadline/BrandMark.swift` | The mark's three shapes on `#7050D9` with `#DDD5FE` knot, monochrome menu-bar template and toolbar mark |
+| Repository README | `README.md` | `logo/threadline-logo.svg`, `-dark.svg` |
 
 ## Changing the kit
 

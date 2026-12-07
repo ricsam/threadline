@@ -1,6 +1,6 @@
-/* Linear + shadcn/ui Zinc Semantic Design System
- * Clean cool-neutral surfaces, crisp WCAG AA contrast, hairline borders,
- * obsidian primary CTAs, and restrained Linear Indigo accents.
+/* Threadline Semantic Design System (aligned with brand/tokens/tokens.css)
+ * Clean cool-neutral Paper/Night surfaces, crisp WCAG AA contrast, hairline borders,
+ * ink primary CTAs, and restrained Thread Violet / Lilac accents.
  * The theme bootstrap resolves System/Light/Dark to data-theme before paint.
  */
 :root {
@@ -10,14 +10,14 @@
   --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Surfaces (shadcn Zinc cool-neutral — zero lavender wash) */
+  /* Surfaces (cool-neutral Paper — zero lavender wash on base surfaces) */
   --surface-page: #ffffff;
   --surface-sidebar: #f9f9fb;
   --surface-subtle: #f4f4f6;
   --surface-panel: #ffffff;
   --surface-hover: #f0f0f3;
   --surface-active: #e9e9ee;
-  --surface-selected: #f1f2f9;
+  --surface-selected: #f6f4ff;
 
   /* Ink (WCAG AA >= 4.5:1 on surfaces) */
   --text-primary: #09090b;
@@ -36,17 +36,19 @@
   --btn-primary-border: #18181b;
   --btn-primary-fg: #fafafa;
 
-  /* Disciplined Linear Indigo Accent (brand mark, active selection, focus, issue refs) */
-  --accent: #5e6ad2;
-  --accent-hover: #4e5ac0;
-  --accent-solid: #5e6ad2;
-  --accent-solid-hover: #4e5ac0;
-  --accent-surface: rgba(94, 106, 210, 0.08);
-  --accent-border: rgba(94, 106, 210, 0.28);
+  /* Thread Violet Accent (brand mark, active selection, focus, issue refs) */
+  --brand-wordmark: #09090b;
+  --brand-knot: #ddd5fe;
+  --accent: #7050d9;
+  --accent-hover: #5838b4;
+  --accent-solid: #7050d9;
+  --accent-solid-hover: #5838b4;
+  --accent-surface: rgba(112, 80, 217, 0.08);
+  --accent-border: rgba(112, 80, 217, 0.28);
   --on-accent: #ffffff;
-  --focus-ring: #5e6ad2;
-  --focus-glow: rgba(94, 106, 210, 0.16);
-  --selection-bg: rgba(94, 106, 210, 0.16);
+  --focus-ring: #7050d9;
+  --focus-glow: rgba(112, 80, 217, 0.16);
+  --selection-bg: rgba(112, 80, 217, 0.16);
   --selection-fg: #09090b;
 
   /* Scrollbars */
@@ -95,7 +97,7 @@
   --tooltip-surface: #18181b;
   --tooltip-text: #fafafa;
   --tooltip-border: rgba(255, 255, 255, 0.1);
-  --chart-created: #5e6ad2;
+  --chart-created: #7050d9;
   --chart-closed: #16a34a;
   --chart-reopened: #d97706;
 
@@ -106,14 +108,14 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  /* Surfaces (genuinely composed Linear obsidian dark — never mechanical inversion) */
+  /* Surfaces (composed Night dark — never mechanical inversion) */
   --surface-page: #0b0c0e;
   --surface-sidebar: #101114;
   --surface-subtle: #131418;
   --surface-panel: #18191e;
   --surface-hover: #202229;
   --surface-active: #272933;
-  --surface-selected: #1c1f2e;
+  --surface-selected: #211e32;
 
   /* Ink (WCAG AA >= 4.5:1 verified on #18191e and #202229) */
   --text-primary: #f3f4f6;
@@ -132,17 +134,18 @@
   --btn-primary-border: #f4f4f5;
   --btn-primary-fg: #09090b;
 
-  /* Disciplined Linear Indigo Accent (lifted for dark surfaces) */
-  --accent: #7c86f0;
-  --accent-hover: #949df5;
-  --accent-solid: #5e6ad2;
-  --accent-solid-hover: #6e7ae0;
-  --accent-surface: rgba(124, 134, 240, 0.13);
-  --accent-border: rgba(124, 134, 240, 0.34);
+  /* Thread Violet / Lilac Accent (lifted for dark surfaces) */
+  --brand-wordmark: #fafafa;
+  --accent: #a796fa;
+  --accent-hover: #c4b8fc;
+  --accent-solid: #7050d9;
+  --accent-solid-hover: #8769f0;
+  --accent-surface: rgba(167, 150, 250, 0.13);
+  --accent-border: rgba(167, 150, 250, 0.34);
   --on-accent: #ffffff;
-  --focus-ring: #7c86f0;
-  --focus-glow: rgba(124, 134, 240, 0.24);
-  --selection-bg: rgba(124, 134, 240, 0.28);
+  --focus-ring: #a796fa;
+  --focus-glow: rgba(167, 150, 250, 0.24);
+  --selection-bg: rgba(167, 150, 250, 0.28);
   --selection-fg: #ffffff;
 
   /* Scrollbars */
@@ -191,7 +194,7 @@
   --tooltip-surface: #272830;
   --tooltip-text: #f3f4f6;
   --tooltip-border: rgba(255, 255, 255, 0.12);
-  --chart-created: #7c86f0;
+  --chart-created: #a796fa;
   --chart-closed: #4ade80;
   --chart-reopened: #fbbf24;
 

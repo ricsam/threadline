@@ -322,14 +322,17 @@ fieldset > small {
   color: var(--text-primary);
 }
 .brand-mark {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--accent-solid);
-  border-radius: 6px;
+  display: block;
+  flex-shrink: 0;
   width: 24px;
   height: 24px;
-  color: var(--on-accent);
+}
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+}
+.brand-logo svg {
+  display: block;
 }
 .app-shell {
   display: flex;
@@ -404,7 +407,6 @@ fieldset > small {
 .sidebar-header .brand-mark {
   width: 22px;
   height: 22px;
-  border-radius: 6px;
   flex-shrink: 0;
 }
 .sidebar-header .icon-button {
@@ -2087,16 +2089,15 @@ fieldset.is-read-only:disabled {
   position: relative;
   overflow: hidden;
 }
-.auth-story .brand {
-  color: var(--text-secondary);
-}
-.auth-story .brand svg {
-  color: var(--text-muted);
+.auth-story .eyebrow {
+  color: var(--accent);
 }
 .auth-story h1 {
   font-size: clamp(32px, 3.5vw, 54px);
-  line-height: 1.15;
-  letter-spacing: -2px;
+  font-weight: 650;
+  font-variation-settings: "opsz" 32;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
   color: var(--text-primary);
 }
 .auth-story p {
@@ -2109,27 +2110,11 @@ fieldset.is-read-only:disabled {
   color: var(--text-muted);
   font-size: 11px;
 }
-.story-lines {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin: 40px 0;
-}
-.story-lines span {
-  width: 230px;
-  height: 12px;
-  border-radius: 6px;
-  background: var(--surface-subtle);
-}
-.story-lines span:nth-child(2) {
-  width: 170px;
-  margin-left: 35px;
-  background: var(--border-strong);
-}
-.story-lines span:nth-child(3) {
-  width: 110px;
-  margin-left: 70px;
-  background: var(--border-strong);
+.story-motif {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 36px 0 12px;
 }
 .auth-main {
   display: grid;
@@ -2626,8 +2611,7 @@ fieldset.is-read-only:disabled {
   }
   .mobile-brand {
     display: flex;
-    margin-bottom: 40px;
-    color: var(--text-secondary);
+    margin-bottom: 36px;
   }
   .auth-icon {
     display: none;

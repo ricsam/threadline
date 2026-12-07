@@ -120,7 +120,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     /// The menu-bar icon gains a dot while you have unread notifications.
     private func updateStatusIcon(unread: Int) {
         guard let button = statusItem?.button else { return }
-        let base = NSImage(named: "MenuBarIcon") ?? NSImage(systemSymbolName: "square.stack.3d.up", accessibilityDescription: nil)
+        let base = NSImage(named: "MenuBarIcon") ?? ThreadlineMark.templateImage()
         let size = NSSize(width: 18, height: 18)
         let image = NSImage(size: size, flipped: false) { rect in
             base?.draw(in: rect)
