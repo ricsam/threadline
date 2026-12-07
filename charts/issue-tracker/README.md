@@ -1,13 +1,11 @@
-# Threadline Helm chart — 0.53.1
+# Threadline Helm chart — 0.54.0
 
-Chart 0.53.1 updates the source repository links to `ricsam/threadline` and changes the default `image.repository` to `ghcr.io/ricsam/threadline` (keeping the Helm chart name `issue-tracker` for upgrade compatibility with existing releases and archives). Application compatibility remains **0.53.0** and database schema remains **41** (no migration or template changes; existing deployments pinning `ghcr.io/ricsam/issue-tracker` continue to work unchanged).
-
-Chart/application 0.53.0 adds a workspace-wide search (**Search** in the sidebar, Cmd/Ctrl+K) over issue titles, bodies and comments, projects, views and pages, and a table layout with search, filters and sorting for **All projects**. A tag-like placeholder in prose, such as `On <label>`, no longer hides the `Depends on` and `Closed by` directives after it, and directives that an open HTML element still hides are reported. Authors can delete their own drafts in archived projects. It includes every change since 0.52.0. There is no database migration: schema remains **41**. No new deployment values or template changes are required; upgrades from releases before 0.45.0 also need its notes below, including at least 30-second requests through proxies. The repository is `https://threadline-charts.r5d.app` (Cloudflare R2); previously published chart archives remain immutable.
+Chart/application 0.54.0 gives the web app the Threadline brand: Thread Violet (`#7050D9`) on light and Lilac (`#A796FA`) on dark replace the indigo accent, the sidebar and sign-in page show the Threadline mark and logo, and the app now has favicons, a web app manifest and link-preview images. It includes every change since 0.53.0. There is no database migration: schema remains **41**. No new deployment values or template changes are required; upgrades from releases before 0.45.0 also need its notes below, including at least 30-second requests through proxies. The repository is `https://threadline-charts.r5d.app` (Cloudflare R2); previously published chart archives remain immutable.
 
 ## Migration guide metadata
 
-- Chart release: **0.53.1**; application compatibility: **0.53.0**. Application images are selected independently.
-- Upgrade from 0.52.0/schema 41: **no database migration**.
+- Chart release: **0.54.0**; application compatibility: **0.54.0**. Application images are selected independently.
+- Upgrade from 0.52.0, 0.53.0 or chart 0.53.1/schema 41: **no database migration**.
 - Upgrade from 0.51.0/schema 40: migration **41** (plugins for selected members).
 - Upgrade from 0.48.0, 0.49.0 or 0.50.0/schema 39: migrations **40** (project owners, editors and edit-access requests) and **41**.
 - Upgrade from 0.47.0/schema 38: migrations **39** (issue ranks) through **41**.
@@ -29,6 +27,20 @@ Chart/application 0.53.0 adds a workspace-wide search (**Search** in the sidebar
 - Execution: application startup, not a Helm hook or a separate migration Job.
 - This guide ships inside the chart archive as `issue-tracker/README.md`.
 - Source and complete operations guide: https://github.com/ricsam/threadline/blob/main/docs/deployment/operations.mdx
+
+## Threadline brand (0.54.0)
+
+- **Colours:** accent, focus rings, selection, selected rows and the created-issues chart series use Thread Violet `#7050D9` on light and Lilac `#A796FA` on dark instead of indigo `#5E6AD2`/`#7C86F0`.
+- **Marks:** the sidebar header shows the Threadline icon instead of a generic stack icon; sign-in shows the Threadline logo and the thread motif on its story panel.
+- **Icons and link previews:** the web app serves `favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `site.webmanifest` and `og-card.png` from its root, and `index.html` links them with Open Graph and Twitter card metadata, so browsers show the icon in tabs and bookmarks, phones can add Threadline to the home screen and chat apps preview links. Like the rest of the web app's static files, they are served without sign-in.
+- **Chart icon:** `Chart.yaml` sets `icon` to the Threadline app icon, which Helm repository browsers such as Artifact Hub show.
+- The brand kit's sources (`brand/` in the repository) are not part of the image.
+
+No database migration, API, chart-template or operator-value changes are required; schema remains **41** and stored data is unchanged. Back up the full stopped-writer data directory and matching key/Helm state, then select the verified release image explicitly. The 0.53.0 application runs against the same schema, so recovery can return to chart 0.53.1 and its image. Open browser tabs keep the previous web app until reloaded. Threadline for macOS gets the new icon with its next release; CLI and macOS releases remain independent.
+
+## Source repository and image (chart 0.53.1)
+
+Chart 0.53.1 updated the source repository links to `ricsam/threadline` and changed the default `image.repository` to `ghcr.io/ricsam/threadline`, keeping the Helm chart name `issue-tracker` for upgrade compatibility with existing releases and archives. Application compatibility remained **0.53.0** and the database schema **41**, with no migration or template changes; deployments pinning `ghcr.io/ricsam/issue-tracker` keep working unchanged.
 
 ## Workspace search, projects table and directives (0.53.0)
 
@@ -272,14 +284,14 @@ Example (replace every placeholder; `production-values.yaml` is the reviewed exi
 ```sh
 helm repo add issue-tracker https://threadline-charts.r5d.app
 helm repo update
-helm show chart issue-tracker/issue-tracker --version 0.53.1
+helm show chart issue-tracker/issue-tracker --version 0.54.0
 # Confirm the published release image/digest after CI; tag@digest pins its bytes.
 export IMAGE_TAG='sha-<published-commit>@sha256:<verified-registry-digest>'
 helm template issue-tracker issue-tracker/issue-tracker \
-  --version 0.53.1 --namespace issue-tracker -f production-values.yaml \
+  --version 0.54.0 --namespace issue-tracker -f production-values.yaml \
   --set-string image.tag="$IMAGE_TAG"
 helm upgrade issue-tracker issue-tracker/issue-tracker \
-  --version 0.53.1 --namespace issue-tracker -f production-values.yaml \
+  --version 0.54.0 --namespace issue-tracker -f production-values.yaml \
   --set-string image.tag="$IMAGE_TAG" --wait --timeout 5m
 ```
 
