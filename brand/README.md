@@ -1,0 +1,175 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="logo/threadline-logo-dark.svg">
+    <img src="logo/threadline-logo.svg" alt="Threadline" height="44">
+  </picture>
+</p>
+
+# Threadline brand kit
+
+The logo, colours, type and design language of Threadline, with every file you need to use them.
+
+Open [`index.html`](index.html) in a browser for the full brand sheet. This page is the short version.
+
+![Cover of the brand sheet](preview/cover.png)
+
+## The idea: a line, a thread, a knot
+
+The mark is a capital T built from the three things Threadline holds together:
+
+- **The line** is the plan: straight, level and shared. Projects, boards and lanes.
+- **The thread** is the conversation: it leaves the line and turns as the work does.
+- **The knot** is the outcome: every thread ends tied off. Decided, shipped, closed.
+
+It is drawn on a 48-unit grid with a 6-unit module (`u`): one stroke weight (1u), round ends, a quarter-circle turn of radius 2u and a knot 2u across. The wordmark is Inter Display at weight 650, shipped as outlines.
+
+![Logo construction, suite, clear space and misuse](preview/logo.png)
+
+## Which file
+
+| Use | File |
+| --- | --- |
+| The logo on a light background | [`logo/threadline-logo.svg`](logo/threadline-logo.svg) |
+| The logo on a dark background | [`logo/threadline-logo-dark.svg`](logo/threadline-logo-dark.svg) |
+| One colour only (print, engraving, on photos) | [`logo/threadline-logo-ink.svg`](logo/threadline-logo-ink.svg), [`-white.svg`](logo/threadline-logo-white.svg) |
+| Narrow or square spaces | [`logo/threadline-logo-stacked.svg`](logo/threadline-logo-stacked.svg), [`-stacked-dark.svg`](logo/threadline-logo-stacked-dark.svg) |
+| The mark alone, where Threadline is already named nearby | [`logo/threadline-mark.svg`](logo/threadline-mark.svg), [`-dark`](logo/threadline-mark-dark.svg), [`-ink`](logo/threadline-mark-ink.svg), [`-white`](logo/threadline-mark-white.svg), [`-currentcolor`](logo/threadline-mark-currentcolor.svg) |
+| Anywhere a platform asks for a square icon | [`icon/threadline-icon.svg`](icon/threadline-icon.svg) and the PNGs beside it; [`-square.svg`](icon/threadline-icon-square.svg) where the platform masks the corners itself |
+| Browser tabs and installed web apps | [`favicon/`](favicon) |
+| Link previews | [`social/og-card.png`](social/og-card.png) (1200 × 630), [`social/github-social-preview.png`](social/github-social-preview.png) (1280 × 640) |
+| Colours, type and spacing in code | [`tokens/tokens.css`](tokens/tokens.css), [`tokens/tokens.json`](tokens/tokens.json) |
+
+PNG versions of the logos and marks are in [`logo/png/`](logo/png). Prefer the SVGs.
+
+### Rules
+
+- Keep clear space of at least the knot's diameter (a third of the mark's height) on every side.
+- Minimum size: the logo 16 px high, the mark 12 px, the app icon 16 px (below 48 px use `favicon/favicon.svg`, which draws the mark larger).
+- Don't stretch, rotate or recolour it, don't retype the wordmark, don't drop or move the knot, and don't place it on busy or low-contrast backgrounds.
+- The knot is lilac only inside the app icon. Everywhere else the mark is a single colour.
+
+## Colour
+
+One violet and a lot of quiet. Threadline is a neutral workspace with a single hue: violet marks the brand, the current selection, a link and focus. It is a thread through the interface, never a fill.
+
+| Name | Hex | Role |
+| --- | --- | --- |
+| Thread Violet | `#7050D9` | Brand, accent, focus (5.5:1 on white) |
+| Lilac | `#A796FA` | Violet on dark surfaces (7.8:1 on Night) |
+| Knot | `#DDD5FE` | The knot inside the app icon |
+| Ink | `#09090B` | Text, primary buttons |
+| Paper | `#FFFFFF` | Light surfaces |
+| Night | `#0B0C0E` | Dark surfaces |
+
+The full violet and ink scales, the status colours and the contrast of every recommended pairing are in the brand sheet and in `tokens/`.
+
+![Colour palette, scales and accessible pairings](preview/color.png)
+
+## Type
+
+- **Inter Variable** for everything people read. Headlines use the Display optical size (`opsz 32`) at weight 650 with tight tracking; body text is 400 at 14 px.
+- **JetBrains Mono Variable** for everything machines read: issue references, IDs, code, commands.
+
+Both are open source (SIL Open Font License) and already ship with the app, so a self-hosted instance looks the same as the docs.
+
+![Type specimen and scale](preview/type.png)
+
+## Design language
+
+Calm surfaces, crisp edges, one thread: neutral surfaces, 1 px hairline borders, small radii (6 px controls, 8 to 12 px cards), depth only for things that float.
+
+The brand shows up as a motif rather than as decoration. Illustrations, reply connectors, empty states and diagrams reuse the mark's vocabulary: straight runs, quarter-circle turns, round ends, and a knot where something is settled. A dotted run with an open knot means planned or pending.
+
+![Thread motif, shape, depth and interface samples](preview/language.png)
+
+## Voice
+
+Plain, brief, calm. Threadline says the plain thing, says it once, and tells you what happens next.
+
+- **Name**: Threadline, one word, capital T. Lowercase only in code: `threadline`.
+- **Tagline**: Great work starts with a clear thread.
+- **Descriptor**: A small, self-hosted issue tracker for projects, conversations and progress.
+
+![Voice principles and examples](preview/voice.png)
+
+## Snippets
+
+Favicon and app icons (copy the files from `favicon/` to the site root):
+
+```html
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#7050D9">
+```
+
+Web app manifest icons:
+
+```json
+{
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
+```
+
+The logo in a README, following the reader's theme:
+
+```html
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/logo/threadline-logo-dark.svg">
+  <img src="brand/logo/threadline-logo.svg" alt="Threadline" height="44">
+</picture>
+```
+
+The mark inline, taking the surrounding text colour:
+
+```html
+<svg viewBox="0 0 48 48" width="20" height="20" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" aria-hidden="true">
+  <path d="M9 9H39"/><path d="M24 9V24A12 12 0 0 0 36 36"/><circle cx="36" cy="36" r="6" fill="currentColor" stroke="none"/>
+</svg>
+```
+
+In a terminal:
+
+```text
+ ━━┳━━
+   ┃     Threadline
+   ╰━●
+```
+
+## In use
+
+![Favicon, app icon, sign-in, social card and terminal](preview/in-use.png)
+
+These show where the kit is meant to go. The app, the docs site and the macOS app still carry their earlier marks; moving them over is a separate change:
+
+| Where | Today | With the kit |
+| --- | --- | --- |
+| App sidebar and sign-in (`src/App.tsx`, `src/pages/auth.tsx`) | Lucide `Layers3` on the accent colour | The app icon and the logo |
+| App favicon (`index.html`, `public/`) | None | `favicon/` |
+| App accent (`src/theme.css`) | Indigo `#5E6AD2`, `#7C86F0` on dark | Thread Violet `#7050D9`, Lilac `#A796FA` on dark (`tokens/tokens.css` has every role) |
+| Docs (`docs/logo/`, `docs/favicon.svg`, `docs/docs.json`) | A purple tile with a T and a dot | `logo/threadline-logo.svg`, `-dark.svg`, `favicon/favicon.svg` |
+| macOS app (`macos/scripts/generate-icons.swift`) | Lucide Layers on `#7352D5` | The mark's three shapes on `#7050D9` |
+
+## Changing the kit
+
+Everything here is generated from [`src/`](src), so the files cannot drift apart:
+
+- [`src/logo.mjs`](src/logo.mjs): the mark's geometry and the lockups.
+- [`src/tokens.mjs`](src/tokens.mjs): colours, type, radii, shadows, motion.
+- [`src/sheet.mjs`](src/sheet.mjs), [`src/social.mjs`](src/social.mjs): the brand sheet and the social cards.
+- [`src/wordmark.json`](src/wordmark.json): the wordmark's outline, written by [`tools/outline-wordmark.py`](tools/outline-wordmark.py).
+
+```sh
+node brand/build.mjs --svg   # vector files, tokens and index.html; no dependencies
+node brand/build.mjs         # also PNG, ICO, social cards and previews
+```
+
+The full build renders with Chromium through Playwright, which is not a dependency of the app. Install it without saving it (`bun add --no-save playwright-core && bunx playwright-core install chromium`), and run `bun install` first so the build finds Inter and JetBrains Mono.
+
+## Licence
+
+The brand files are part of the project and under its [MIT licence](../LICENSE). Inter and JetBrains Mono are under the SIL Open Font License.

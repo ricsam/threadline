@@ -4,6 +4,7 @@
 charts
 docs
 macos
+brand
 
 # Dependencies and build/test output
 node_modules
