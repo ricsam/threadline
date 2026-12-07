@@ -1,6 +1,6 @@
 {
   "name": "@ricsam/threadline",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "Threadline CLI for humans and AI agents: a command for every web action on issues, projects and boards, status at a glance, views, notifications, plugin commands (find a repository's project, link Octomerge sessions), any MCP tool, and browser-based authentication.",
   "type": "module",
   "license": "MIT",
