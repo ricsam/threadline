@@ -4,6 +4,7 @@ import { LANES, type BoardSettings, type Issue, type IssueDetail, type IssueRela
 import type { IssueDependencies } from "../../shared/issue-dependencies";
 import type { IssueBacklinks } from "../../shared/issue-backlinks";
 import type { ExternalLink } from "../../shared/plugins";
+import type { IssueBadge } from "../../shared/annotations";
 import { api, getApiWorkspace, message } from "../lib/api";
 import { closeReasonLabels } from "../lib/issue-close-reasons";
 import { effectiveDeadlineAt } from "../lib/deadline-time";
@@ -14,6 +15,7 @@ import { DeadlineBadge } from "./deadline-badge";
 import { IssueStateBadge } from "./lifecycle";
 import { Markdown } from "./markdown";
 import { PullRequestLinks } from "./pull-request-links";
+import { AnnotationBadges } from "./issue-annotations";
 import "./plugins.css";
 
 type Lane = { label: string; hidden: boolean } | null;
@@ -92,10 +94,11 @@ function DuplicateTarget({ id, workspaceSlug }: { id: string; workspaceSlug: str
   return target ? <a href={issuePath({ workspaceSlug, number: target.number })}>!{target.number}</a> : <span>an unavailable issue</span>;
 }
 
-/** Plugin badges without their menus or polling; each still links to its source. */
-function StaticExternalLinks({ links }: { links: ExternalLink[] }) {
+/** Plugin badges without their menus or polling; each still links to its source.
+ * The badges tools attach follow as pills, all of them. */
+function StaticExternalLinks({ links, badges }: { links: ExternalLink[]; badges: IssueBadge[] }) {
   const safe = links.filter(link => httpUrl(link.url));
-  if (!safe.length) return null;
+  if (!safe.length && !badges.length) return null;
   return <div className="external-links issue-hover-card-links" aria-label="External links">
     {safe.filter(link => !isPullRequestLink(link)).map(link => <a key={`${link.pluginId}:${link.externalId}`} href={httpUrl(link.url)!} target="_blank" rel="noopener noreferrer"
       className={`external-link tone-${["neutral", "info", "success", "warning", "danger"].includes(link.tone) ? link.tone : "neutral"}`}
@@ -103,6 +106,7 @@ function StaticExternalLinks({ links }: { links: ExternalLink[] }) {
       {link.pluginId === "r5d" && <GitBranch size={12} aria-hidden="true" />}{link.title}{link.status && <span> · {link.status}</span>}
     </a>)}
     <PullRequestLinks pulls={pullRequests(safe)} compact={false} menus={false} />
+    {badges.length > 0 && <div className="external-links external-links-compact issue-hover-card-badges"><AnnotationBadges badges={badges} compact menus={false} /></div>}
   </div>;
 }
 
@@ -165,7 +169,7 @@ export function IssueHoverCardContent({ number }: { number: string }) {
       <CalendarClock size={14} aria-hidden="true" /><span>Deadline</span><DeadlineBadge at={deadlineAt} mode="relative" />
       {issue.deadline?.inherited && <small className="muted">{issue.deadline.source ? `Inherited from !${issue.deadline.source.number}` : "Inherited from an unavailable issue"}</small>}
     </div>}
-    <StaticExternalLinks links={issue.externalLinks ?? []} />
+    <StaticExternalLinks links={issue.externalLinks ?? []} badges={issue.badges ?? []} />
     <p className="issue-hover-card-meta muted">
       Created <time dateTime={issue.createdAt}>{new Date(issue.createdAt).toLocaleDateString()}</time>
       {" · by "}{users.find(user => user.id === issue.authorId)?.name || "a teammate"}

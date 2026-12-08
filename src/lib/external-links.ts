@@ -1,15 +1,16 @@
-import { EXTERNAL_LINKS_BATCH_LIMIT, type ExternalLink, type ExternalLinksBatch } from "../../shared/plugins";
+import { EXTERNAL_LINKS_BATCH_LIMIT, type ExternalLink } from "../../shared/plugins";
+import type { IssueBadge, IssueLinksBatch } from "../../shared/annotations";
 import { api } from "./api";
 
 /**
- * Plugin links (r5d work, pull requests) of every issue a page shows, refreshed
- * together: one request every 10 seconds for all cards, rows and open issues,
- * instead of one per issue. Refreshing pauses while the page is hidden and
- * catches up as soon as it is visible again.
+ * Plugin links (r5d work, pull requests) and the badges tools attach of every issue
+ * a page shows, refreshed together: one request every 10 seconds for all cards, rows
+ * and open issues, instead of one per issue. Refreshing pauses while the page is
+ * hidden and catches up as soon as it is visible again.
  */
 export const EXTERNAL_LINKS_REFRESH_MS = 10_000;
 
-type Listener = (links: ExternalLink[]) => void;
+type Listener = (links: ExternalLink[], badges: IssueBadge[]) => void;
 const listeners = new Map<string, Set<Listener>>();
 /** Issues that no longer exist or can no longer be read stay gone while shown. */
 const gone = new Set<string>();
@@ -17,7 +18,7 @@ const gone = new Set<string>();
 const due = new Set<string>();
 /** The latest links of each issue, so a view shown again moments after a
  * refresh (a board card moving into a group remounts, say) needs no request. */
-const recent = new Map<string, { links: ExternalLink[]; at: number }>();
+const recent = new Map<string, { links: ExternalLink[]; badges: IssueBadge[]; at: number }>();
 /** Issues of the request in progress: a view shown meanwhile gets its answer. */
 const inflight = new Set<string>();
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -26,9 +27,9 @@ let lastRefresh = 0;
 
 const hidden = () => typeof document !== "undefined" && document.visibilityState === "hidden";
 
-function notify(id: string, links: ExternalLink[]) {
-  recent.set(id, { links, at: Date.now() });
-  for (const listener of [...(listeners.get(id) ?? [])]) listener(links);
+function notify(id: string, links: ExternalLink[], badges: IssueBadge[]) {
+  recent.set(id, { links, badges, at: Date.now() });
+  for (const listener of [...(listeners.get(id) ?? [])]) listener(links, badges);
 }
 
 function schedule(delay: number) {
@@ -51,14 +52,15 @@ async function run() {
       const chunk = ids.slice(start, start + EXTERNAL_LINKS_BATCH_LIMIT);
       for (const id of chunk) inflight.add(id);
       try {
-        const result = await api<ExternalLinksBatch>(`/api/issues/external-links?ids=${chunk.join(",")}`);
-        for (const id of result.missing) { gone.add(id); notify(id, []); }
-        for (const [id, links] of Object.entries(result.links)) notify(id, links);
+        const result = await api<IssueLinksBatch>(`/api/issues/external-links?ids=${chunk.join(",")}`);
+        for (const id of result.missing) { gone.add(id); notify(id, [], []); }
+        // Servers without annotations send no badges.
+        for (const [id, links] of Object.entries(result.links)) notify(id, links, result.badges?.[id] ?? []);
       } catch (error) {
         // A workspace switch aborts the request; its pages unmount anyway.
         if (error instanceof DOMException && error.name === "AbortError") continue;
         // As before, links that cannot be confirmed are not shown.
-        for (const id of chunk) notify(id, []);
+        for (const id of chunk) notify(id, [], []);
       } finally {
         inflight.clear();
       }
@@ -87,7 +89,7 @@ export function subscribeExternalLinks(id: string, listener: Listener): () => vo
   set.add(listener);
   const known = recent.get(id);
   if (known && Date.now() - known.at < EXTERNAL_LINKS_REFRESH_MS) {
-    listener(known.links);
+    listener(known.links, known.badges);
     if (timer === undefined && !running) scheduleRegular();
   } else if (!shown && !inflight.has(id)) {
     // Newly shown, or shown again after it was gone: try once more, as a newly

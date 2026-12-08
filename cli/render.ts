@@ -89,6 +89,11 @@ function linkLines(issue: IssueObject): string[] {
     ...(link.r5d?.sessions ?? []).map((session) => `  Octomerge session ${clean(session.title)} (${clean(session.status)})`),
   ]);
 }
+/** The badges tools attached, such as CI · Passing  ci/build  https://ci.example.com/runs/42. */
+function badgeLines(issue: IssueObject): string[] {
+  return (issue.badges ?? []).map((badge) =>
+    clean(`${badge.label}${badge.status ? ` · ${badge.status}` : ""}  ${badge.source}/${badge.key}${badge.url ? `  ${badge.url}` : ""}`));
+}
 export type IssueView = { issue: IssueObject & { references?: (IssueRef & { duplicate: boolean })[]; deadlineConstraints?: DeadlineConstraints | null };
   comments: CommentObject[]; history: HistoryObject[]; historyHasMore: boolean };
 /** The issue page as text: overview fields, body, discussion, then recent activity. */
@@ -112,6 +117,8 @@ export function issueOverview(view: IssueView, now = Date.now(), recent = 5): st
     ["Blocks", issue.dependents.length ? refList(issue.dependents) : "none"],
     ["Referenced in", references.length ? references.map((item) => `${issueLabel(item)}  ${item.state.padEnd(6)}  ${clean(item.title)}${item.duplicate ? " (marks this as its duplicate)" : ""}`) : "none"],
     ["Links", linkLines(issue).length ? linkLines(issue) : "none"],
+    // Only issues with badges list them; issue annotations shows every kind.
+    ["Badges", badgeLines(issue).length ? badgeLines(issue) : undefined],
     ["Comments", String(view.comments.length)],
   ]);
   const origin = new URL(issue.url).origin;

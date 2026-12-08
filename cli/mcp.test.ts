@@ -87,8 +87,8 @@ test("list-mcp-tools lists the key's tools, and NAME shows a tool's description 
   expect(listed.stdout).toMatch(/^issue_get +read +issueId\?, number\?, workspace\?$/m);
   expect(listed.stdout).toMatch(/^issue_update +write +issueId\?, number\?, body, expectedUpdatedAt, workspace\?$/m);
   expect(listed.stdout).toMatch(/^workspace_list +read +workspace\?$/m);
-  expect((await json(["list-mcp-tools"])).tools).toHaveLength(48);
-  expect((await json(["list-mcp-tools"], { THREADLINE_TOKEN: readKey })).tools).toHaveLength(17);
+  expect((await json(["list-mcp-tools"])).tools).toHaveLength(51);
+  expect((await json(["list-mcp-tools"], { THREADLINE_TOKEN: readKey })).tools).toHaveLength(18);
   const shown = await cli(["list-mcp-tools", "issue_get"]);
   expect(shown.stdout.split("\n")[0]).toBe("issue_get (read)");
   expect(shown.stdout).toContain("Read an issue and comments");

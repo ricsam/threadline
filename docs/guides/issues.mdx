@@ -121,12 +121,16 @@ On narrow screens, collection links continue to open the full issue page. Openin
 
 Rest the mouse pointer on an issue link for a moment to preview that issue without leaving the page. Previews open for `!number` references and same-workspace issue links in issue bodies and comments (in **Preview** and **Write**), the **Depends on**, **Blocks** and **Referenced in** lists, **Duplicate of** links and deadline links. They also work inside an expanded issue panel and in dialogs.
 
-A preview shows what the issue sidebar shows, read-only: the issue number, state, project and project board lane, deadline, plugin links, creation and closure details, the rendered body, its dependencies, the issues it blocks, incoming references and the discussion. It has no actions: no editor, pickers, selection, close, comment or save controls. It loads through the same permission checks as the issue itself, so an issue you cannot read shows an error instead of its content.
+A preview shows what the issue sidebar shows, read-only: the issue number, state, project and project board lane, deadline, plugin links and the badges tools attached, creation and closure details, the rendered body, its dependencies, the issues it blocks, incoming references and the discussion. It has no actions: no editor, pickers, selection, close, comment or save controls. It loads through the same permission checks as the issue itself, so an issue you cannot read shows an error instead of its content.
 
 - Move the pointer into the preview to scroll it, select text or follow its links. Its **ISSUE !number** heading opens the issue exactly like the hovered link would, for example in the side panel of a list, board or canvas; other links open their page.
 - The preview closes when the pointer leaves both it and the link, when you click elsewhere, type, or press **Escape**. Escape closes only the preview, never an expanded issue or a dialog underneath it.
 - Board cards, table rows and canvas cards do not show previews, because clicking them already opens the issue beside the collection. The **ISSUE !number** heading of the issue you are viewing has no preview either.
 - Previews need a mouse or pen. Touch and keyboard users open issues as before.
+
+## Badges, links and buttons from tools
+
+CI systems, error trackers, deploy bots and agents can attach [annotations](/guides/annotations) to an issue through the API, the CLI or MCP. Their **badges**, such as **CI · Passing**, show on board cards, table rows, canvas cards, hover previews and issue details; a card with many shows two and a **+N** menu of the rest. Under **Linked work**, issue details also show the tools' **buttons** next to plugin actions, their **links**, and their **Metadata**, collapsed and grouped by tool. Badges, links and buttons with a URL open it in a new tab. Annotations are read-only here: the tools that wrote them change or remove them, and they never change the issue or its history.
 
 ## Keyboard shortcuts
 
@@ -317,7 +321,7 @@ The confirmation names what is deleted and focuses **Cancel** first. Unsaved edi
 Deleting an issue removes:
 
 - the issue itself, its comments, its change history and everyone's notifications about it;
-- its project-board placement, its cards on saved boards and canvases, its tags, mentions and plugin links (such as GitHub pull request and r5d session badges);
+- its project-board placement, its cards on saved boards and canvases, its tags, mentions and plugin links (such as GitHub pull request and r5d session badges), and the badges, links, buttons and metadata tools attached;
 - uploaded files that no other issue references; files another issue also references stay;
 - the issue's number and title from other issues' change history, where it already showed as **Unavailable**.
 

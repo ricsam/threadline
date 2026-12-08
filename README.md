@@ -113,6 +113,10 @@ For automation or CI, create a scoped personal API key under **API access** and 
 
 Threadline exposes a stateless Streamable HTTP MCP server at `<BASE_URL>/mcp`, authenticated with `Authorization: Bearer <API_KEY>` (read-only or read-and-write keys created under **API access**). Every tool enforces the same workspace, project, and draft permissions as the web app. Without an MCP client, `threadline run-mcp-tool NAME JSON` invokes the same tools from the CLI. See the [MCP guide](docs/guides/mcp.mdx) and [API access reference](docs/development/api-access.mdx).
 
+### Badges, links, buttons and metadata from tools
+
+CI systems, error trackers, deploy bots and agents can attach annotations to issues through the REST API (`PUT /api/issues/:id/annotations/:source/:key`), the CLI (`threadline issue annotate`) or MCP (`issue_annotation_set`): status badges such as **CI · Passing** on board cards, table rows, canvas cards, hover previews and issue details, and links, buttons and JSON metadata in issue details. See the [annotations guide](docs/guides/annotations.mdx).
+
 ### Workspace plugins
 
 Workspace administrators can enable compiled first-party plugins under **Workspace settings**:

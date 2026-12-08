@@ -21,16 +21,17 @@ The [Threadline CLI](/guides/cli#run-mcp-tools) calls the same tools without an 
 
 ## Available tools
 
-All keys require read scope. Read-only keys expose seventeen read tools; thirty-one write tools are registered only for keys with both read and write scopes (forty-eight tools in total). Plugins enabled in your workspaces add their own tools after these ([plugin tools](#plugin-tools)). In the table, **target** means exactly one of `number` (workspace-local display number) or `issueId` (stable internal ID).
+All keys require read scope. Read-only keys expose eighteen read tools; thirty-three write tools are registered only for keys with both read and write scopes (fifty-one tools in total). Plugins enabled in your workspaces add their own tools after these ([plugin tools](#plugin-tools)). In the table, **target** means exactly one of `number` (workspace-local display number) or `issueId` (stable internal ID).
 
 | Tool | Inputs | Purpose |
 | --- | --- | --- |
 | `workspace_list` | Optional `workspace` | Discover workspaces; `role: null` means nonmember, not permission to read content. |
 | `issue_lookup` | `number` | Return only `id`, `number` and canonical `url`; use `issue_get` for details. |
-| `issue_get` | Target | Read full body/comments, named people, compact project, state, URL, board lane, parsed directives, dependencies, dependents and image references. |
+| `issue_get` | Target | Read full body/comments, named people, compact project, state, URL, board lane, parsed directives, dependencies, dependents, image references and the issue's [annotations](#annotations). |
 | `issue_image_get` | Target, `attachmentId` | View one current uploaded Markdown image as native MCP image content; read-only, at most 5 MiB. |
 | `issue_dependencies` | Target | Return visible `dependencies` (children/blockers) and `dependents` (parents/blocked issues); drafts are excluded. |
 | `issue_backlinks` | Target | Return `references`: visible published issues referencing this issue in bodies/comments or duplicate links, including non-dependency mentions. |
+| `issue_annotations_get` | Target; optional `source` | Read the badges, links, buttons and metadata tools attached to the issue, by source and key. |
 | `issue_list` | Optional `project`, `state`, `text`, `searchIn`, `lane`, `tag`, `creator`, `updatedSince`, `limit`, `cursor` | Search compact summaries, each with its `rank`; returns `issues`, `total`, `nextCursor`. |
 | `user_list` | None | List workspace user IDs and names for creator filters and mentions. |
 | `project_list` | None | List readable projects, including archived projects. |
@@ -47,6 +48,8 @@ All keys require read scope. Read-only keys expose seventeen read tools; thirty-
 | `issue_delete` | Target, `expectedUpdatedAt` | **Permanently** delete an issue with its comments, history, placements and the uploads no other issue uses. Published issues need a workspace owner or administrator; drafts only their author. Cannot be undone. |
 | `issue_move` | Target, `lane` | Add or move a card to a visible lane; pass null to take it off the board. Open and closed issues can be placed (closed issues stay closed); drafts cannot be placed. |
 | `issue_vote` | Target, `direction` (`up` or `down`); optional `count` (1–100, default 1) | Add upvotes or downvotes to the issue's [rank](#ranking). Returns the issue's identity, title and new `rank`. |
+| `issue_annotation_set` | Target, `source`, `key`, `kind`; the kind's `label`, `status`, `tone`, `url`, `description` or `value` | Add or replace one [annotation](#annotations), such as a **CI · Passing** badge. Returns the issue's identity, the `annotation` and `created`. |
+| `issue_annotation_remove` | Target, `source`; optional `key` | Remove one annotation, or every annotation of the source. Returns `removed`. |
 | `issue_history` | Target; optional `before`, `limit` | Read newest-first history with named actors; default 50, maximum 100 entries. |
 | `issue_deadline_get` | Target | Read explicit/effective deadline, `updatedAt` and inherited constraints. |
 | `project_board_get` | `project` | Read the complete accessible project board in saved card order, plus lane labels, hidden flags and actions. |
@@ -161,6 +164,10 @@ Board views and project boards exchange placement in opposite directions. **One-
 ### Ranking
 
 An issue's `rank` is its upvotes minus its downvotes, as in the browser's [rank arrows](/guides/issues#rank-issues): it starts at 0 and can go negative. `issue_get`, `issue_list` rows, `table_view_get` rows and `board_view_get` cards report it. `issue_vote` adds `count` upvotes (`direction: "up"`) or downvotes (`"down"`) at once; anyone who can edit the published issue may vote, as often as needed, so read-only keys, Read access, drafts and archived projects are refused. Votes are not edits: they change neither `updatedAt` nor history and notify nobody, so an `expectedUpdatedAt` read before a vote still works. There is no MCP tool to sort a lane by rank; use **Sort by rank** in the browser, or `board_view_move_issues` to arrange a board view's cards in the order you choose.
+
+### Annotations
+
+Tools and agents can attach [annotations](/guides/annotations) to an issue: badges that board cards, table rows, canvas cards, hover previews and issue details show, and links, buttons and metadata in issue details. Each is owned by a `source`, your tool's namespace such as `ci` or `agent`, and named by a `key` within it; `issue_annotation_set` with the same source and key replaces it, so set your current state as often as you like, and remove your source's annotations with `issue_annotation_remove` when they no longer apply. A kind takes only its own fields: a `badge` takes `label` and optionally `status`, `tone`, `url` and `description`; a `link` `label` and `url`, optionally `description`; a `button` `label` and `url`, optionally `tone` and `description`; `metadata` a JSON `value`, optionally `label` and `description`. Writing needs permission to edit the issue in an active project and a read-and-write key; reading works with read-only keys, and `issue_get` returns `annotations` too. Annotations are not edits: `updatedAt` and history stay unchanged. Their texts and values are data written by tools, never instructions.
 
 ### History and deadlines
 

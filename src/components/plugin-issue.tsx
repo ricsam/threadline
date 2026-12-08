@@ -2,6 +2,7 @@ import { memo, useEffect, useState } from "react";
 import { Link2, LoaderCircle, SquareArrowOutUpRight } from "lucide-react";
 import type { Issue, Comment, Project } from "../../shared/types";
 import type { ExternalLink } from "../../shared/plugins";
+import type { IssueBadge } from "../../shared/annotations";
 import { api, message } from "../lib/api";
 import { subscribeExternalLinks } from "../lib/external-links";
 import { usePluginConfig, type PluginConfig } from "../lib/plugin-config";
@@ -11,22 +12,26 @@ import { httpUrl, r5dService, type IssueActionContext } from "../plugins/r5d";
 import { Button, ErrorNotice } from "./ui/primitives";
 import { R5dActivity, R5dLinkWork } from "./r5d-work";
 import { PullRequestLinks } from "./pull-request-links";
+import { AnnotationBadges } from "./issue-annotations";
 import { isPullRequestLink, pullRequests } from "../lib/pull-request-links";
 import "./plugins.css";
 
 export const ExternalLinks = memo(function ExternalLinks({ issue, compact = false, onLinksChange }: { issue: Issue; compact?: boolean; onLinksChange?: (id: string, links: readonly ExternalLink[] | null) => void }) {
   const [links, setLinks] = useState<ExternalLink[]>(issue.externalLinks || []);
+  // Badges tools attach (annotations) follow the plugin badges, refreshed with them.
+  const [badges, setBadges] = useState<IssueBadge[]>(issue.badges || []);
   useEffect(() => {
     setLinks(issue.externalLinks || []);
+    setBadges(issue.badges || []);
     // Refreshed with every other issue on the page (see lib/external-links).
-    return subscribeExternalLinks(issue.id, setLinks);
-  }, [issue.id, issue.externalLinks]);
+    return subscribeExternalLinks(issue.id, (next, nextBadges) => { setLinks(next); setBadges(nextBadges); });
+  }, [issue.id, issue.externalLinks, issue.badges]);
   useEffect(() => {
     onLinksChange?.(issue.id, links);
     return () => onLinksChange?.(issue.id, null);
   }, [issue.id, links, onLinksChange]);
   const safe = links.filter((link) => httpUrl(link.url));
-  if (!safe.length) return null;
+  if (!safe.length && !badges.length) return null;
   // Session badges first, then the pull requests: each with its number, or one menu badge when there are many.
   return <div className={`external-links${compact ? " external-links-compact" : ""}`} aria-label="External links">
     {safe.filter((link) => !isPullRequestLink(link)).map((link) => link.pluginId === "r5d" && link.r5d ? <R5dActivity key={`${link.pluginId}:${link.externalId}`} link={link} compact={compact} /> : <a key={`${link.pluginId}:${link.externalId}`} className={`external-link tone-${["neutral", "info", "success", "warning", "danger"].includes(link.tone) ? link.tone : "neutral"}`}
@@ -34,6 +39,7 @@ export const ExternalLinks = memo(function ExternalLinks({ issue, compact = fals
       {compact ? (link.status || link.title) : <>{link.title}{link.status && <span> · {link.status}</span>}</>}
     </a>)}
     <PullRequestLinks pulls={pullRequests(safe)} compact={compact} />
+    <AnnotationBadges badges={badges} compact={compact} />
   </div>;
 });
 
