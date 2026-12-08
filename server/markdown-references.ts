@@ -5,7 +5,9 @@ import remarkGfm from "remark-gfm";
 import { extractDependencyNumbers, type DependencyContext } from "../shared/issue-dependencies";
 import { extractBacklinkNumbers } from "../shared/issue-backlinks";
 import type { GitHubPullReference } from "../shared/github-pull-references";
+import type { GitMcpChangeReference } from "../shared/gitmcp-change-references";
 import { closedByReferences } from "./plugins/github-references";
+import { gitMcpClosedByReferences } from "./plugins/gitmcp-references";
 
 /** What the server derives from one issue body or comment. Frozen: shared by every caller. */
 export interface MarkdownReferences {
@@ -15,10 +17,13 @@ export interface MarkdownReferences {
   readonly backlinks: readonly number[];
   /** `Closed by <GitHub pull request URL>` directives. */
   readonly closing: readonly Readonly<GitHubPullReference>[];
+  /** `Closed by <git-mcp merge or pull request URL>` directives, on any host: the git-mcp plugin
+   * keeps those of its own server. */
+  readonly changes: readonly Readonly<GitMcpChangeReference>[];
 }
 
 /**
- * Dependency graphs, backlinks, inherited deadlines and GitHub PR linking all
+ * Dependency graphs, backlinks, inherited deadlines and GitHub and git-mcp change linking all
  * read every issue body and comment of a workspace, and parsing that Markdown is
  * by far their most expensive step. One body is parsed once, for all of them,
  * and the result is kept until the body changes.
@@ -59,6 +64,7 @@ export function markdownReferences(body: string, context: DependencyContext): Ma
     dependencies,
     backlinks: Object.freeze(extractBacklinkNumbers(body, context, tree, dependencies)),
     closing: Object.freeze(closedByReferences(body, tree).map((reference) => Object.freeze(reference))),
+    changes: Object.freeze(gitMcpClosedByReferences(body, tree).map((reference) => Object.freeze(reference))),
   });
   cache.set(key, value);
   if (cache.size > MARKDOWN_REFERENCE_CACHE_ENTRIES) cache.delete(cache.keys().next().value!);

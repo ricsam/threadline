@@ -1,4 +1,5 @@
 import { githubPullReference, type GitHubPullReference } from "./github-pull-references";
+import { gitMcpChangeReference, type GitMcpChangeReference } from "./gitmcp-change-references";
 import { isIssueId, issueReference } from "./issue-references";
 
 /** Minimal mdast-compatible shape, also usable by editor adapters. */
@@ -11,7 +12,7 @@ export type DirectiveNode = {
   position?: { start: { line: number; column: number; offset?: number }; end: { line: number; column: number; offset?: number } };
   children?: DirectiveNode[];
 };
-export type DirectiveKind = "dependency" | "github";
+export type DirectiveKind = "dependency" | "github" | "gitmcp";
 export type DirectiveHighlight = { node: DirectiveNode; start: number; end: number; kind: DirectiveKind };
 
 // Unlike whitespace, this cannot join words or make a link label into a directive.
@@ -161,6 +162,17 @@ export function findGithubDirectiveReferences(value: string): { start: number; e
   return matches;
 }
 
+/** `Closed by` and the web page of a git-mcp merge or pull request (…/merge-requests/12 or
+ * …/pulls/12) on any http(s) host: which host is a git-mcp server is the plugin's setting. */
+export function findGitMcpDirectiveReferences(value: string): { start: number; end: number; reference: GitMcpChangeReference }[] {
+  const matches: { start: number; end: number; reference: GitMcpChangeReference }[] = [];
+  for (const match of value.matchAll(/\b(closed\s+by)\s+<?(https?:\/\/[^\s<>\u0000`"'\[\]]+)/gi)) {
+    const reference = gitMcpChangeReference(match[2]!.replace(/[.,;:!?)\}*~]+$/, ""));
+    if (reference) matches.push({ start: match.index!, end: match.index! + match[1]!.length, reference });
+  }
+  return matches;
+}
+
 /** Run per prose block: block boundaries cannot join keywords and references. */
 export function visitDirectiveBlocks(tree: DirectiveNode, visit: (node: DirectiveNode, html: DirectiveHtmlState) => void, html = createDirectiveHtmlState(tree)): void {
   if (tree.type === "html") { html.track(tree); return; }
@@ -257,6 +269,7 @@ export function findDirectiveHighlights(tree: DirectiveNode): DirectiveHighlight
         offset += line.length + 1;
       }
       for (const match of findGithubDirectiveReferences(value)) add(spans(match.start, match.end, "github"));
+      for (const match of findGitMcpDirectiveReferences(value)) add(spans(match.start, match.end, "gitmcp"));
     }
   };
   visit([tree]);
@@ -321,6 +334,10 @@ export function findIgnoredDirectives(tree: DirectiveNode): IgnoredDirective[] {
     for (const match of findGithubDirectiveReferences(hidden.value)) {
       const lineEnd = hidden.value.indexOf("\n", match.start);
       add("github", match.start, match.end, lineEnd === -1 ? hidden.value.length : lineEnd);
+    }
+    for (const match of findGitMcpDirectiveReferences(hidden.value)) {
+      const lineEnd = hidden.value.indexOf("\n", match.start);
+      add("gitmcp", match.start, match.end, lineEnd === -1 ? hidden.value.length : lineEnd);
     }
     result.push(...found.sort((a, b) => (a.line ?? 0) - (b.line ?? 0)));
   });

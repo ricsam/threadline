@@ -465,6 +465,8 @@ export const r5dPlugin: PluginDefinition = {
   },
   publicFields: ["baseUrl", "team", "displayName", "launchPrompt", "projects"],
   displayName: r5dDisplayName,
+  // The team key belongs to one team of one service.
+  boundSecrets: [{ secret: "apiKey", settings: ["baseUrl", "team"], message: (name) => `Re-enter the team API key when changing the ${name} URL or team` }],
   mcpTools: r5dMcpTools,
   mcpInstructions: "With the Octomerge plugin enabled in a workspace, r5d_links_get, r5d_link_add and r5d_link_remove read and change which Octomerge sessions and branches its issues show. Threadline follows only Octomerge work shared with the Octomerge team that workspace's plugin is configured for.",
   async check(context) {

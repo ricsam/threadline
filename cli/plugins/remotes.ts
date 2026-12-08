@@ -1,5 +1,5 @@
 import { CliError, clean } from "../core";
-import { displayRemote, gitRemotes, repositoryArgument, repositoryKey, repositoryText, type RepositoryKey } from "../git";
+import { displayRemote, gitRemotes, repositoryArgument, repositoryKey, repositoryText, type OwnerRepository, type RepositoryKey } from "../git";
 import type { ProjectRef } from "../model";
 import { grid } from "../output";
 import type { PluginCommandContext } from "./types";
@@ -13,8 +13,9 @@ export type CheckedRemote = { name: string | null; url: string | null; key: Repo
 const publicRemote = (remote: CheckedRemote) => ({ name: remote.name, url: remote.url, repository: remote.key ? repositoryText(remote.key) : null });
 
 /** REMOTE is a remote name of the git checkout in the current directory, a remote URL,
- * HOST/PATH or a GitHub OWNER/REPO; without it, every remote of that checkout. */
-export async function checkedRemotes(argument: string | undefined): Promise<CheckedRemote[]> {
+ * HOST/PATH or an OWNER/REPO (on GitHub, or where `ownerRepository` says); without it, every
+ * remote of that checkout. */
+export async function checkedRemotes(argument: string | undefined, ownerRepository?: OwnerRepository): Promise<CheckedRemote[]> {
   if (argument === undefined) {
     const remotes = await gitRemotes();
     if (!remotes) throw new CliError("Not in a git checkout: run it in one, or pass REMOTE (a remote URL or OWNER/REPO).", 2);
@@ -26,7 +27,7 @@ export async function checkedRemotes(argument: string | undefined): Promise<Chec
   // A remote of the checkout wins over the same text read as OWNER/REPO.
   const named = (await gitRemotes().catch(() => null))?.find((remote) => remote.name === argument);
   if (named) return [{ name: named.name, url: displayRemote(named.url), key: named.key }];
-  const typed = repositoryArgument(argument);
+  const typed = repositoryArgument(argument, ownerRepository);
   if (typed) return [{ name: null, url: null, key: typed }];
   throw new CliError(`${JSON.stringify(argument)} is not a remote of this checkout, a remote URL or OWNER/REPO.`, 2);
 }
@@ -64,8 +65,10 @@ export async function findProjects<M extends ProjectMapping>(context: PluginComm
   columns: MappingColumn<M>[];
   /** How to list the mappings, for the failure message. */
   hint: string;
+  /** Where a typed OWNER/REPO is: GitHub unless the plugin's repositories live elsewhere. */
+  ownerRepository?: OwnerRepository;
 }) {
-  const remotes = await checkedRemotes(context.args[0]);
+  const remotes = await checkedRemotes(context.args[0], options.ownerRepository);
   const mapped = await mappedProjects(context, options.mappings);
   const found = remotes.flatMap((remote) => remote.key ? mapped.filter(({ mapping }) => options.matches(mapping, remote.key!)).map((item) => ({ ...item, remote })) : []);
   if (!found.length) {

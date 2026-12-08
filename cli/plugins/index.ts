@@ -5,15 +5,17 @@ import { grid } from "../output";
 import type { Format } from "../render";
 import type { Spec } from "../views";
 import { githubCli } from "./github";
+import { gitmcpCli } from "./gitmcp";
 import { r5dCli } from "./r5d";
 import type { CliPlugin, Flags, PluginCommand, PluginConfig } from "./types";
 
 /** Plugins' CLI commands, `threadline plugin PLUGIN COMMAND`: first-party compiled modules
  * only, like the server's and the browser's plugin registries. A command runs only while its
  * plugin is enabled for the caller in the selected workspace: for all of its members, or for them.
- * PLUGIN is the plugin's spelling or its ID: plugin otti and plugin r5d run the same commands. */
-export const cliPlugins: CliPlugin[] = [githubCli, r5dCli];
-/** How help, usage and messages spell a plugin: otti for r5d, otherwise its ID. */
+ * PLUGIN is the plugin's spelling or its ID: plugin otti and plugin r5d run the same commands,
+ * as do plugin git-mcp and plugin gitmcp. */
+export const cliPlugins: CliPlugin[] = [githubCli, gitmcpCli, r5dCli];
+/** How help, usage and messages spell a plugin: otti for r5d, git-mcp for gitmcp, otherwise its ID. */
 const spelling = (plugin: CliPlugin) => plugin.spelling ?? plugin.id;
 const COMMAND_NAME = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 /** A malformed or repeated command name or plugin spelling (list is plugin list), or a plugin
@@ -51,7 +53,7 @@ export const PLUGIN_HELP = ["  plugin list", ...cliPlugins.map(commandLines)].jo
 const GENERAL_NOTES = `Plugins add commands while they are enabled for you in the selected workspace: plugin
 list shows which plugins are, and a plugin's command says when its plugin is not (exit 1).
 REMOTE is a remote name of the git checkout in the current directory, a remote URL,
-HOST/PATH or a GitHub OWNER/REPO.`;
+HOST/PATH or an OWNER/REPO: on GitHub, or on the plugin's git-mcp server for plugin git-mcp.`;
 export const PLUGIN_HELP_NOTES = [GENERAL_NOTES, ...cliPlugins.flatMap((plugin) => plugin.notes ? [plugin.notes] : [])].join("\n\n");
 /** Help sections: `plugin` for every plugin command, `plugin PLUGIN` for one plugin's. */
 export const pluginSections: Record<string, string[]> = {

@@ -8,6 +8,10 @@ export const repositoryText = (key: RepositoryKey) => `${key.host}/${key.path}`;
 export const sameRepository = (a: RepositoryKey, b: RepositoryKey) => a.host === b.host && a.path === b.path;
 /** A GitHub repository name as the GitHub plugin maps it: OWNER/REPO. */
 const GITHUB_REPOSITORY = /^[a-z0-9][a-z0-9-]{0,38}\/[a-z0-9_.-]{1,100}$/i;
+/** Where a bare OWNER/REPO argument is, and what one looks like there: GitHub's, unless a
+ * plugin's commands look up another host (the git-mcp plugin's server). */
+export type OwnerRepository = { host: string; pattern: RegExp };
+export const GITHUB_OWNER_REPOSITORY: OwnerRepository = { host: "github.com", pattern: GITHUB_REPOSITORY };
 const SCHEMES = new Set(["http", "https", "ssh", "git", "git+ssh", "ssh+git"]);
 
 function key(host: string, rawPath: string): RepositoryKey | null {
@@ -37,14 +41,16 @@ export function repositoryKey(remote: string): RepositoryKey | null {
   return scp ? key(scp[1]!, scp[2]!) : null;
 }
 
-/** A repository as someone types it: a remote URL, HOST/PATH (github.com/acme/api) or a
- * GitHub OWNER/REPO. */
-export function repositoryArgument(value: string): RepositoryKey | null {
+/** A repository as someone types it: a remote URL, HOST/PATH (github.com/acme/api) or an
+ * OWNER/REPO on GitHub, or on the host `ownerRepository` names. */
+export function repositoryArgument(value: string, ownerRepository: OwnerRepository = GITHUB_OWNER_REPOSITORY): RepositoryKey | null {
   const remote = repositoryKey(value);
   if (remote) return remote;
   const text = value.trim();
+  // OWNER/REPO first: a git-mcp namespace may contain dots, as a host name does. GitHub owners never do.
+  if (ownerRepository.pattern.test(text)) return key(ownerRepository.host, text);
   if (/^[^/\s:@]+\.[^/\s:@]+\/[^\s]+$/.test(text)) return key(text.slice(0, text.indexOf("/")), text.slice(text.indexOf("/")));
-  return GITHUB_REPOSITORY.test(text) ? key("github.com", text) : null;
+  return null;
 }
 
 /** A remote URL fit for a terminal: an http(s) URL loses any user name and password (tokens

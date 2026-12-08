@@ -68,7 +68,7 @@ export type PluginAdminSettings = PluginMetadata & {
  * (`all`, how every plugin starts), or only the members in `userIds`
  * (`selected`, which may be none). For the others the plugin is as if it were
  * off: no buttons, menus or badges, CLI commands, MCP tools or plugin routes.
- * Its background work (the Octomerge feed, GitHub's merge automation) still
+ * Its background work (the Octomerge feed, GitHub's and git-mcp's merge automation) still
  * runs for the whole workspace. `userIds` is empty for `all`.
  */
 export type PluginMembers = { scope: "all" | "selected"; userIds: string[] };
@@ -154,6 +154,25 @@ export const pluginRegistry: PluginMetadata[] = [
       { name: "token", label: "GitHub read-only personal access token", type: "secret", required: true },
       { name: "projects", label: "Repository mappings", type: "project-table", columns: [
         { name: "repository", label: "GitHub repository (owner/repo)", type: "text" },
+      ] },
+    ],
+  },
+  {
+    // git-mcp (https://github.com/ricsam/git-mcp) is self-hosted: each workspace names its server.
+    // The ID has no dash, like every plugin ID; its CLI commands are threadline plugin git-mcp.
+    id: "gitmcp", name: "git-mcp",
+    description: "Link git-mcp merge and pull requests from Threadline issues and comments, track their status, and close issues on resolving default-branch merges in mapped projects. Needs git-mcp 0.3.0 or newer. Saving binds automation to your workspace permissions.",
+    fields: [
+      {
+        name: "baseUrl", label: "git-mcp base URL", type: "url", required: true, placeholder: "https://git.example.com",
+        description: "The address people open git-mcp at (its BASE_URL), without a path. Links and Closed by directives use it.",
+      },
+      {
+        name: "token", label: "git-mcp read-only personal access token", type: "secret", required: true,
+        description: "A personal access token with only the read scope, of a git-mcp user who can read every mapped repository. Changing the base URL requires entering it again.",
+      },
+      { name: "projects", label: "Repository mappings", type: "project-table", columns: [
+        { name: "repository", label: "git-mcp repository (namespace/name)", type: "text" },
       ] },
     ],
   },

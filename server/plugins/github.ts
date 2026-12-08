@@ -1,8 +1,9 @@
 import { pluginRegistry } from "../../shared/plugins";
-import { issueReference } from "../../shared/issue-references";
 import { PluginError, type PluginContext, type PluginDefinition } from "./index";
+import { closingReferences, type RepositoryMapping } from "./repository-automation";
+export { closingReferences } from "./repository-automation";
 
-export type GitHubMapping = { projectId: string; repository: string };
+export type GitHubMapping = RepositoryMapping;
 export type GitHubPull = { id: number; number: number; title?: string; body: string | null; state: "open" | "closed"; draft?: boolean; merged_at: string | null; updated_at: string; base: { repo: { full_name: string }; ref: string } };
 export function githubMappings(values: Record<string, unknown>): GitHubMapping[] {
   const rows = values.projects as GitHubMapping[];
@@ -24,34 +25,6 @@ async function api<T>(c: PluginContext, path: string, allowMissing = false): Pro
     throw new GitHubRetry(Math.min(86400000, Math.max(60000, retry * 1000 || 0, reset || 0)));
   }
   return response.json() as Promise<T>;
-}
-/** One standalone directive with a canonical Threadline URL, outside fences/quotes/code. */
-export function closingReferences(body: string, baseUrl: string) {
-  const refs: { workspaceSlug: string; number: string }[] = [];
-  let fence: { char: string; length: number } | null = null;
-  for (const line of body.replace(/<!--[\s\S]*?(?:-->|$)/g, "").split(/\r?\n/)) {
-    const marker = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
-    if (fence) {
-      if (marker && marker[1]![0] === fence.char && marker[1]!.length >= fence.length && !marker[2]!.trim()) fence = null;
-      continue;
-    }
-    if (marker && !(marker[1]![0] === "`" && marker[2]!.includes("`"))) {
-      fence = { char: marker[1]![0]!, length: marker[1]!.length };
-      continue;
-    }
-    const match = /^(?:closes?|closed|fix(?:es|ed)?|resolv(?:e|es|ed))\s+(\S+?)[.!]?\s*$/i.exec(line);
-    if (!match) continue;
-    const target = match[1]!;
-    try {
-      const url = new URL(target), base = new URL(baseUrl);
-      if (url.username || url.password || url.search || url.hash) continue;
-      if (url.origin === base.origin) {
-        const ref = issueReference(url.pathname);
-        if (ref) refs.push(ref);
-      }
-    } catch { /* Not a canonical URL. */ }
-  }
-  return refs;
 }
 function validPull(pull: GitHubPull, mapping: GitHubMapping, number = pull?.number) {
   if (!pull || !Number.isSafeInteger(pull.id) || pull.id <= 0 || !Number.isSafeInteger(pull.number) || pull.number <= 0 || pull.number !== number ||
@@ -121,6 +94,7 @@ async function delay(ms: number, signal: AbortSignal) {
 }
 export const githubPlugin: PluginDefinition = {
   ...pluginRegistry.find(p => p.id === "github")!, defaults: { projects: [] }, publicFields: ["projects"],
+  repositories: { mappings: githubMappings, activationKey: (mapping) => `${mapping.projectId}:${mapping.repository}`, poll: pollGitHub },
   async hook(event, c) {
     if (!["issue.created", "issue.updated", "comment.created", "comment.updated"].includes(event.type)) return;
     // Content is committed before hooks run. Polling also recovers old directives

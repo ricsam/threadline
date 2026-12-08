@@ -6,6 +6,7 @@ import { useWorkspace } from "../lib/workspace";
 import { Button, ErrorNotice, Loading } from "./ui/primitives";
 import { useNotification } from "./ui/snackbar";
 import { GithubPullRequests } from "./github-pull-requests";
+import { GitMcpChanges } from "./gitmcp-changes";
 import { PeopleSelection } from "./bulk-access";
 import "./plugins.css";
 
@@ -109,7 +110,8 @@ function PluginForm({ plugin, endpoint, canEdit, people, onSaved }: { plugin: Pl
         maxLength={field.maxLength}
         value={String(values[field.name] ?? "")} onChange={(event) => update(field.name, event.target.value)} />}
       {field.description && <small id={descriptionId} className="muted">{field.description}</small>}
-      {field.type === "secret" && canEdit && <small className="muted">Leave blank to keep the saved secret. Secrets are never returned to your browser.</small>}
+      {/* A secret with a description of its own (git-mcp's token) gets the hint after a space. */}
+      {field.type === "secret" && canEdit && <>{field.description && " "}<small className="muted">Leave blank to keep the saved secret. Secrets are never returned to your browser.</small></>}
     </label>;
   }
   return <section className="settings-card" aria-label={`${plugin.name} plugin settings`}>
@@ -123,6 +125,7 @@ function PluginForm({ plugin, endpoint, canEdit, people, onSaved }: { plugin: Pl
       {canEdit && <Button disabled={busy}>{busy ? "Saving…" : `Save ${plugin.name} settings`}</Button>}
     </fieldset></form>
     {plugin.id === "github" && <GithubPullRequests plugin={plugin} endpoint={endpoint} canEdit={canEdit} />}
+    {plugin.id === "gitmcp" && <GitMcpChanges plugin={plugin} endpoint={endpoint} canEdit={canEdit} />}
   </section>;
 }
 
