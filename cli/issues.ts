@@ -3,9 +3,13 @@ import { basename } from "node:path";
 import type { BoardSettings, Comment, DeletedIssue, Issue, Project, User } from "../shared/types";
 import { isLabel } from "../shared/hashtag-matches";
 import { laneDefinitions } from "../shared/saved-board-edits";
+import {
+  ANNOTATION_KINDS, ANNOTATION_KIND_FIELDS, annotationNameProblem, annotationValueText, parseAnnotationInput,
+  type AnnotationKind, type IssueAnnotation,
+} from "../shared/annotations";
 import { CliError, clean, issueTarget, workspaceSlug } from "./core";
 import { type IssueObject, type Model, projectLane } from "./model";
-import { plural } from "./output";
+import { age, grid, plural, truncate } from "./output";
 import { headline, historyDetails, issueLabel, issueOverview, issueTable, type Format } from "./render";
 import type { Spec } from "./views";
 
@@ -34,6 +38,10 @@ export const issueSpecs: Record<string, Spec> = {
   "issue deps": { args: 1 },
   "issue backlinks": { args: 1 },
   "issue attach": { values: ["body", "body-file"], booleans: ["comment"], ...range(2, 21, "issue attach expects an issue and 1-20 files.") },
+  "issue annotations": { values: ["source"], args: 1 },
+  "issue annotate": { values: ["kind", "label", "status", "tone", "url", "description", "value", "value-file"],
+    ...range(3, 3, "issue annotate expects an issue, a source and a key: issue annotate ISSUE SOURCE KEY --kind KIND ...") },
+  "issue unannotate": range(2, 3, "issue unannotate expects an issue, a source and optionally a key: issue unannotate ISSUE SOURCE [KEY]"),
   "comment edit": { values: ["body", "body-file", "expected-updated-at"], args: 1 },
   "comment delete": { values: ["expected-updated-at"], booleans: ["yes"], args: 1 },
 };
@@ -62,6 +70,11 @@ export const ISSUE_HELP = `  issue list [--project PROJECT] [--state open|closed
   issue deps ISSUE
   issue backlinks ISSUE
   issue attach ISSUE FILE... [--comment [--body TEXT | --body-file PATH|-]]
+  issue annotations ISSUE [--source SOURCE]
+  issue annotate ISSUE SOURCE KEY --kind badge|link|button|metadata [--label TEXT]
+                 [--status TEXT] [--tone TONE] [--url URL] [--description TEXT]
+                 [--value JSON | --value-file PATH|-]
+  issue unannotate ISSUE SOURCE [KEY]
   comment edit COMMENT (--body TEXT | --body-file PATH|-) [--expected-updated-at TIME]
   comment delete COMMENT --yes [--expected-updated-at TIME]`;
 export const ISSUE_HELP_NOTES = `ISSUE is an issue's number, as in !12: 12, '!12' or a same-origin issue URL, never the
@@ -73,7 +86,14 @@ deadline. COMMENT is a comment ID from issue view. Several issues are changed wi
 atomic request where the server has one (tag, mention, move per project, depend,
 delete); close, reopen and vote write each issue and report any that failed.
 --expected-updated-at makes a write fail if the issue (or comment) changed since that
-updatedAt; without it the CLI uses the version it just read.`;
+updatedAt; without it the CLI uses the version it just read.
+Annotations are the badges, links, buttons and metadata that tools attach to an issue:
+SOURCE names the tool (ci, deploy-bot) and KEY the annotation within it, in lowercase
+letters and digits with single . _ or - between them; annotating the same SOURCE and KEY
+again replaces it. A badge takes --label and optionally --status, --tone, --url and
+--description; a link --label and --url (--description); a button --label and --url
+(--tone, --description); metadata --value JSON or --value-file (--label, --description).
+TONE is neutral, info, success, warning or danger. Annotations do not edit the issue.`;
 
 const COMMENT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,9})?)?(?:Z|[+-]\d{2}:\d{2})$/i;
@@ -103,7 +123,8 @@ const reasons: Record<string, "completed" | "not_planned" | "duplicate"> = { com
 /** Positional issue targets of a command; tags and files are not targets. */
 export function issueArgs(command: string, args: string[]): string[] {
   if (command === "issue tag") return args.filter(looksLikeTarget);
-  if (command === "issue attach" || command.startsWith("issue ") && Object.hasOwn(issueSpecs, command) && issueSpecs[command]!.args === 1) return args.slice(0, 1);
+  if (command === "issue attach" || command === "issue annotate" || command === "issue unannotate"
+    || command.startsWith("issue ") && Object.hasOwn(issueSpecs, command) && issueSpecs[command]!.args === 1) return args.slice(0, 1);
   if (command.startsWith("comment ")) return [];
   return args;
 }
@@ -169,12 +190,76 @@ export function validateIssueFlags(command: string, args: string[], flags: Flags
   if (command === "issue history" && flags.limit && Number(one("limit")) > 100) usage("--limit must be at most 100 for history.");
   if (command === "issue history" && flags.before && !/^[1-9]\d{0,15}$/.test(one("before")!)) usage("--before takes a history entry ID from --json (nextBefore).");
   if (command === "issue attach" && (flags.body || flags["body-file"]) && !flags.comment) usage("--body and --body-file need --comment: the text goes before the attachments in a new comment.");
+  if (command === "issue annotations" && flags.source) annotationName("source", one("source")!);
+  if (command === "issue unannotate") { annotationName("source", args[1]!); if (args[2] !== undefined) annotationName("key", args[2]); }
+  if (command === "issue annotate") validateAnnotate(args, flags);
   if (command.startsWith("comment ")) {
     if (!COMMENT_ID.test(args[0]!)) usage("Expected a comment ID (a UUID shown by issue view).");
     if (command === "comment edit" && !flags.body && !flags["body-file"]) usage("comment edit requires --body or --body-file.");
     if (command === "comment delete" && !flags.yes) usage("comment delete permanently deletes the comment. Pass --yes to confirm.");
   }
   for (const target of issueArgs(command, args)) if (!looksLikeTarget(target)) usage(`Expected an issue number, !NUMBER or issue URL, not ${JSON.stringify(target)}.`);
+}
+
+// Annotations -----------------------------------------------------------------------
+const ANNOTATION_OPTIONS = ["label", "status", "tone", "url", "description"] as const;
+function annotationName(field: "source" | "key", value: string): string {
+  const problem = annotationNameProblem(field, value);
+  return problem ? usage(`${problem}.`) : value;
+}
+/** The request body of issue annotate: the kind and the options given for it. */
+function annotationInput(flags: Flags, value?: unknown): Record<string, unknown> {
+  const body: Record<string, unknown> = { kind: flags.kind![0] };
+  for (const option of ANNOTATION_OPTIONS) if (flags[option]) body[option] = flags[option]![0];
+  if (value !== undefined) body.value = value;
+  return body;
+}
+function jsonOption(text: string, option: string): unknown {
+  try { return JSON.parse(text); } catch {
+    return usage(`${option} must be JSON, such as '"v1.2"' for a string, 42, true, null or '{"os": "linux"}'.`);
+  }
+}
+/** issue annotate's usage checks, before any request: the kind's options only, each valid
+ * as the server checks it (shared/annotations.ts). A --value-file is read and checked later. */
+function validateAnnotate(args: string[], flags: Flags) {
+  annotationName("source", args[1]!);
+  const key = annotationName("key", args[2]!);
+  const kind = flags.kind?.[0];
+  if (!kind) return usage("issue annotate requires --kind badge, link, button or metadata.");
+  if (!(ANNOTATION_KINDS as readonly string[]).includes(kind)) return usage("--kind must be badge, link, button or metadata.");
+  const fields = ANNOTATION_KIND_FIELDS[kind as AnnotationKind];
+  const option = (field: string) => field === "value" ? "--value or --value-file" : `--${field}`;
+  const takes = [...fields.required, ...fields.optional].map(option);
+  const noun = kind === "metadata" ? "Metadata" : `A ${kind}`;
+  for (const given of [...ANNOTATION_OPTIONS, "value", "value-file"]) {
+    const field = given === "value-file" ? "value" : given;
+    if (flags[given] && !fields.required.includes(field) && !fields.optional.includes(field))
+      usage(`${noun} takes ${takes.slice(0, -1).join(", ")} and ${takes.at(-1)}, not --${given}.`);
+  }
+  for (const field of fields.required)
+    if (!flags[field] && !(field === "value" && flags["value-file"])) usage(`${noun} needs ${option(field)}.`);
+  if (flags.value && flags["value-file"]) usage("Use only one of --value and --value-file.");
+  if ((flags.label?.length ?? 0) > 1) usage("Pass --label once.");
+  const value = flags.value ? jsonOption(flags.value[0]!, "--value") : kind === "metadata" ? null : undefined;
+  const parsed = parseAnnotationInput(annotationInput(flags, value), key);
+  if ("error" in parsed) usage(`${parsed.error}.`);
+}
+/** One annotation in a sentence: badge ci/build: CI · Passing. */
+function annotationSummary(annotation: IssueAnnotation): string {
+  const text = annotation.kind === "badge" ? `${annotation.label}${annotation.status ? ` · ${annotation.status}` : ""}`
+    : annotation.kind === "metadata" ? `${annotation.label} = ${truncate(annotationValueText(annotation.value), 60)}`
+    : `${annotation.label} (${annotation.url})`;
+  return clean(`${annotation.kind} ${annotation.source}/${annotation.key}: ${text}`);
+}
+function annotationTable(annotations: IssueAnnotation[], format: Format): string {
+  const headers = format.wide ? ["SOURCE", "KEY", "KIND", "LABEL", "STATUS/VALUE", "TONE", "UPDATED", "DESCRIPTION", "URL"] : ["SOURCE", "KEY", "KIND", "LABEL", "STATUS/VALUE", "URL"];
+  return grid(headers, annotations.map((annotation) => {
+    const detail = annotation.kind === "metadata" ? truncate(annotationValueText(annotation.value), 60) : annotation.status ?? "-";
+    const cells = [annotation.source, annotation.key, annotation.kind, annotation.label, detail];
+    return format.wide
+      ? [...cells, annotation.tone, age(annotation.updatedAt), annotation.description ? truncate(annotation.description.replace(/\s+/g, " "), 60) : "-", annotation.url ?? "-"]
+      : [...cells, annotation.url ?? "-"];
+  }), { noHeaders: format.noHeaders });
 }
 
 export type IssueContext = {
@@ -402,6 +487,49 @@ export async function runIssueCommand(command: string, context: IssueContext) {
       return;
     }
     case "issue attach": return attach(context, receipt);
+    case "issue annotations": {
+      const detail = await model.issue(args[0]!);
+      const source = one("source");
+      const { annotations } = await api.request<{ annotations: IssueAnnotation[] }>(`/api/issues/${enc(detail.issue.id)}/annotations${source ? `?source=${enc(source)}` : ""}`);
+      out({ issue: model.ref(detail.issue), annotations }, annotations.length ? annotationTable(annotations, context.format)
+        : `${issueLabel(detail.issue)} has no annotations${source ? ` from ${source}` : ""}.`);
+      return;
+    }
+    case "issue annotate": {
+      const [target, source, key] = args as [string, string, string];
+      const value = flags.value ? jsonOption(one("value")!, "--value")
+        : flags["value-file"] ? jsonOption(await context.readInput(one("value-file")!), "--value-file") : undefined;
+      const body = annotationInput(flags, value);
+      const parsed = parseAnnotationInput(body, key);
+      if ("error" in parsed) usage(`${parsed.error}.`);
+      const detail = await model.issue(target);
+      const result = await api.request<{ annotation: IssueAnnotation; created: boolean }>(
+        `/api/issues/${enc(detail.issue.id)}/annotations/${enc(source)}/${enc(key)}`, "PUT", body);
+      out({ issue: model.ref(detail.issue), annotation: result.annotation, created: result.created },
+        `${result.created ? "Added" : "Updated"} ${annotationSummary(result.annotation)} on ${issueLabel(detail.issue)}.\n${model.issueUrl(detail.issue)}`);
+      return;
+    }
+    case "issue unannotate": {
+      const [target, source, key] = args as [string, string, string | undefined];
+      const detail = await model.issue(target);
+      const path = `/api/issues/${enc(detail.issue.id)}/annotations/${enc(source)}`;
+      const label = issueLabel(detail.issue);
+      if (key === undefined) {
+        const { removed } = await api.request<{ removed: number }>(path, "DELETE");
+        out({ issue: model.ref(detail.issue), source, removed },
+          removed ? `Removed ${plural(removed, "annotation")} of ${source} from ${label}.` : `${label} has no annotations from ${source}.`);
+        return;
+      }
+      try { await api.request(`${path}/${enc(key)}`, "DELETE"); }
+      catch (error) {
+        // Servers without annotations answer every annotation route with Not found.
+        if ((error as { apiError?: unknown }).apiError === "Annotation not found")
+          throw new CliError(`${label} has no annotation ${source}/${key}; threadline issue annotations ${detail.issue.number} lists its annotations.`, 1);
+        throw error;
+      }
+      out({ issue: model.ref(detail.issue), source, key, removed: 1 }, `Removed ${source}/${key} from ${label}.`);
+      return;
+    }
     case "comment edit": {
       const body = (await text("body", "body-file"))!;
       if (!body.trim() || body.length > 100000) usage("Body is empty or too long.");

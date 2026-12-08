@@ -402,7 +402,7 @@ export function IssueTable({
         const deadlineAt = effectiveDeadlineAt(issue);
         const project = projects?.find((candidate) => candidate.id === issue.projectId);
         const visibleLabels = issue.labels.filter((label, index) => index < 4 || tagModes.has(label));
-        const hasLinks = (issue.externalLinks?.length ?? 0) > 0;
+        const hasLinks = (issue.externalLinks?.length ?? 0) > 0 || (issue.badges?.length ?? 0) > 0;
         const hasMeta = visibleLabels.length > 0 || !!deadlineAt || hasLinks;
         const isChecked = selected.includes(issue.id);
         return (

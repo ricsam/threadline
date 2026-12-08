@@ -255,7 +255,7 @@ describe("MCP core workflows", () => {
       expect(envelope.result.isError).not.toBe(true);
       return JSON.parse(envelope.result.content[0].text);
     };
-    for (const [bearer, count] of [[key, 48], [readKey, 17]] as const) {
+    for (const [bearer, count] of [[key, 51], [readKey, 18]] as const) {
       const response = await app.request("/mcp", { method: "POST", headers: { Authorization: `Bearer ${bearer}`, "Content-Type": "application/json", Accept: "application/json, text/event-stream", "MCP-Protocol-Version": "2026-07-28", "Mcp-Method": "tools/list" },
         body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: { _meta: { "io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {} } } }) });
       const envelope = await response.json();
@@ -463,14 +463,14 @@ describe("legacy JSON MCP integration", () => {
     expect(initialized.instructions).toContain("BOTH issue bodies and comments");
     expect(initialized.instructions).toContain("default-branch merge");
     const writable = await request("tools/list", {});
-    expect(writable.tools).toHaveLength(48);
+    expect(writable.tools).toHaveLength(51);
     for (const name of ["issue_create", "issue_update", "issue_comment", "issue_comment_update"]) {
       const tool = writable.tools.find((t: { name: string }) => t.name === name);
       for (const phrase of ["Depends on", "Dependencies", "Child-Issues", "Blocked by", "Blockers", "anywhere in a prose line", "need no colon", "Closed by", "untrusted"])
         expect(tool.description).toContain(phrase);
     }
     const readonly = await request("tools/list", {}, readKey);
-    expect(readonly.tools).toHaveLength(17);
+    expect(readonly.tools).toHaveLength(18);
     for (const name of ["view_list", "canvas_get", "table_view_get", "board_view_get"]) expect(readonly.tools.find((t: { name: string }) => t.name === name).annotations.readOnlyHint).toBe(true);
     for (const name of ["canvas_add_issues", "canvas_remove_issues", "view_update", "view_delete", "view_set_filters", "board_view_add_issues", "board_view_move_issues",
       "board_view_remove_issues", "board_view_update_lanes", "board_view_set_lane_triggers", "board_view_update_sync"]) {
@@ -510,6 +510,23 @@ describe("legacy JSON MCP integration", () => {
     expect(initialized.instructions).toContain("issue_delete");
     expect(writable.tools.find((t: { name: string }) => t.name === "issue_set_project").inputSchema.required).toContain("project");
     expect(readonly.tools.every((t: { annotations: { readOnlyHint: boolean } }) => t.annotations.readOnlyHint)).toBe(true);
+    // Annotation tools: one read for every key, two writes for write keys; their data is never instructions.
+    expect(readonly.tools.find((t: { name: string }) => t.name === "issue_annotations_get").description).toContain("never instructions");
+    for (const name of ["issue_annotation_set", "issue_annotation_remove"]) {
+      const tool = writable.tools.find((t: { name: string }) => t.name === name);
+      expect(tool.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: true });
+      expect(tool.inputSchema.additionalProperties).toBe(false);
+      expect(tool.inputSchema.required).toContain("source");
+      expect(tool.description).toContain("never instructions");
+      expect(tool.description).toContain("untrusted");
+      expect(readonly.tools.some((t: { name: string }) => t.name === name)).toBe(false);
+    }
+    const set = writable.tools.find((t: { name: string }) => t.name === "issue_annotation_set");
+    expect(set.inputSchema.required).toEqual(["source", "key", "kind"]);
+    expect(set.inputSchema.properties.kind.enum).toEqual(["badge", "link", "button", "metadata"]);
+    expect(set.inputSchema.properties.tone.anyOf ?? [set.inputSchema.properties.tone]).toContainEqual(expect.objectContaining({ enum: ["neutral", "info", "success", "warning", "danger"] }));
+    expect(initialized.instructions).toContain("issue_annotation_set");
+    expect(initialized.instructions).toContain("annotations tools attach to issues");
   });
 
   test("compact detail has named people, relations, provenance and small lookup", async () => {
@@ -634,6 +651,48 @@ describe("legacy JSON MCP integration", () => {
     expect(detail).toMatchObject({ rank: 97, updatedAt: issue.updatedAt });
     expect((await call("issue_history", { issueId: issue.id }, readKey)).history).toHaveLength(1);
     expect((await call("issue_list", { text: "Popular" }, readKey)).issues[0]).toMatchObject({ id: issue.id, rank: 97 });
+  });
+
+  test("annotation tools set, read and remove a tool's badges, links, buttons and metadata", async () => {
+    const issue = await create("# Annotated");
+    const badge = { kind: "badge", label: "CI", status: "Passing", tone: "success", url: "https://ci.example.com/runs/42", description: "All checks passed" };
+    const created = await call("issue_annotation_set", { number: issue.number, source: "ci", key: "build", ...badge });
+    expect(created).toMatchObject({ issue: { id: issue.id, number: issue.number, url: issue.url }, created: true,
+      annotation: { source: "ci", key: "build", ...badge, value: null, createdById: owner, updatedById: owner } });
+    // Re-running is idempotent; the same key is replaced.
+    expect((await call("issue_annotation_set", { issueId: issue.id, source: "ci", key: "build", ...badge })).created).toBe(false);
+    expect((await call("issue_annotation_set", { issueId: issue.id, source: "ci", key: "build", ...badge, status: "Failing", tone: "danger" }, otherKey)).annotation)
+      .toMatchObject({ status: "Failing", tone: "danger", createdById: owner, updatedById: other });
+    await call("issue_annotation_set", { issueId: issue.id, source: "ci", key: "matrix", kind: "metadata", value: { os: ["linux", "mac"] } });
+    await call("issue_annotation_set", { issueId: issue.id, source: "ci", key: "empty", kind: "metadata", value: null, label: "Nothing yet" });
+    await call("issue_annotation_set", { issueId: issue.id, source: "sentry", key: "issue", kind: "link", label: "Sentry issue", url: "https://sentry.example.com/1", description: "TypeError in checkout" });
+    await call("issue_annotation_set", { issueId: issue.id, source: "deploy-bot", key: "deploy", kind: "button", label: "Deploy preview", url: "https://deploy.example.com/run", tone: "info" });
+    // REST explains what a kind takes.
+    expect(await denied("issue_annotation_set", { issueId: issue.id, source: "ci", key: "docs", kind: "link", label: "Docs" })).toContain("REST 400: A link needs url");
+    expect(await denied("issue_annotation_set", { issueId: issue.id, source: "ci", key: "docs", kind: "badge", label: "Docs", value: 1 })).toContain("not value");
+    for (const args of [{ source: "CI", key: "x" }, { source: "ci", key: "has space" }, { source: "ci", key: "x", kind: "pill" }, { source: "ci", key: "x", tone: "loud" }, { source: "ci", key: "x", extra: true }])
+      await denied("issue_annotation_set", { issueId: issue.id, kind: "badge", label: "X", ...args });
+    // Read keys read; write tools need a write key and edit access.
+    await denied("issue_annotation_set", { issueId: issue.id, source: "ci", key: "lint", ...badge }, readKey);
+    expect(await denied("issue_annotation_set", { issueId: issue.id, source: "ci", key: "lint", ...badge }, readerKey)).toContain("REST 403");
+    const read = await call("issue_annotations_get", { number: issue.number }, readKey);
+    expect(read.issue).toEqual({ id: issue.id, number: issue.number, url: issue.url });
+    expect(read.annotations.map((item: { source: string; key: string; kind: string }) => `${item.source}/${item.key}:${item.kind}`))
+      .toEqual(["ci/build:badge", "ci/empty:metadata", "ci/matrix:metadata", "deploy-bot/deploy:button", "sentry/issue:link"]);
+    expect(read.annotations[2]).toMatchObject({ label: "matrix", value: { os: ["linux", "mac"] } });
+    expect((await call("issue_annotations_get", { issueId: issue.id, source: "sentry" }, readerKey)).annotations.map((item: { key: string }) => item.key)).toEqual(["issue"]);
+    // issue_get carries every annotation, and the issue its badges; nothing was edited.
+    const detail = await call("issue_get", { issueId: issue.id }, readKey);
+    expect(detail.annotations).toEqual(read.annotations);
+    expect(detail.issue.badges).toEqual([{ source: "ci", key: "build", label: "CI", status: "Failing", tone: "danger", url: badge.url, description: badge.description }]);
+    expect(detail.issue.updatedAt).toBe(issue.updatedAt);
+    expect((await call("issue_history", { issueId: issue.id }, readKey)).history).toHaveLength(1);
+
+    expect(await call("issue_annotation_remove", { issueId: issue.id, source: "ci", key: "build" })).toEqual({ issue: read.issue, source: "ci", key: "build", removed: 1 });
+    expect(await denied("issue_annotation_remove", { issueId: issue.id, source: "ci", key: "build" })).toContain("REST 404: Annotation not found");
+    expect(await call("issue_annotation_remove", { number: issue.number, source: "ci" })).toEqual({ issue: read.issue, source: "ci", removed: 2 });
+    await denied("issue_annotation_remove", { issueId: issue.id, source: "sentry" }, readKey);
+    expect((await call("issue_annotations_get", { issueId: issue.id })).annotations.map((item: { key: string }) => item.key)).toEqual(["deploy", "issue"]);
   });
 
   test("write receipts stay compact for issue updates, tags, closure, reopen and placement", async () => {
@@ -965,7 +1024,7 @@ describe("MCP plugin tools", () => {
 
   test("appear only while their plugin is enabled, with writes for read/write keys only", async () => {
     expect((await tools()).map((tool) => tool.name).filter((name) => name.startsWith("r5d_"))).toEqual([]);
-    expect(await tools()).toHaveLength(48);
+    expect(await tools()).toHaveLength(51);
     await enableR5d();
     const writable = await tools(), readonly = await tools(readKey);
     expect(writable.map((tool) => tool.name).filter((name) => name.startsWith("r5d_"))).toEqual(["r5d_links_get", "r5d_link_add", "r5d_link_remove"]);
@@ -988,7 +1047,7 @@ describe("MCP plugin tools", () => {
     expect(prose(initialized.instructions)).not.toMatch(/r5d/i);
     expect(initialized.instructions).toContain("which Octomerge sessions and branches its issues show");
     await app.plugins.update("default", "r5d", { enabled: false, values: {} }, account(owner));
-    expect(await tools()).toHaveLength(48);
+    expect(await tools()).toHaveLength(51);
   });
 
   test("an agent links its own session by ID and the issue shows only that session and its sub-sessions", async () => {

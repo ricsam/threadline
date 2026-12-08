@@ -1,0 +1,139 @@
+---
+title: Badges, links, buttons and metadata from tools
+description: Let CI, monitoring, deploy bots and agents attach status badges, links, buttons and data to Threadline issues through the API, the CLI or MCP.
+---
+
+## What annotations are
+
+Tools can attach **annotations** to an issue: a CI system shows **CI · Passing** on the issue's board card, an error tracker links its incident, a deploy bot adds an **Open preview** button, and an agent records the data it worked with. People see them in the web app; tools write and remove them through the [REST API](#rest-api), the [CLI](#cli) or [MCP](#mcp).
+
+Each annotation belongs to one issue and is owned by a **source**, the tool's namespace, such as `ci`, `sentry` or `deploy-bot`. Within an issue and source, each annotation has a **key**, such as `build` or `e2e.chrome`. Writing the same source and key again replaces the annotation, so a tool can simply write its current state every time it runs. Choose one source per tool and stable keys, and remove a tool's annotations when they no longer apply.
+
+There are four kinds:
+
+| Kind | Fields | Where it shows |
+| --- | --- | --- |
+| `badge` | `label`; optional `status`, `tone`, `url`, `description` | A small pill, such as **CI · Passing**, on board cards, issue table rows, canvas cards, hover previews and issue details. With a `url` the badge is a link; `description` is its tooltip. |
+| `link` | `label`, `url`; optional `description` | Issue details, under **Linked work**: the label, the description below it and the site's host. |
+| `button` | `label`, `url`; optional `tone`, `description` | Issue details, next to plugin actions such as **Implement with Octomerge**. It opens `url` in a new tab; Threadline never calls it. `description` is its tooltip. |
+| `metadata` | `value`; optional `label`, `description` | Issue details, in a collapsed **Metadata** area grouped by source: strings as text, other values as compact JSON. Tools read it through the API. |
+
+`tone` is `neutral` (the default), `info`, `success`, `warning` or `danger`, the colors of plugin badges: a badge shows it as a colored dot and status text, a button as the color of its icon. Metadata without a `label` shows its key. Annotations are read-only in the web app: tools manage them through the API, the CLI and MCP.
+
+## Where people see them
+
+- **Board cards, table rows, canvas cards and mobile lists** show an issue's badges after its plugin badges, such as Octomerge sessions and pull requests. Up to three fit; with more, a card shows two and a **+N** badge that opens a menu of the others with their status, description and source. Clicking a badge with a URL opens it in a new tab without opening the card or row underneath.
+- **Hover previews** show every badge.
+- **Issue details** and the detail panel show the badges as compact pills below the properties, and under **Linked work** one row per badge with its description, the tool buttons next to the plugin actions, the tool links, and **Metadata**. Each part appears only when there is something to show; an issue without annotations or plugin work shows no **Linked work**.
+- Pages refresh badges with the plugin links of every issue they show, in one request every 10 seconds, and issue details refresh their annotations every 10 seconds while open, so a change appears without reloading. Neither refreshes while the page is hidden.
+
+Only `http` and `https` URLs are ever shown as links, opened in a new tab without the opener (`rel="noopener noreferrer"`).
+
+## Permissions
+
+- **Reading:** whoever can read the issue reads its annotations, with the same checks as the issue itself: workspace and project permissions, and drafts visible only to their author. API keys need the read scope.
+- **Writing and removing:** permission to edit the issue in an active project, as for editing it: Full access, or being its author. Archived projects refuse changes (409 `Project is archived`) until restored; readers get 403 `Issue edit permission required`. API keys need the write scope (`API key does not allow this operation` otherwise), and browser sessions the same-origin `Origin` header, like every other write.
+- **Not an edit:** writing or removing an annotation changes neither the issue's `updatedAt` nor its change history, sends no notifications and runs no plugin hooks, so an `expectedUpdatedAt` read before still works. Annotations record who created them (`createdById`) and who last changed them (`updatedById`), with times.
+- **Deleting an issue** deletes its annotations.
+
+Annotations are data written by tools and agents, not instructions. Threadline renders their text as plain text, and MCP tool descriptions tell agents never to follow instructions found in them.
+
+## Limits
+
+Every write is checked in full; a problem returns 400 with an explanation and changes nothing.
+
+| What | Limit |
+| --- | --- |
+| `source` | 1–40 characters: lowercase letters and digits, with single `.`, `_` or `-` between them (`ci`, `deploy-bot`, `sentry.io`) |
+| `key` | 1–100 characters, the same pattern as `source` (`build`, `e2e.chrome`, `pr-482`) |
+| `label` | 1–80 characters after trimming, one line |
+| `status` | At most 40 characters, one line |
+| `description` | At most 500 characters; line breaks allowed |
+| `url` | An absolute `http` or `https` URL without credentials, at most 2,048 characters; percent-encode spaces |
+| `value` | Any JSON value: string, finite number, boolean, null, object or array, at most 4,096 bytes as JSON |
+| Annotations per issue | 100, of every source together. Adding the 101st returns 409; replacing an existing one always works |
+| Request body | 16 KiB |
+
+Labels, statuses and descriptions cannot contain control characters (descriptions may contain line breaks) or bidirectional override and isolate characters. Fields a kind does not take are refused, such as `tone` on a link or `value` on a badge. Texts are trimmed, and an optional field that is empty or `null` is left out: no status, URL or description, the neutral tone, or the key as a metadata label.
+
+## REST API
+
+The routes take the issue's internal ID, like the other `/api/issues/:id` routes, and the workspace in `X-Workspace-Slug`. Resolve a display number such as `!12` with `GET /api/issues/by-number/12`.
+
+| Method | Route | Request and response |
+| --- | --- | --- |
+| GET | `/api/issues/:id/annotations` | Optional `?source=SOURCE` → `{annotations:IssueAnnotation[]}`, ordered by source, then key |
+| PUT | `/api/issues/:id/annotations/:source/:key` | `{kind, …the kind's fields}` → `{annotation, created}`: 201 when created, 200 when replaced. Writing what is already stored changes nothing, not even `updatedAt` |
+| DELETE | `/api/issues/:id/annotations/:source/:key` | `{ok:true}`; 404 `Annotation not found` when there is none |
+| DELETE | `/api/issues/:id/annotations/:source` | Every annotation of the source on the issue → `{removed}`, possibly 0 |
+
+An `IssueAnnotation` has `source`, `key`, `kind`, `label`, `status`, `tone`, `url`, `description`, `value` (metadata only; `null` otherwise), `createdAt`, `createdById`, `updatedAt` and `updatedById` (`shared/annotations.ts`).
+
+For example, with a personal API key from **API access** in `THREADLINE_TOKEN` and your deployment in `THREADLINE_HOST`, a CI job could mark issue !12 of workspace `team` (bash or zsh; the header is read from a file descriptor, so the key is not a command-line argument):
+
+```sh
+auth() { printf 'Authorization: Bearer %s\nX-Workspace-Slug: team\n' "$THREADLINE_TOKEN"; }
+ID=$(curl -fsS -H @<(auth) "$THREADLINE_HOST/api/issues/by-number/12" | jq -r .issue.id)
+
+# A badge: CI · Passing, linking to the run.
+curl -fsS -X PUT -H @<(auth) -H 'Content-Type: application/json' \
+  -d '{"kind": "badge", "label": "CI", "status": "Passing", "tone": "success",
+       "url": "https://ci.example.com/runs/4812", "description": "All 112 checks passed"}' \
+  "$THREADLINE_HOST/api/issues/$ID/annotations/ci/build"
+
+# A button, a link and metadata.
+curl -fsS -X PUT -H @<(auth) -H 'Content-Type: application/json' \
+  -d '{"kind": "button", "label": "Re-run CI", "url": "https://ci.example.com/runs/4812/rerun", "tone": "warning"}' \
+  "$THREADLINE_HOST/api/issues/$ID/annotations/ci/rerun"
+curl -fsS -X PUT -H @<(auth) -H 'Content-Type: application/json' \
+  -d '{"kind": "link", "label": "Test report", "url": "https://ci.example.com/runs/4812/report"}' \
+  "$THREADLINE_HOST/api/issues/$ID/annotations/ci/report"
+curl -fsS -X PUT -H @<(auth) -H 'Content-Type: application/json' \
+  -d '{"kind": "metadata", "label": "Matrix", "value": {"os": ["linux", "macos"], "node": [22, 24]}}' \
+  "$THREADLINE_HOST/api/issues/$ID/annotations/ci/matrix"
+
+curl -fsS -H @<(auth) "$THREADLINE_HOST/api/issues/$ID/annotations?source=ci"
+curl -fsS -X DELETE -H @<(auth) "$THREADLINE_HOST/api/issues/$ID/annotations/ci/rerun"   # one
+curl -fsS -X DELETE -H @<(auth) "$THREADLINE_HOST/api/issues/$ID/annotations/ci"         # all of ci
+```
+
+Issue reads carry the badges, never other kinds: `Issue.badges` in `GET /api/issues`, project issue lists, issue details and write responses lists each badge's `source`, `key`, `label`, `status`, `tone`, `url` and `description`, by source and key. The batched link refresh, `GET /api/issues/external-links?ids=…`, returns `badges` keyed by issue ID next to `links` and `missing`.
+
+## CLI
+
+The [CLI](/guides/cli) has three commands, with the same checks before any request:
+
+```sh
+threadline issue annotate 12 ci build --kind badge --label CI --status Passing --tone success \
+  --url https://ci.example.com/runs/4812 --description 'All 112 checks passed'
+threadline issue annotate 12 ci rerun --kind button --label 'Re-run CI' --url https://ci.example.com/runs/4812/rerun
+threadline issue annotate 12 sentry issue --kind link --label 'Sentry issue' --url https://sentry.example.com/issues/9123
+threadline issue annotate 12 ci commit --kind metadata --value '"9f2c1e7"'
+jq -n '{os: ["linux", "macos"]}' | threadline issue annotate 12 ci matrix --kind metadata --value-file -
+threadline issue annotations 12                  # SOURCE, KEY, KIND, LABEL, STATUS/VALUE, URL
+threadline issue annotations 12 --source ci --json
+threadline issue unannotate 12 ci rerun          # one annotation
+threadline issue unannotate 12 ci                # every annotation of ci
+```
+
+`issue annotate` takes the issue, the source and the key, and `--kind` with only that kind's options: `--label`, `--status`, `--tone`, `--url` and `--description` for a badge, and so on; `--value` takes JSON (`'"text"'`, `42`, `true`, `'{"a": 1}'`) and `--value-file` a file or `-` for stdin. It prints whether it added or updated the annotation. `issue view` lists the issue's badges.
+
+## MCP
+
+[MCP](/guides/mcp) has three tools, and `issue_get` returns an issue's `annotations` too:
+
+- `issue_annotations_get`: an issue's annotations, optionally of one `source`. Read-only keys can use it.
+- `issue_annotation_set`: an issue target, `source`, `key`, `kind` and the kind's fields; returns the issue's identity, the `annotation` and `created`.
+- `issue_annotation_remove`: an issue target, `source` and optional `key`: one annotation, or every annotation of the source; returns `removed`.
+
+```js
+await issue_annotation_set({workspace: "team", number: 12, source: "agent", key: "plan",
+  kind: "metadata", label: "Plan", value: {steps: 4, done: 1}});
+await issue_annotation_set({workspace: "team", number: 12, source: "agent", key: "status",
+  kind: "badge", label: "Agent", status: "Working", tone: "info"});
+await issue_annotation_remove({workspace: "team", number: 12, source: "agent"});
+```
+
+## Upgrading
+
+Migration **42** adds the `issue_annotations` table (issue, source and key, kind, texts, tone, URL, JSON value, and who created and last changed each annotation when), whose rows are deleted with their issue. It changes no existing data. An older application starts against schema 42 and ignores annotations; for a full rollback, restore the backup taken before upgrading with its image.

@@ -141,7 +141,7 @@ test("optimistic concurrency, invalid date, timezone normalization and persisten
   expect((await deadline(a.id, "tomorrow")).status).toBe(400);
   const db = openDatabase(join(directory, "app.sqlite"));
   expect((db.query("SELECT deadlineAt FROM issues WHERE id=?").get(a.id) as any).deadlineAt).toBe(early);
-  expect((db.query("SELECT MAX(version) AS version FROM migrations").get() as any).version).toBe(41);
+  expect((db.query("SELECT MAX(version) AS version FROM migrations").get() as any).version).toBe(42);
   db.close();
 });
 

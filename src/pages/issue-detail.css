@@ -192,7 +192,7 @@
   padding: 12px 14px;
   border-bottom: 1px solid var(--border-subtle);
 }
-.issue-linked-work:not(:has(.plugin-issue-actions > *, .external-links)) {
+.issue-linked-work:not(:has(.plugin-issue-actions > *, .external-links, .annotation-buttons, .annotation-links, .annotation-metadata)) {
   display: none;
 }
 .issue-linked-work-header {
@@ -201,6 +201,15 @@
   justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
+}
+/* Plugin actions, then the buttons tools attach. */
+.issue-linked-work-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
 }
 .issue-relations-subheading {
   margin: 0;
