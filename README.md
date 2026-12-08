@@ -18,7 +18,7 @@ Threadline brings workspaces, projects, Markdown issues, Kanban boards, dependen
 - **Boards, tables, and dependency canvases** — Customizable project boards with lane triggers, multi-project synced board views, saved filtered tables, and interactive dependency graphs ([Boards & views](docs/guides/board.mdx)).
 - **Notifications and statistics** — Real-time inbox notifications for mentions, deadlines, and edit-access requests, plus workspace and project activity statistics ([Notifications](docs/guides/notifications.mdx)).
 - **Authentication and SSO** — Local accounts with optional OpenID Connect (PKCE S256, verified-email identity binding) while preserving local administrator recovery access ([Setup](docs/admin/setup.mdx), [Users](docs/admin/local-users.mdx), [OIDC](docs/admin/oidc.mdx)).
-- **CLI, MCP, and workspace plugins** — Official npm CLI (`@ricsam/threadline`), stateless Streamable HTTP MCP server (`/mcp`), and workspace-scoped GitHub and Octomerge integrations ([CLI](docs/guides/cli.mdx), [MCP](docs/guides/mcp.mdx), [Plugins](docs/guides/plugins.mdx)).
+- **CLI, MCP, and workspace plugins** — Official npm CLI (`@ricsam/threadline`), stateless Streamable HTTP MCP server (`/mcp`), and workspace-scoped GitHub, git-mcp and Octomerge integrations ([CLI](docs/guides/cli.mdx), [MCP](docs/guides/mcp.mdx), [Plugins](docs/guides/plugins.mdx)).
 - **Native macOS companion** — Optional Swift menu-bar quick-capture composer (`⇧⌘N`) and native notifications, alongside the browser `/new` quick composer ([macOS app](macos/README.md)).
 
 ## Quickstart
@@ -118,6 +118,7 @@ Threadline exposes a stateless Streamable HTTP MCP server at `<BASE_URL>/mcp`, a
 Workspace administrators can enable compiled first-party plugins under **Workspace settings**:
 
 - **GitHub** — Links pull requests referenced with `closed by https://github.com/owner/repo/pull/123` in issue bodies or comments, tracks PR status, and closes linked issues when qualifying PRs merge into the default branch (also supports standalone `Closes <issue URL>` lines in PR bodies). Requires only read-only Metadata and Pull Requests permissions. See the [GitHub guide](docs/guides/github.mdx).
+- **git-mcp** — The same for a self-hosted [git-mcp](https://github.com/ricsam/git-mcp) server (0.3.0 or newer): `closed by https://git.example.com/acme/api/merge-requests/12` (or `…/pulls/12`) links merge and pull requests and tracks their status, and merges into a mapped repository's default branch close the issues they resolve. Needs only a read-scope personal access token. See the [git-mcp guide](docs/guides/git-mcp.mdx).
 - **Octomerge** — Links issues to Octomerge sessions and branches (`threadline plugin otti link <number> --share`), shows live session status badges, and adds `r5d_*` MCP tools when enabled. See the [Plugins guide](docs/guides/plugins.mdx).
 
 ## macOS menu-bar app

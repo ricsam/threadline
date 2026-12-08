@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { githubPlugin } from "../server/plugins/github";
+import { gitmcpPlugin } from "../server/plugins/gitmcp";
 import { r5dPlugin } from "../server/plugins/r5d";
 import type { User } from "../shared/types";
 import { runProgram } from "./core";
@@ -11,7 +12,8 @@ import { harness } from "./test-harness";
 // Local-only end-to-end coverage of plugin commands: the real CLI against a temporary server
 // with the real plugin definitions, without their network checks, feed task and hooks.
 const { state, cli: run, json: runJson, rest, issue } = harness("plugin-commands", {
-  pluginDefinitions: [{ ...r5dPlugin, check: undefined, task: undefined }, { ...githubPlugin, check: undefined, task: undefined, hook: undefined }],
+  pluginDefinitions: [{ ...r5dPlugin, check: undefined, task: undefined }, { ...githubPlugin, check: undefined, task: undefined, hook: undefined },
+    { ...gitmcpPlugin, check: undefined, task: undefined, hook: undefined }],
   r5dShareWaitMs: 50,
 });
 // These tests must never run the real otti, or r5dctl as older shells call it, which would change
@@ -63,6 +65,9 @@ async function enableR5d(projects: { projectId: string; remote: string; defaultB
 async function enableGithub(projects: { projectId: string; repository: string }[]) {
   await state.app.plugins.update("default", "github", { enabled: true, values: { token: "github-fixture-token", projects } }, account());
 }
+async function enableGitMcp(projects: { projectId: string; repository: string }[]) {
+  await state.app.plugins.update("default", "gitmcp", { enabled: true, values: { baseUrl: "https://git.example.com", token: "gmp_fixture", projects } }, account());
+}
 /** A git checkout with these remotes, in this test's directory. */
 async function checkout(remotes: Record<string, string>) {
   const directory = join(state.directory, "checkout");
@@ -83,15 +88,17 @@ test("plugin list shows which plugins are enabled in the selected workspace, and
   const listed = await json(["plugin", "list"]);
   expect(listed.workspace).toBe("team");
   // Plugins keep their IDs; r5d's plugin is named after the product people know: Octomerge.
-  expect(listed.plugins.map((plugin: { id: string; name: string; enabled: boolean }) => [plugin.id, plugin.name, plugin.enabled])).toEqual([["github", "GitHub", false], ["r5d", "Octomerge", false]]);
-  expect(listed.plugins[1].description).toBe("Implement issues with Octomerge and follow shared team sessions. Sharing is chosen for each launch in Octomerge, not here. Threadline shows status only while the session is shared with this team. Its CLI commands are threadline plugin otti, and its MCP tools keep the plugin ID r5d.");
+  expect(listed.plugins.map((plugin: { id: string; name: string; enabled: boolean }) => [plugin.id, plugin.name, plugin.enabled])).toEqual([["github", "GitHub", false], ["gitmcp", "git-mcp", false], ["r5d", "Octomerge", false]]);
+  expect(listed.plugins[2].description).toBe("Implement issues with Octomerge and follow shared team sessions. Sharing is chosen for each launch in Octomerge, not here. Threadline shows status only while the session is shared with this team. Its CLI commands are threadline plugin otti, and its MCP tools keep the plugin ID r5d.");
   expect(listed.plugins[0].commands).toEqual([
     { name: "project", usage: "threadline plugin github project [REMOTE]", summary: expect.stringContaining("The projects a GitHub repository maps to") },
     { name: "mappings", usage: "threadline plugin github mappings", summary: expect.any(String) },
   ]);
-  expect(listed.plugins[1].commands.map((command: { name: string }) => command.name)).toEqual(["link", "unlink", "links", "project", "mappings"]);
+  // The gitmcp plugin's commands are spelled plugin git-mcp, after the product.
+  expect(listed.plugins[1].commands.map((command: { usage: string }) => command.usage)).toEqual(["threadline plugin git-mcp project [REMOTE]", "threadline plugin git-mcp mappings"]);
+  expect(listed.plugins[2].commands.map((command: { name: string }) => command.name)).toEqual(["link", "unlink", "links", "project", "mappings"]);
   // The r5d plugin's commands are spelled plugin otti, after Octomerge's CLI.
-  expect(listed.plugins[1].commands[0]).toEqual({ name: "link", usage: "threadline plugin otti link ISSUE [--session ID | --url URL] [--share] [--no-work-item]",
+  expect(listed.plugins[2].commands[0]).toEqual({ name: "link", usage: "threadline plugin otti link ISSUE [--session ID | --url URL] [--share] [--no-work-item]",
     summary: "Link an Octomerge session (your own by default) or branch to an issue, and show the issue on your session in Octomerge." });
   const disabled = { code: 1, error: "The Octomerge plugin is not enabled for you in workspace team, so threadline plugin otti links is unavailable there. A workspace administrator enables it, for every member or for selected members, under Workspace settings → Plugins; threadline plugin list shows the plugins enabled for you in a workspace." };
   expect(await cli(["plugin", "otti", "links", "1"])).toMatchObject(disabled);
@@ -102,18 +109,19 @@ test("plugin list shows which plugins are enabled in the selected workspace, and
   await enableR5d();
   const shown = await cli(["plugin", "list"]);
   expect(shown.stdout).toBe([
-    "PLUGIN  NAME       ENABLED  COMMANDS",
-    "github  GitHub     no       project, mappings",
-    "otti    Octomerge  yes      link, unlink, links, project, mappings",
+    "PLUGIN   NAME       ENABLED  COMMANDS",
+    "github   GitHub     no       project, mappings",
+    "git-mcp  git-mcp    no       project, mappings",
+    "otti     Octomerge  yes      link, unlink, links, project, mappings",
     "",
-    "ENABLED is for you in workspace team. Run threadline plugin PLUGIN --help for a plugin's commands (plugin r5d is plugin otti).",
+    "ENABLED is for you in workspace team. Run threadline plugin PLUGIN --help for a plugin's commands (plugin gitmcp is plugin git-mcp, plugin r5d is plugin otti).",
   ].join("\n"));
   expect((await cli(["plugin", "list", "--no-headers"])).stdout.split("\n")[0]).toMatch(/^github\s+GitHub\s+no/);
   // A read-only key reads them too; plugins belong to workspaces, so another workspace has none.
-  expect((await json(["plugin", "list"], { THREADLINE_TOKEN: state.readKey })).plugins.map((plugin: { enabled: boolean }) => plugin.enabled)).toEqual([false, true]);
+  expect((await json(["plugin", "list"], { THREADLINE_TOKEN: state.readKey })).plugins.map((plugin: { enabled: boolean }) => plugin.enabled)).toEqual([false, false, true]);
   state.app.db.query("INSERT INTO workspaces (id,slug,name,visibility,createdAt) VALUES ('second','other','Other','hidden',?)").run(timestamp);
   state.app.db.query("INSERT INTO workspace_members(workspaceId,userId,role,defaultAccess) VALUES ('second',?,'admin','full')").run(state.richie);
-  expect((await json(["plugin", "list", "--workspace", "other"])).plugins.map((plugin: { enabled: boolean }) => plugin.enabled)).toEqual([false, false]);
+  expect((await json(["plugin", "list", "--workspace", "other"])).plugins.map((plugin: { enabled: boolean }) => plugin.enabled)).toEqual([false, false, false]);
   expect(await cli(["plugin", "otti", "links", "1", "--workspace", "other"])).toMatchObject({ code: 1, error: expect.stringMatching(/^The Octomerge plugin is not enabled for you in workspace other/) });
 });
 
@@ -123,8 +131,8 @@ test("a plugin enabled for selected members runs its commands for them only", as
   const target = await issue("# Selected");
   const enabled = async (env: Env = {}) => (await json(["plugin", "list"], env)).plugins.map((plugin: { id: string; enabled: boolean }) => [plugin.id, plugin.enabled]);
   // Richie saved the settings but is not selected; Alice is.
-  expect(await enabled()).toEqual([["github", false], ["r5d", false]]);
-  expect(await enabled({ THREADLINE_TOKEN: state.aliceKey })).toEqual([["github", false], ["r5d", true]]);
+  expect(await enabled()).toEqual([["github", false], ["gitmcp", false], ["r5d", false]]);
+  expect(await enabled({ THREADLINE_TOKEN: state.aliceKey })).toEqual([["github", false], ["gitmcp", false], ["r5d", true]]);
   expect(await cli(["plugin", "otti", "links", String(target.number)])).toMatchObject({ code: 1, error: expect.stringMatching(/^The Octomerge plugin is not enabled for you in workspace team, so threadline plugin otti links is unavailable there\. A workspace administrator enables it, for every member or for selected members,/) });
   expect((await json(["plugin", "otti", "links", String(target.number)], { THREADLINE_TOKEN: state.aliceKey })).links).toEqual([]);
   expect(calls()).toEqual([]);
@@ -160,6 +168,32 @@ test("plugin github project finds the project that the checkout's remotes or a g
   state.app.db.query("INSERT INTO workspace_project_access(workspaceId,userId,projectId,access) VALUES ('default',?,?,'none')").run(state.alice, website);
   expect(await json(["plugin", "github", "mappings"], { THREADLINE_TOKEN: state.aliceKey })).toEqual({ workspace: "team", mappings: [] });
   expect(await cli(["plugin", "github", "project", "acme/website"], { THREADLINE_TOKEN: state.aliceKey })).toMatchObject({ code: 1 });
+});
+
+test("plugin git-mcp project finds the project that a repository on the plugin's git-mcp server maps to", async () => {
+  const website = await projectId("website");
+  expect(await cli(["plugin", "git-mcp", "project", "acme/website"])).toMatchObject({ code: 1, error: expect.stringMatching(/^The git-mcp plugin is not enabled for you in workspace team, so threadline plugin git-mcp project/) });
+  await enableGitMcp([{ projectId: website, repository: "Acme/Website" }]);
+  const directory = await checkout({ origin: "ssh://git@git.example.com:2222/acme/website.git", mirror: "https://github.com/acme/website.git" });
+  const origin = { name: "origin", url: "ssh://git@git.example.com:2222/acme/website.git", repository: "git.example.com/acme/website" };
+  expect(await inside(directory, () => json(["plugin", "git-mcp", "project"]))).toMatchObject({
+    workspace: "team",
+    projects: [{ id: website, slug: "website", mapping: { repository: "acme/website" }, remote: origin }],
+  });
+  expect((await inside(directory, () => cli(["plugin", "git-mcp", "project"]))).stdout).toBe("PROJECT  REPOSITORY    REMOTE  NAME\nwebsite  acme/website  origin  Website");
+  // Every spelling of the repository on the server; a typed OWNER/REPO is on the server too, dots and all.
+  for (const remote of ["https://git.example.com/ACME/Website.git", "https://bot:gmp_secret@git.example.com/acme/website", "git.example.com/acme/website", "acme/website"]) {
+    const found = await json(["plugin", "git-mcp", "project", remote]);
+    expect(found.projects.map((project: { slug: string }) => project.slug)).toEqual(["website"]);
+    expect(JSON.stringify(found)).not.toContain("secret");
+  }
+  // The same repository on GitHub is another repository; plugin gitmcp, by the ID, runs the same commands.
+  expect(await cli(["plugin", "git-mcp", "project", "https://github.com/acme/website.git"])).toMatchObject({ code: 1,
+    error: "No project in workspace team maps to github.com/acme/website. threadline plugin git-mcp mappings lists the repository mappings you can read." });
+  expect(await cli(["plugin", "gitmcp", "project", "j.doe/website"])).toMatchObject({ code: 1, error: expect.stringMatching(/^No project in workspace team maps to git\.example\.com\/j\.doe\/website\./) });
+  expect((await cli(["plugin", "git-mcp", "mappings"])).stdout).toBe("PROJECT  REPOSITORY    NAME\nwebsite  acme/website  Website");
+  expect(await cli(["plugin", "gitmcp", "mappings"])).toEqual(await cli(["plugin", "git-mcp", "mappings"]));
+  expect(await json(["plugin", "git-mcp", "mappings"])).toEqual({ workspace: "team", mappings: [{ project: expect.objectContaining({ slug: "website" }), repository: "acme/website" }] });
 });
 
 test("plugin otti project and mappings read the Octomerge plugin's project mappings", async () => {
@@ -377,7 +411,8 @@ test("plugin commands follow an issue URL's workspace and check usage before any
     [["plugin", "r5d", "nope"], "The Octomerge plugin has no command nope. Its commands: link, unlink, links, project, mappings. Run threadline plugin otti --help."],
     [["plugin", "github", "project", "a", "b"], "plugin github project takes at most one remote."],
     [["plugin", "github", "nope"], "The GitHub plugin has no command nope. Its commands: project, mappings. Run threadline plugin github --help."],
-    [["plugin", "nope", "x"], "No plugin nope has CLI commands. Plugins with commands: github, otti. Run threadline plugin list."],
+    [["plugin", "gitmcp", "nope"], "The git-mcp plugin has no command nope. Its commands: project, mappings. Run threadline plugin git-mcp --help."],
+    [["plugin", "nope", "x"], "No plugin nope has CLI commands. Plugins with commands: github, git-mcp, otti. Run threadline plugin list."],
     [["plugin", "list", "extra"], "plugin list expects 0 positional argument(s)."],
   ] as [string[], string][]) expect(await cli(argv, { THREADLINE_HOST: "http://127.0.0.1:9" })).toEqual({ code: 2, stdout: "", stderr: "", error });
   await enableR5d();
@@ -399,8 +434,8 @@ test("servers before 0.50.0 keep plugin settings from API keys: commands that ne
     const env = { THREADLINE_HOST: `http://127.0.0.1:${old.port}`, OTTI_BASE_URL: "https://r5d.example" };
     await enableR5d();
     const target = await issue("# Old server");
-    expect((await json(["plugin", "list"], env)).plugins.map((plugin: { enabled: unknown }) => plugin.enabled)).toEqual([null, null]);
-    expect((await cli(["plugin", "list"], env)).stdout).toContain("otti    Octomerge  unknown  link, unlink, links, project, mappings\n\nThis server does not tell API keys which plugins are enabled (Threadline 0.50.0 or newer does).");
+    expect((await json(["plugin", "list"], env)).plugins.map((plugin: { enabled: unknown }) => plugin.enabled)).toEqual([null, null, null]);
+    expect((await cli(["plugin", "list"], env)).stdout).toContain("otti     Octomerge  unknown  link, unlink, links, project, mappings\n\nThis server does not tell API keys which plugins are enabled (Threadline 0.50.0 or newer does).");
     expect(await cli(["plugin", "otti", "mappings"], env)).toMatchObject({ code: 1, error: "threadline plugin otti mappings reads the Octomerge plugin's settings, which this server gives only to browsers: it needs Threadline 0.50.0 or newer." });
     // --share finds the team through the link route, and the work item uses the CLI's host.
     const linked = await json(["plugin", "otti", "link", String(target.number), "--share"], env);
@@ -411,7 +446,7 @@ test("servers before 0.50.0 keep plugin settings from API keys: commands that ne
 
 test("plugin help lists the plugins' commands, spelled plugin otti for the Octomerge plugin", async () => {
   const help = await cli(["plugin", "--help"]);
-  expect(help.stdout).toContain("  plugin list\n  plugin github project [REMOTE]\n  plugin github mappings\n  plugin otti link ISSUE [--session ID | --url URL] [--share] [--no-work-item]\n");
+  expect(help.stdout).toContain("  plugin list\n  plugin github project [REMOTE]\n  plugin github mappings\n  plugin git-mcp project [REMOTE]\n  plugin git-mcp mappings\n  plugin otti link ISSUE [--session ID | --url URL] [--share] [--no-work-item]\n");
   expect((await cli(["plugin"])).stdout).toBe(help.stdout);
   const otti = await cli(["plugin", "otti"]);
   expect(otti.stdout).toContain("plugin otti link links Octomerge work to an issue");
@@ -422,9 +457,13 @@ test("plugin help lists the plugins' commands, spelled plugin otti for the Octom
   for (const argv of [["plugin", "otti", "--help"], ["plugin", "r5d"], ["plugin", "r5d", "--help"], ["plugin", "r5d", "link", "--help"], ["plugin", "otti", "link", "-h"]])
     expect((await cli(argv)).stdout).toBe(otti.stdout);
   expect((await cli(["plugin", "github", "project", "--help"])).stdout).toContain("  plugin github project [REMOTE]\n");
+  const gitmcp = await cli(["plugin", "git-mcp"]);
+  expect(gitmcp.stdout).toContain("  plugin list\n  plugin git-mcp project [REMOTE]\n  plugin git-mcp mappings\n");
+  expect(gitmcp.stdout).toContain("A remote matches when its host is the plugin's git-mcp server");
+  expect((await cli(["plugin", "gitmcp", "--help"])).stdout).toBe(gitmcp.stdout);
   const all = (await cli(["--help"])).stdout;
   expect(all).toContain("  plugin otti unlink ISSUE [--session ID | --url URL] [--no-work-item]\n");
-  // No help line spells a command plugin r5d.
-  expect(all).not.toMatch(/^ {2}plugin r5d /m);
+  // No help line spells a command plugin r5d or plugin gitmcp.
+  expect(all).not.toMatch(/^ {2}plugin (?:r5d|gitmcp) /m);
   expect(calls()).toEqual([]);
 });

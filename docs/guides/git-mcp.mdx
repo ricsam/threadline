@@ -1,0 +1,64 @@
+---
+title: git-mcp merge and pull request linking and closure
+description: Link git-mcp merge and pull requests, track their status and close Threadline issues on resolving merges in mapped repositories.
+---
+
+## What the plugin does
+
+[git-mcp](https://github.com/ricsam/git-mcp) is a self-hosted Git service with merge requests (from a branch of the same repository) and pull requests (from a fork). The **git-mcp** plugin does for a git-mcp server what the [GitHub plugin](/guides/github) does for GitHub: it links merge and pull requests from Threadline issue bodies and comments, tracks their status, and monitors mapped repositories for resolving merges. A qualifying merge into a repository's default branch closes the matching Threadline issues. Each workspace configures its own git-mcp plugin, server, token and mappings, which act only on that workspace's projects and issues.
+
+The plugin only reads git-mcp's REST API. It does not import or synchronize anything, write to git-mcp, or need a webhook or a public Threadline URL.
+
+## Configure
+
+You need git-mcp **0.3.0 or newer**: the plugin lists merge and pull requests by when they last changed and by number, which earlier versions cannot.
+
+1. In git-mcp, sign in as the user whose access the plugin should use (a dedicated user that can read the mapped repositories is best), open **Settings → Access tokens** and create a personal access token with only the **read** scope. Tokens that MCP clients get through OAuth (`gmo_…`) do not work outside git-mcp's MCP endpoint; use a personal one (`gmp_…`).
+2. In Threadline, a workspace administrator opens **Workspace settings → Plugins → git-mcp**, enables it and sets:
+   - **git-mcp base URL**: the address people open git-mcp at, its `BASE_URL`, such as `https://git.example.com`, without a path. Saving checks that the server is git-mcp 0.3.0 or newer and that it reports the same address, because links and `Closed by` directives use it.
+   - **git-mcp read-only personal access token**.
+   - **Repository mappings**: each Threadline project of the workspace and its git-mcp repository as `namespace/name` (the user or group and the repository, as in `https://git.example.com/acme/api`). Each project has one repository mapping.
+3. Save. Saving checks the token against every mapped repository before accepting the settings.
+
+Changing the base URL requires entering the token again, so a saved token is never sent to another server, and starts every mapping afresh: merges before the change never close issues. Use HTTPS; HTTP is accepted only for localhost in non-production development with the `ALLOW_INSECURE_OIDC=true` option. Requests never follow redirects and time out.
+
+Members see the server and the mappings of the projects they can read, and the [CLI](/guides/cli#find-the-project-of-a-repository) answers which project a repository belongs to: `threadline plugin git-mcp project` in a git checkout matches its remotes (HTTPS or SSH on the server's host) against the mappings, or pass a remote URL or `namespace/name`; `threadline plugin git-mcp mappings` lists them.
+
+The administrator saving settings becomes the workspace's automation actor, exactly as for GitHub: that account must remain an administrator of the workspace **and** keep Full access to each mapped project as a workspace member. Saving as another administrator transfers this responsibility. The token is encrypted at rest and never returned to browsers; a blank token on save keeps the saved one.
+
+## Link a merge or pull request from Threadline
+
+Add a directive in the prose of a Threadline issue body or comment (paste the example as prose, not inside a code block):
+
+```text
+This is closed by https://git.example.com/acme/api/merge-requests/12 once the change merges.
+```
+
+`closed by` is case-insensitive and does not need to be on a standalone line. Follow it with the change's page on the configured server: `…/namespace/name/merge-requests/12` for a merge request, or `…/pulls/12` for a pull request from a fork (bare, autolink, or Markdown link). git-mcp numbers both kinds in one sequence per repository, so either spelling finds change 12; the link always points at its real page. A tab such as `…/merge-requests/12/files`, another server or an unmapped repository is not linked. The prose rules are the GitHub directive's: code blocks, inline code, blockquotes, HTML, images, link definitions and keywords inside link labels never activate directives.
+
+The editor and preview highlight recognized directive keywords. Highlighting indicates syntax only (a change page on any host), not the plugin configuration, the server, permissions or a saved link.
+
+Creating an issue, editing its body, adding a comment or editing a comment triggers a best-effort early linking check; the regular poll also recovers existing directives. The link shows the change's title and **Open**, **Draft**, **Closed** or **Merged** status; its badge shows `!12` for a merge request and `#12` for a pull request ([pull-request badges](/guides/plugins#pull-request-badges)). Adding the directive never closes an issue from its text alone, and removing it keeps the saved link (the regular poll keeps refreshing it), exactly as for GitHub.
+
+## Closing references in a merge or pull request
+
+Add a standalone line to the description of the resolving merge or pull request, for example:
+
+```text
+Closes https://threadline.example/w/my-workspace/issues/42
+```
+
+The rules are the GitHub plugin's: the deployment's canonical origin and exact workspace issue URL, one directive and one reference per line, `close`, `closes`, `closed`, `fix`, `fixes`, `fixed`, `resolve`, `resolves` or `resolved`; quoted text, fenced code and ordinary mentions are not interpreted, and references to another workspace's issues are ignored.
+
+Only changes merged into the repository's current default branch after the mapping started are processed; closing a change or merging into another branch closes nothing. A merge closes only open, non-draft issues in active mapped projects, records the actor, normal issue history, a comment linking the merged change, and a link. Each merge has a persistent processing receipt: reopening an issue manually will not cause the same merge to close it again.
+
+## API and operation
+
+All plugin settings endpoints require a browser session of a workspace administrator (or an instance administrator), existing CSRF protections and no bearer API key. `WORKSPACE` is the workspace's URL slug:
+
+- `PUT /api/workspaces/WORKSPACE/plugins/gitmcp`: `{ "enabled": true, "values": { "baseUrl": "https://git.example.com", "token": "…", "projects": [{ "projectId": "…", "repository": "acme/api" }] } }`
+- `POST /api/workspaces/WORKSPACE/plugins/gitmcp/poll`: manually run a poll; returns `{ "ok": true }`.
+
+The plugin's ID is `gitmcp`; people, the settings and the CLI call it git-mcp (`threadline plugin git-mcp …`, and `threadline plugin gitmcp …` by the ID).
+
+Polling runs about every minute for each workspace with the plugin enabled. For each mapping it lists the repository's merged changes, most recently updated first, and stops once a whole page was updated before the mapping started (a merge updates its change, so nothing newer is missed); each new merge into the default branch is read once more for its description. It refreshes every linked change with one list request per 100 changes. The administrator's **Check links and merges now** action runs the same checks. Network failures, rate limits and git-mcp restarts retry with backoff; a refused token or a missing repository shows an error status in the plugin settings until fixed. Activation times, the automation actor and merge receipts live in the workspace's plugin state and are included in ordinary database backups.

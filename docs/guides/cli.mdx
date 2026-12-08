@@ -171,8 +171,8 @@ Text output shows status at a glance; `--json`, or `-o json`, prints one complet
 | `list-mcp-tools [NAME...]` | Lists the [MCP tools](#run-mcp-tools) your key can call with their access and inputs; with names, each tool's description and JSON input schema |
 | `run-mcp-tool NAME [JSON]` | Calls one MCP tool with a JSON object of arguments, or `--file PATH\|-`; prints its result |
 | `plugin list` | The [plugins with CLI commands](#plugin-commands), whether each is enabled for you in the selected workspace, and their commands |
-| `plugin github project [REMOTE]` / `plugin otti project [REMOTE]` | The projects that REMOTE, or the remotes of the git checkout in the current directory, map to in the plugin's project mappings; exit 1 when none does |
-| `plugin github mappings` / `plugin otti mappings` | The plugin's project mappings that you can read |
+| `plugin github project [REMOTE]` / `plugin git-mcp project [REMOTE]` / `plugin otti project [REMOTE]` | The projects that REMOTE, or the remotes of the git checkout in the current directory, map to in the plugin's project mappings; exit 1 when none does |
+| `plugin github mappings` / `plugin git-mcp mappings` / `plugin otti mappings` | The plugin's project mappings that you can read |
 | `plugin otti link ISSUE` | Links your own Octomerge session (`OTTI_SESSION_ID`), `--session ID` or a session or branch `--url URL` to the issue, and adds the issue to your session's work items with `otti`; `--share` first shares your session with the team the workspace's plugin follows; `--no-work-item` |
 | `plugin otti unlink ISSUE` | Removes that manual link and, for your own session, the issue from its work items; `--session ID`, `--url URL`, `--no-work-item` |
 | `plugin otti links ISSUE` | The issue's manual links to Octomerge work, its Octomerge badges and the Octomerge service and team the workspace's plugin follows |
@@ -301,12 +301,13 @@ Card, lane, trigger and sync commands apply their change to the latest saved boa
 
 ## Plugin commands
 
-[Plugins](/guides/plugins) add commands under `threadline plugin PLUGIN`, compiled into the CLI as the plugins are compiled into the server. They work while the plugin is enabled for you in the selected workspace (for every member, or with you selected): `plugin list` shows which plugins are, and a command of a plugin that is not enabled for you there says so and exits 1. Like every other command they act through the REST API, with your key's permissions. The Octomerge plugin's commands are `plugin otti …`, after Octomerge's CLI; the plugin keeps its ID, `r5d`, in its MCP tools, API and settings, and `plugin r5d …` runs the same commands, which help and messages spell `plugin otti`.
+[Plugins](/guides/plugins) add commands under `threadline plugin PLUGIN`, compiled into the CLI as the plugins are compiled into the server. They work while the plugin is enabled for you in the selected workspace (for every member, or with you selected): `plugin list` shows which plugins are, and a command of a plugin that is not enabled for you there says so and exits 1. Like every other command they act through the REST API, with your key's permissions. The Octomerge plugin's commands are `plugin otti …`, after Octomerge's CLI; the plugin keeps its ID, `r5d`, in its MCP tools, API and settings, and `plugin r5d …` runs the same commands, which help and messages spell `plugin otti`. Likewise the git-mcp plugin's commands are `plugin git-mcp …`, and `plugin gitmcp …` by its ID.
 
 ```sh
 threadline plugin list                          # PLUGIN, NAME, ENABLED, COMMANDS
 threadline plugin otti project                  # the project of this checkout's remotes
 threadline plugin github project acme/api       # or of a remote URL, HOST/PATH or OWNER/REPO
+threadline plugin git-mcp project acme/api      # acme/api on the workspace's git-mcp server
 threadline plugin otti link 12 --share          # share and link your Octomerge session to !12
 threadline plugin otti links 12
 threadline plugin otti unlink 12
@@ -314,14 +315,14 @@ threadline plugin otti unlink 12
 
 ### Find the project of a repository
 
-`plugin github project` and `plugin otti project` tell you which Threadline project a repository belongs to, from the plugin's project mappings: the GitHub plugin maps projects to `owner/repo` repositories, the Octomerge plugin maps them to git remotes with a default branch. Without an argument they read the remotes of the git checkout in the current directory (`git remote -v`, origin first). Otherwise `REMOTE` is a remote name of that checkout, a remote URL (`https://github.com/acme/api.git`, `git@github.com:acme/api.git`, `ssh://git@github.com/acme/api`), `HOST/PATH` (`github.com/acme/api`) or a GitHub `OWNER/REPO`. Remotes are compared by host and path, ignoring case, credentials, ports and a `.git` suffix, so every spelling of one repository matches. Each matching project is printed with its mapping and the remote it matched (`--json`: `projects`, each a project reference with `mapping` and `remote`). When no mapping matches they exit 1, so a script can rely on the project it gets:
+`plugin github project`, `plugin git-mcp project` and `plugin otti project` tell you which Threadline project a repository belongs to, from the plugin's project mappings: the GitHub plugin maps projects to `owner/repo` repositories, the git-mcp plugin to `namespace/name` repositories on the workspace's git-mcp server, the Octomerge plugin to git remotes with a default branch. Without an argument they read the remotes of the git checkout in the current directory (`git remote -v`, origin first). Otherwise `REMOTE` is a remote name of that checkout, a remote URL (`https://github.com/acme/api.git`, `git@github.com:acme/api.git`, `ssh://git@github.com/acme/api`), `HOST/PATH` (`github.com/acme/api`) or an `OWNER/REPO`: on GitHub, and for `plugin git-mcp` on its git-mcp server (whose namespaces may contain dots, as in `j.doe/api`). Remotes are compared by host and path, ignoring case, credentials, ports and a `.git` suffix, so every spelling of one repository matches; a git-mcp remote matches when its host is the server's (HTTPS, or SSH on the same host). Each matching project is printed with its mapping and the remote it matched (`--json`: `projects`, each a project reference with `mapping` and `remote`). When no mapping matches they exit 1, so a script can rely on the project it gets:
 
 ```sh
 project=$(threadline plugin otti project --json | jq -r '.projects[0].slug') &&
   threadline issue list --project "$project"
 ```
 
-`plugin github mappings` and `plugin otti mappings` list every mapping. Both commands read the mappings from `GET /api/plugins`, which, as in the browser, includes only mappings of projects you can read; remote URLs are printed without credentials. They need Threadline 0.50.0 or newer.
+`plugin github mappings`, `plugin git-mcp mappings` and `plugin otti mappings` list every mapping. These commands read the mappings from `GET /api/plugins`, which, as in the browser, includes only mappings of projects you can read; remote URLs are printed without credentials. They need Threadline 0.50.0 or newer.
 
 ### Link Octomerge work from an agent
 

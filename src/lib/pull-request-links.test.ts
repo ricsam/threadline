@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { ExternalLink } from "../../shared/plugins";
-import { describePullRequest, isPullRequestLink, pullRequestGroups, pullRequests, pullRequestSummary } from "./pull-request-links";
+import { describePullRequest, isPullRequestLink, pullRequestGroups, pullRequestNouns, pullRequests, pullRequestSummary } from "./pull-request-links";
 
 const github = (repository: string, number: number, status = "Merged", title = `PR ${number}`): ExternalLink => ({
   pluginId: "github", externalId: `pull:${number}`, title, url: `https://github.com/${repository}/pull/${number}`, status,
@@ -70,5 +70,22 @@ describe("pull request links", () => {
 
   test("describe a pull request with its repository, title and status", () => {
     expect(describePullRequest(pullRequests([github("acme/app", 12, "Open", "Fix the login loop")])[0]!)).toBe("acme/app#12 · Fix the login loop · Open");
+  });
+
+  test("show git-mcp merge requests as !12 and its pull requests as #12, apart from GitHub's", () => {
+    const gitmcp = (path: string, status = "Open", title = "Change"): ExternalLink => ({
+      pluginId: "gitmcp", externalId: `change:${path}`, title, url: `https://git.example.com/${path}`, status, tone: status === "Open" ? "info" : "success",
+    });
+    expect(isPullRequestLink(gitmcp("acme/app/merge-requests/3"))).toBe(true);
+    expect(isPullRequestLink({ ...gitmcp("acme/app/merge-requests/3"), externalId: "other:3" })).toBe(false);
+    const one = pullRequests([gitmcp("acme/app/merge-requests/3", "Merged", "Cache lanes"), gitmcp("acme/app/pulls/4")]);
+    expect(one.map((pull) => [pull.label, pull.noun, pull.state])).toEqual([["#4", "pull request", "open"], ["!3", "merge request", "merged"]]);
+    expect(describePullRequest(one[1]!)).toBe("acme/app!3 · Cache lanes · Merged");
+    expect(pullRequestNouns(one)).toBe("pull requests");
+    expect(pullRequestNouns([one[1]!], true)).toBe("MRs");
+    // The same repository name on GitHub is another repository; another plugin's URL of that shape is not a change.
+    const mixed = pullRequests([gitmcp("acme/app/merge-requests/3"), github("acme/app", 3), review("https://git.example.com/acme/app/merge-requests/9")]);
+    expect(mixed.map((pull) => [pull.label, pull.host])).toEqual([["acme/app!3", "git.example.com"], ["acme/app#3", "github.com"], ["PR", "git.example.com"]]);
+    expect(pullRequestGroups(mixed).map((group) => group.key)).toEqual(["git.example.com/acme/app", "github.com/acme/app", "host:git.example.com"]);
   });
 });

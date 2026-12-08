@@ -2,7 +2,7 @@ import { useId } from "react";
 import { ChevronDown, GitMerge, GitPullRequest, GitPullRequestClosed, GitPullRequestDraft, type LucideIcon } from "lucide-react";
 import { httpUrl } from "../plugins/r5d";
 import {
-  INLINE_PULL_REQUEST_LIMIT, describePullRequest, pullRequestGroups, pullRequestSummary,
+  INLINE_PULL_REQUEST_LIMIT, describePullRequest, pullRequestGroups, pullRequestNouns, pullRequestSummary,
   type PullRequest, type PullRequestState,
 } from "../lib/pull-request-links";
 import { DropdownMenu, DropdownMenuContent } from "./ui/dropdown-menu";
@@ -21,7 +21,7 @@ export function PullRequestLink({ pull, compact }: { pull: PullRequest; compact:
     <span className="pull-request-label">{pull.label}</span>
     {!compact && pull.title && <span className="pull-request-title">{pull.title}</span>}
     {!compact && pull.status && <span className="pull-request-status-label" aria-hidden="true">{pull.status}</span>}
-    <span className="sr-only">{` (${pull.status.toLowerCase()} pull request)`}</span>
+    <span className="sr-only">{` (${pull.status.toLowerCase()} ${pull.noun})`}</span>
   </a>;
 }
 
@@ -31,7 +31,8 @@ export function PullRequestMenu({ pulls, compact }: { pulls: PullRequest[]; comp
   const summary = pullRequestSummary(pulls);
   const { lead } = summary;
   const Icon = ICONS[lead.state];
-  const count = `${pulls.length} ${compact ? "PRs" : "pull requests"}`;
+  const count = `${pulls.length} ${pullRequestNouns(pulls, compact)}`;
+  const heading = pullRequestNouns(pulls).replace(/^./, (letter) => letter.toUpperCase());
   return <DropdownMenu.Root modal={false}>
     <DropdownMenu.Trigger asChild>
       <button type="button" className={`external-link pull-request-group ${toneClass(lead.tone)}`} title={summary.text}
@@ -41,9 +42,9 @@ export function PullRequestMenu({ pulls, compact }: { pulls: PullRequest[]; comp
         <ChevronDown size={12} aria-hidden="true" />
       </button>
     </DropdownMenu.Trigger>
-    <DropdownMenuContent className="pull-request-menu" align="start" aria-label="Pull requests"
+    <DropdownMenuContent className="pull-request-menu" align="start" aria-label={heading}
       onClick={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()} onEscapeKeyDown={event => event.stopPropagation()}>
-      <DropdownMenu.Label className="dropdown-menu-label">Pull requests · {pulls.length}</DropdownMenu.Label>
+      <DropdownMenu.Label className="dropdown-menu-label">{heading} · {pulls.length}</DropdownMenu.Label>
       {pullRequestGroups(pulls).map((group, index) => <DropdownMenu.Group key={group.key} aria-labelledby={`${id}-${index}`}>
         <DropdownMenu.Label id={`${id}-${index}`} className="dropdown-menu-label pull-request-menu-source">{group.source}</DropdownMenu.Label>
         {group.pulls.map(pull => {
@@ -52,7 +53,7 @@ export function PullRequestMenu({ pulls, compact }: { pulls: PullRequest[]; comp
             <a href={httpUrl(pull.link.url)!} target="_blank" rel="noopener noreferrer" title={describePullRequest(pull)}>
               <ItemIcon size={14} aria-hidden="true" />
               <span className="pull-request-menu-title">
-                <span className="pull-request-label">{pull.number === null ? "PR" : `#${pull.number}`}</span>
+                <span className="pull-request-label">{pull.number === null ? "PR" : `${pull.marker}${pull.number}`}</span>
                 {pull.title && <> {pull.title}</>}
               </span>
               <span className={`pull-request-menu-status ${toneClass(pull.link.tone)}`}>{pull.status}</span>

@@ -174,7 +174,7 @@ describe("workspace plugin settings", () => {
     // A demoted administrator can no longer change or drive it, and automation stops acting as them.
     join_("default", administrator, "member");
     expect((await request(administrator, "workspaces/test/plugins/github/poll", "POST", {})).status).toBe(403);
-    await expect(app.plugins.githubPoll("default", administrator)).rejects.toThrow("GitHub automation requires a current workspace administrator");
+    await expect(app.plugins.poll("default", "github", administrator)).rejects.toThrow("GitHub automation requires a current workspace administrator");
   });
 });
 

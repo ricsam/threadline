@@ -13,8 +13,10 @@ import { PLUGIN_MEMBERS_LIMIT, R5D_DEFAULT_NAME, withPluginName } from "../../sh
 import type { User } from "../../shared/types";
 import { projectAccess, workspaceIdFor } from "../project-access";
 import { r5dPlugin, r5dLinks, r5dManualLinks, changeR5dManualLink, r5dSessionShared, type R5dLinkTarget } from "./r5d";
-import { githubPlugin, githubMappings, pollGitHub } from "./github";
-import { githubActor, githubStorage } from "./github-storage";
+import { githubPlugin } from "./github";
+import { githubStorage } from "./github-storage";
+import { gitmcpPlugin, gitmcpStorage } from "./gitmcp";
+import { automationActor, type RepositoryMapping } from "./repository-automation";
 import { githubPullReference } from "../../shared/github-pull-references";
 import type { PluginMcpTool } from "./mcp-tools";
 export type { PluginMcpContext, PluginMcpTool } from "./mcp-tools";
@@ -28,6 +30,7 @@ export type PluginContext = {
   name: string;
   values: Record<string, unknown>;
   github?: ReturnType<typeof githubStorage>;
+  gitmcp?: ReturnType<typeof gitmcpStorage>;
   signal: AbortSignal;
   baseUrl: string;
   allowInsecureLocalhost: boolean;
@@ -54,6 +57,24 @@ export type PluginDefinition = PluginMetadata & {
   mcpTools?: PluginMcpTool[];
   /** Appended to the MCP server instructions while the plugin is enabled for the caller in one of their workspaces. */
   mcpInstructions?: string;
+  /**
+   * A code host (GitHub, git-mcp): its `projects` setting maps projects to repositories whose
+   * merges close issues. Saving validates and normalizes the mappings, binds the automation to
+   * the saving administrator (who needs Full access to each mapped project) and starts each new
+   * mapping's activation window: merges before it never close issues.
+   */
+  repositories?: {
+    mappings(values: Record<string, unknown>): RepositoryMapping[];
+    /** What identifies a mapping's activation window; a mapping saved again under the same key keeps its start. */
+    activationKey(mapping: RepositoryMapping, values: Record<string, unknown>): string;
+    /** The background checks, run on demand by the bound administrator: POST /api/workspaces/:slug/plugins/:id/poll. */
+    poll(context: PluginContext): Promise<void>;
+  };
+  /**
+   * Secrets that belong to the service other settings name: changing any of `settings` requires
+   * entering `secret` again, so a saved credential is never sent to another server or team.
+   */
+  boundSecrets?: { secret: string; settings: string[]; message: (name: string) => string }[];
 };
 const MCP_TOOL_NAME = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)+$/;
 /** Compiled registries are trusted, but a malformed or shadowing tool name is a programming error. */
@@ -142,7 +163,7 @@ export class PluginService {
   ) {
     if (options.key.length !== 32)
       throw new Error("Invalid plugin encryption key");
-    this.plugins = options.plugins ?? [r5dPlugin, githubPlugin];
+    this.plugins = options.plugins ?? [r5dPlugin, githubPlugin, gitmcpPlugin];
     checkMcpTools(this.plugins);
     const enabled = db.query("SELECT workspaceId,pluginId FROM workspace_plugin_settings WHERE enabled=1 ORDER BY workspaceId")
       .all() as { workspaceId: string; pluginId: string }[];
@@ -418,12 +439,13 @@ export class PluginService {
     };
   }
   /** Callers check that `actor` may administer the workspace; only the bound automation actor can poll. */
-  async githubPoll(workspaceId: string, actor: User) {
-    const plugin = this.plugins.find(p => p.id === "github"), run = this.runs.get(instance(workspaceId, "github"));
-    if (!plugin || !run || this.closed) throw new PluginError("GitHub plugin unavailable");
+  async poll(workspaceId: string, pluginId: string, actor: User) {
+    const plugin = this.plugins.find(p => p.id === pluginId), run = this.runs.get(instance(workspaceId, pluginId));
+    if (!plugin?.repositories) throw new PluginError(plugin ? `The ${plugin.name} plugin has no checks to run` : "Plugin unavailable");
+    if (!run || this.closed) throw new PluginError(`${plugin.name} plugin unavailable`);
     const context = this.context(workspaceId, plugin, this.stored(workspaceId, plugin), run.controller.signal);
-    if (context.get("actorId") !== actor.id) throw new PluginError("Save the GitHub settings to bind automation to your account first");
-    await pollGitHub(context);
+    if (context.get("actorId") !== actor.id) throw new PluginError(`Save the ${plugin.name} settings to bind automation to your account first`);
+    await plugin.repositories.poll(context);
     return { ok: true };
   }
   /**
@@ -541,21 +563,14 @@ export class PluginService {
           throw new PluginError("Required plugin field missing");
       }
     }
-    if (
-      plugin.id === "r5d" &&
-      old.secrets.apiKey &&
-      (values.baseUrl !== old.values.baseUrl ||
-        values.team !== old.values.team) &&
-      !supplied.apiKey
-    )
-      throw new PluginError(
-        `Re-enter the team API key when changing the ${this.displayName(plugin, values)} URL or team`,
-      );
-    if (id === "github") {
-      const mappings = githubMappings(values);
+    for (const bound of plugin.boundSecrets ?? [])
+      if (old.secrets[bound.secret] && bound.settings.some((name) => values[name] !== old.values[name]) && !supplied[bound.secret])
+        throw new PluginError(bound.message(this.displayName(plugin, values)));
+    if (plugin.repositories) {
+      const mappings = plugin.repositories.mappings(values);
       values.projects = mappings;
       // The saving administrator becomes the automation actor, with their own access to each mapped project.
-      if (data.enabled) for (const mapping of mappings) githubActor(this.db, actor.id, workspaceId, mapping.projectId);
+      if (data.enabled) for (const mapping of mappings) automationActor(this.db, actor.id, workspaceId, mapping.projectId, plugin.name);
     }
     const controller = new AbortController();
     const stored = { enabled: data.enabled, values, secrets };
@@ -580,15 +595,15 @@ export class PluginService {
     requireMembers();
     this.stop(workspaceId, id);
     this.db.transaction(() => {
-      if (id === "github") {
+      if (plugin.repositories) {
         const state = (key: string) => {
-          const row = this.db.query("SELECT value FROM workspace_plugin_state WHERE workspaceId=? AND pluginId='github' AND key=?").get(workspaceId, key) as { value: string } | null;
+          const row = this.db.query("SELECT value FROM workspace_plugin_state WHERE workspaceId=? AND pluginId=? AND key=?").get(workspaceId, id, key) as { value: string } | null;
           return row ? JSON.parse(row.value) : undefined;
         };
-        const set = (key: string, value: unknown) => this.db.query("INSERT INTO workspace_plugin_state VALUES (?,'github',?,?) ON CONFLICT(workspaceId,pluginId,key) DO UPDATE SET value=excluded.value").run(workspaceId, key, JSON.stringify(value));
+        const set = (key: string, value: unknown) => this.db.query("INSERT INTO workspace_plugin_state VALUES (?,?,?,?) ON CONFLICT(workspaceId,pluginId,key) DO UPDATE SET value=excluded.value").run(workspaceId, id, key, JSON.stringify(value));
         const prior = state("mappingStarts") ?? {}, starts: Record<string, string> = {};
-        for (const mapping of githubMappings(values)) {
-          const key = `${mapping.projectId}:${mapping.repository}`;
+        for (const mapping of plugin.repositories.mappings(values)) {
+          const key = plugin.repositories.activationKey(mapping, values);
           starts[key] = prior[key] ?? new Date().toISOString();
         }
         set("mappingStarts", starts);
@@ -730,6 +745,7 @@ export class PluginService {
       },
     };
     if (plugin.id === "github" && !readOnly) context.github = githubStorage(this.db, context);
+    if (plugin.id === "gitmcp" && !readOnly) context.gitmcp = gitmcpStorage(this.db, context);
     return context;
   }
   private failure(workspaceId: string, id: string) {

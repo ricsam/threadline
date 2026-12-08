@@ -7,7 +7,9 @@ type Node = DirectiveNode & {
 
 export const directiveTitle = (kind: DirectiveHighlight["kind"]) => kind === "dependency"
   ? "Dependency directive — links accessible published issues in this workspace"
-  : "GitHub directive — links a pull request when the project's GitHub integration is configured";
+  : kind === "gitmcp"
+    ? "git-mcp directive — links a merge or pull request when the project's git-mcp integration is configured for that server"
+    : "GitHub directive — links a pull request when the project's GitHub integration is configured";
 
 /** A directive keyword to mark: an effective one, or one an open HTML element hides. */
 export type DirectiveMark = { node: DirectiveNode; start: number; end: number; className: string; title: string };

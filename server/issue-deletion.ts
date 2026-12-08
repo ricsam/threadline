@@ -58,9 +58,10 @@ export function purgeIssues(db: Database, workspaceId: string, issueIds: string[
   }
 
   // Plugin state about a single issue, in the formats migration 36 also
-  // recognizes: r5d's manual session/branch links and GitHub's pull marks.
-  const pluginState = db.query("DELETE FROM workspace_plugin_state WHERE workspaceId=? AND ((pluginId='r5d' AND key=?) OR (pluginId='github' AND key LIKE ?))");
-  for (const id of ids) pluginState.run(workspaceId, `manual:${id}`, `pullUpdated:${id}:%`);
+  // recognizes: r5d's manual session/branch links and GitHub's pull marks;
+  // and git-mcp's change marks.
+  const pluginState = db.query("DELETE FROM workspace_plugin_state WHERE workspaceId=? AND ((pluginId='r5d' AND key=?) OR (pluginId='github' AND key LIKE ?) OR (pluginId='gitmcp' AND key LIKE ?))");
+  for (const id of ids) pluginState.run(workspaceId, `manual:${id}`, `pullUpdated:${id}:%`, `changeUpdated:${id}:%`);
 
   // Other issues' history keeps structured references to these issues (board
   // neighbours and legacy parent/sub-issue links) with their numbers and

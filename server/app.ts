@@ -757,9 +757,10 @@ export function createApp(options: AppOptions = {}) {
     const { user, workspace } = pluginAdministrator(slug, userId);
     return c.json({ plugin: await plugins.update(workspace.id, c.req.param("id"), input, user, () => { pluginAdministrator(slug, userId); }) });
   });
-  app.post("/api/workspaces/:slug/plugins/github/poll", async (c) => {
+  // A code-host plugin's checks (GitHub, git-mcp), run now by its bound automation actor.
+  app.post("/api/workspaces/:slug/plugins/:id/poll", async (c) => {
     const { user, workspace } = pluginAdministrator(c.req.param("slug"), c.get("user").id);
-    return c.json(await plugins.githubPoll(workspace.id, user));
+    return c.json(await plugins.poll(workspace.id, c.req.param("id"), user));
   });
   app.get("/api/plugins", (c) => {
     const user = c.get("user");
