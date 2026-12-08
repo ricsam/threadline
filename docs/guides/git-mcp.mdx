@@ -38,7 +38,7 @@ This is closed by https://git.example.com/acme/api/merge-requests/12 once the ch
 
 The editor and preview highlight recognized directive keywords. Highlighting indicates syntax only (a change page on any host), not the plugin configuration, the server, permissions or a saved link.
 
-Creating an issue, editing its body, adding a comment or editing a comment triggers a best-effort early linking check; the regular poll also recovers existing directives. The link shows the change's title and **Open**, **Draft**, **Closed** or **Merged** status; its badge shows `!12` for a merge request and `#12` for a pull request ([pull-request badges](/guides/plugins#pull-request-badges)). Adding the directive never closes an issue from its text alone, and removing it keeps the saved link (the regular poll keeps refreshing it), exactly as for GitHub.
+Creating an issue, editing its body, adding a comment or editing a comment triggers a best-effort early linking check; the regular poll also recovers existing directives. The link shows the change's title and **Open**, **Draft**, **Closed** or **Merged** status; its badge shows `MR !12` for a merge request (git-mcp writes it `!12`; `MR` keeps it apart from Threadline's own `!12` issue references) and `#12` for a pull request ([pull-request badges](/guides/plugins#pull-request-badges)). Adding the directive never closes an issue from its text alone, and removing it keeps the saved link (the regular poll keeps refreshing it), exactly as for GitHub.
 
 ## Closing references in a merge or pull request
 

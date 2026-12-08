@@ -21,7 +21,7 @@ export interface PullRequest {
   /** Where it lives, for menus and tooltips: `owner/repository` as its URL spells it, or another host's name. */
   source: string;
   number: number | null;
-  /** How its number is written: `#12`, or `!12` for a git-mcp merge request. */
+  /** How its number is written: `#12`, or `!12` for a git-mcp merge request (shown as `MR !12`). */
   marker: "#" | "!";
   /** What it is called: a git-mcp merge request, or a pull request. */
   noun: "pull request" | "merge request";
@@ -30,8 +30,15 @@ export interface PullRequest {
   status: string;
   /** The pull request's title, when its link carries one. */
   title: string;
-  /** Badge text: `#12` (`!12` for a merge request); `repo#12` when the issue's pull requests are in several repositories; `PR` without a number. */
+  /** Badge text: `#12`, or `MR !12` for a merge request; `repo#12` (`MR repo!12`) when the issue's pull requests are in several repositories; `PR` without a number. */
   label: string;
+}
+
+/** Merge requests say so: git-mcp writes them `!12`, which Threadline also writes its own issues. */
+const kindPrefix = (pull: Pick<PullRequest, "noun">) => pull.noun === "merge request" ? "MR " : "";
+/** Its number as menus show it under its repository: `#12`, `MR !12`, or `PR` without one. */
+export function pullRequestNumber(pull: PullRequest): string {
+  return pull.number === null ? "PR" : `${kindPrefix(pull)}${pull.marker}${pull.number}`;
 }
 
 /** Pull requests come from the GitHub plugin (`pull:`), the git-mcp plugin (`change:`, merge requests too)
@@ -81,8 +88,7 @@ export function pullRequests(links: readonly ExternalLink[]): PullRequest[] {
   const owners = new Set(pulls.flatMap((pull) => pull.repository ? [`${pull.host}/${pull.repository.split("/")[0]}`] : []));
   for (const pull of pulls)
     pull.label = pull.number === null ? "PR"
-      : repositories.size < 2 ? `${pull.marker}${pull.number}`
-      : `${owners.size < 2 ? names.get(pull) : pull.source}${pull.marker}${pull.number}`;
+      : `${kindPrefix(pull)}${repositories.size < 2 ? "" : owners.size < 2 ? names.get(pull) : pull.source}${pull.marker}${pull.number}`;
   return pulls.sort((a, b) => Number(a.repository === null) - Number(b.repository === null)
     || (repositoryKey(a) ?? a.source.toLowerCase()).localeCompare(repositoryKey(b) ?? b.source.toLowerCase())
     || (b.number ?? 0) - (a.number ?? 0) || a.title.localeCompare(b.title));
@@ -114,9 +120,9 @@ export function pullRequestSummary(pulls: readonly PullRequest[]) {
   return { lead: parts[0]!, parts, text: parts.map((part) => `${part.count} ${part.status.toLowerCase()}`).join(", ") };
 }
 
-/** Tooltip text: `owner/repo#12 · Title · Merged` (`owner/repo!12` for a merge request). */
+/** Tooltip text: `owner/repo#12 · Title · Merged` (`MR owner/repo!12` for a merge request). */
 export function describePullRequest(pull: PullRequest): string {
-  const reference = pull.number === null ? pull.source : `${pull.source}${pull.marker}${pull.number}`;
+  const reference = pull.number === null ? pull.source : `${kindPrefix(pull)}${pull.source}${pull.marker}${pull.number}`;
   return [reference, pull.title, pull.status].filter(Boolean).join(" · ");
 }
 

@@ -2,7 +2,7 @@ import { useId } from "react";
 import { ChevronDown, GitMerge, GitPullRequest, GitPullRequestClosed, GitPullRequestDraft, type LucideIcon } from "lucide-react";
 import { httpUrl } from "../plugins/r5d";
 import {
-  INLINE_PULL_REQUEST_LIMIT, describePullRequest, pullRequestGroups, pullRequestNouns, pullRequestSummary,
+  INLINE_PULL_REQUEST_LIMIT, describePullRequest, pullRequestGroups, pullRequestNouns, pullRequestNumber, pullRequestSummary,
   type PullRequest, type PullRequestState,
 } from "../lib/pull-request-links";
 import { DropdownMenu, DropdownMenuContent } from "./ui/dropdown-menu";
@@ -53,7 +53,7 @@ export function PullRequestMenu({ pulls, compact }: { pulls: PullRequest[]; comp
             <a href={httpUrl(pull.link.url)!} target="_blank" rel="noopener noreferrer" title={describePullRequest(pull)}>
               <ItemIcon size={14} aria-hidden="true" />
               <span className="pull-request-menu-title">
-                <span className="pull-request-label">{pull.number === null ? "PR" : `${pull.marker}${pull.number}`}</span>
+                <span className="pull-request-label">{pullRequestNumber(pull)}</span>
                 {pull.title && <> {pull.title}</>}
               </span>
               <span className={`pull-request-menu-status ${toneClass(pull.link.tone)}`}>{pull.status}</span>
