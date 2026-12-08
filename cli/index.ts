@@ -86,7 +86,7 @@ const specs: Record<string, Spec> = {
   ...pluginSpecs,
 };
 /** Commands whose text is a table, where -o wide and --no-headers apply. */
-const TABULAR = new Set(["issue list", "issue deps", "issue backlinks", "table view", "board view", "canvas view", "board sort",
+const TABULAR = new Set(["issue list", "issue deps", "issue backlinks", "issue annotations", "table view", "board view", "canvas view", "board sort",
   "project list", "project view", "project board", "project lanes", "project sort", "notification list", "notification wait", "status", "issue tag", "issue mention", ...pluginTabular]);
 const nouns = ["auth", "workspace", "project", "issue", "comment", "notification", "view", "canvas", "table", "board", "plugin"];
 // Single-word commands; plugin commands are plugin PLUGIN COMMAND; every other command is NOUN VERB.
@@ -165,7 +165,7 @@ export function parse(argv: string[]) {
   if (Object.hasOwn(viewSpecs, command)) validateViewFlags(command, flags);
   if (Object.hasOwn(mcpSpecs, command)) validateMcpFlags(command, args, flags);
   if (Object.hasOwn(pluginSpecs, command)) validatePluginFlags(command, args, flags);
-  const stdin = [flags["body-file"], flags["comment-file"], flags["description-file"], flags["filters-file"], flags.file].filter((value) => value?.[0] === "-");
+  const stdin = [flags["body-file"], flags["comment-file"], flags["description-file"], flags["filters-file"], flags["value-file"], flags.file].filter((value) => value?.[0] === "-");
   if (stdin.length > 1) throw new CliError("Only one option can read stdin.", 2);
   return { command, args, flags, ordered };
 }

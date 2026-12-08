@@ -55,6 +55,8 @@ import { boardAutomation, laneTriggersField } from "./board-automation";
 import { notificationService } from "./notifications";
 import { registerProjectRoles } from "./project-roles";
 import { purgeIssues } from "./issue-deletion";
+import { annotationService, registerIssueAnnotations } from "./issue-annotations";
+import type { IssueBadge } from "../shared/annotations";
 import { MAX_VOTE_DELTA, sortLaneByRank } from "../shared/issue-rank";
 
 export interface AppOptions {
@@ -185,13 +187,14 @@ export function createApp(options: AppOptions = {}) {
     key = readFileSync(keyPath);
     if (key.length !== 32) throw new Error("Invalid persistent settings key");
   }
-  const db = openDatabase(resolve(dataDir, "app.sqlite"), 41, migrationWorkspace);
+  const db = openDatabase(resolve(dataDir, "app.sqlite"), 42, migrationWorkspace);
   // Legacy clients and saved uploads omit scope. Resolve by stable migration ID,
   // never by a literal slug which an operator may customize before first upgrade.
   const legacyWorkspaceSlug = () => (db.query("SELECT slug FROM workspaces WHERE id='default'").get() as { slug: string }).slug;
   const access = projectAccess(db);
   const dependencies = dependencyService(db, baseUrl);
   const backlinks = backlinkService(db, baseUrl);
+  const annotations = annotationService(db);
   const workspaces = workspaceService(db);
   const tokens = apiAccess(db);
   const notifications = notificationService(db, baseUrl, {
@@ -304,6 +307,7 @@ export function createApp(options: AppOptions = {}) {
           .all(...issueAccessParams(user)) as { issueId: string; count: number }[];
     const commentsByIssue = new Map<string, number>(commentRows.map((row) => [row.issueId, row.count]));
     const linksByIssue = plugins.linksBatch(issueIds, workspaceId, user);
+    const badgesByIssue = annotations.badgesBatch(issueIds, workspaceId);
     const deadlineGraph = deadlines.graph(user);
     return rows.map((row) => {
       const { isDraft, ...fields } = row;
@@ -319,6 +323,7 @@ export function createApp(options: AppOptions = {}) {
         taggedUserIds: taggedByIssue.get(issueId) ?? [],
         state: isDraft ? "draft" : row.closedAt ? "closed" : "open",
         externalLinks: linksByIssue.get(issueId) ?? [],
+        badges: badgesByIssue.get(issueId) ?? [],
         deadline: deadlineGraph.effective(issueId),
         // Lists show discussion size without reading every issue's comments.
         commentCount: commentsByIssue.get(issueId) ?? 0,
@@ -345,6 +350,7 @@ export function createApp(options: AppOptions = {}) {
       taggedUserIds: (db.query("SELECT userId FROM issue_tagged_users WHERE issueId=? ORDER BY userId").all(issueId) as { userId: string }[]).map((r) => r.userId),
       state: isDraft ? "draft" : row.closedAt ? "closed" : "open",
       externalLinks: plugins.links(String(row.id), user),
+      badges: annotations.badges(String(row.id)),
       deadline: deadlines.graph(user).effective(String(row.id)),
       // Lists show discussion size without reading every issue's comments.
       commentCount: (db.query("SELECT COUNT(*) AS count FROM comments WHERE issueId=?").get(issueId) as { count: number }).count,
@@ -555,6 +561,7 @@ export function createApp(options: AppOptions = {}) {
   registerStatistics(app, db);
   notifications.register(app, json);
   registerDependencyCanvas(app, db, dependencies, issue);
+  registerIssueAnnotations(app, { db, annotations, issue, activeIssue });
   registerMcp(app, { tokens, baseUrl, publicUser, plugins });
   app.get("/healthz", (c) => c.json({ ok: true }));
   app.get("/readyz", (c) => {
@@ -1544,7 +1551,11 @@ export function createApp(options: AppOptions = {}) {
     const batch = plugins.linksBatch(readableIds, workspaceIdFor(user), user);
     const links: ExternalLinksBatch["links"] = {};
     for (const id of readableIds) links[id] = batch.get(id) ?? [];
-    return c.json({ links, missing });
+    // Cards and rows refresh the badges tools attach along with the plugin links.
+    const badgeBatch = annotations.badgesBatch(readableIds, workspaceIdFor(user));
+    const badges: Record<string, IssueBadge[]> = {};
+    for (const id of readableIds) badges[id] = badgeBatch.get(id) ?? [];
+    return c.json({ links, missing, badges });
   });
   app.get("/api/issues/:id/backlinks", (c) => {
     const canonical = issueIdField.safeParse(c.req.param("id"));

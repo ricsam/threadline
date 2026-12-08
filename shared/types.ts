@@ -2,6 +2,7 @@ import type { ViewPermissions } from "./views";
 import type { IssueFilterGroup } from "./issue-filters";
 export type { IssueFilter, IssueFilterField, IssueFilterGroup } from "./issue-filters";
 import type { ExternalLink } from "./plugins";
+import type { IssueBadge } from "./annotations";
 
 export type Role = "admin" | "member";
 /** Action permissions, distinct from administrator/member roles and project scope. */
@@ -218,6 +219,10 @@ export interface Issue {
   taggedUserIds: string[];
   /** Plugin links inherit the issue's current access; absent in older clients. */
   externalLinks?: ExternalLink[];
+  /** The badges tools attached to the issue (its annotations of kind badge), by
+   * source and key; absent from servers without annotations. Read every kind with
+   * `GET /api/issues/:id/annotations` (see shared/annotations.ts). */
+  badges?: IssueBadge[];
   authorId: string;
   /** Personal drafts are creator-only; published state derives from closedAt. */
   state: IssueState;

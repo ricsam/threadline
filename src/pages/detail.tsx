@@ -26,6 +26,7 @@ import { Button, ErrorNotice, Loading } from "../components/ui/primitives";
 import { useNotification } from "../components/ui/snackbar";
 import { IssuePlacementControls } from "../components/issue-placement-controls";
 import { ExternalLinks, PluginIssueActions } from "../components/plugin-issue";
+import { AnnotationButtons, AnnotationLinks, AnnotationMetadata, useIssueAnnotations } from "../components/issue-annotations";
 import { ShareIssue } from "../components/share-issue";
 import { CopyIssueBody } from "../components/copy-issue-body";
 import { IssueHistory } from "../components/issue-history";
@@ -66,6 +67,24 @@ function DuplicateIssueLink({ id }: { id: string }) {
 export function DetailPage() {
   const { number, workspaceSlug } = useParams();
   return <IssueDetails key={`${workspaceSlug}:${number}`} id={number || ""} byNumber />;
+}
+
+/** Linked work: plugin actions and the buttons tools attach, then plugin links and
+ * tool badges, tool links and tool metadata. Each part shows only when it has something. */
+function LinkedWork({ issue, comments, archived }: { issue: Issue; comments: Comment[]; archived: boolean }) {
+  const annotations = useIssueAnnotations(issue.id);
+  return <section className="issue-linked-work" aria-label="Linked work">
+    <div className="issue-linked-work-header">
+      <h2 className="issue-relations-subheading">Linked work</h2>
+      <div className="issue-linked-work-actions">
+        {!archived && <PluginIssueActions issue={issue} comments={comments} />}
+        <AnnotationButtons annotations={annotations} />
+      </div>
+    </div>
+    <ExternalLinks issue={issue} />
+    <AnnotationLinks annotations={annotations} />
+    <AnnotationMetadata annotations={annotations} />
+  </section>;
 }
 
 type IssueDetailsProps = {
@@ -591,13 +610,7 @@ function IssueDetailForm({
         </fieldset>
       </form>
       <div className="issue-relations-block">
-        <section className="issue-linked-work" aria-label="Linked work">
-          <div className="issue-linked-work-header">
-            <h2 className="issue-relations-subheading">Linked work</h2>
-            {!archived && <PluginIssueActions issue={persisted} comments={comments} />}
-          </div>
-          <ExternalLinks issue={persisted} />
-        </section>
+        <LinkedWork issue={persisted} comments={comments} archived={archived} />
         {!draft && <IssueDependenciesSection issue={persisted} readOnly={archived} disabled={busy || changingState || moving || posting || busyRelationships.length > 0}
           revision={historyRevision + relationshipRevision} onRefresh={onRelationshipsChanged} canNavigate={confirmUnsavedChanges} canEditDependencies={canEditDependencies}
           onIssuesChanged={relatedIssuesChanged} onDependentAdded={dependentAdded} onBoardChanged={onBoardChanged} onBusyChange={relationshipBusyChanged} />}

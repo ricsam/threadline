@@ -101,7 +101,7 @@ function migratePluginsToWorkspaces(db: Database) {
   }
 }
 
-export function openDatabase(path: string, targetVersion: 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31 | 32 | 33 | 34 | 35 | 36 | 37 | 38 | 39 | 40 | 41 = 41, options: MigrationWorkspaceOptions = {}) {
+export function openDatabase(path: string, targetVersion: 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31 | 32 | 33 | 34 | 35 | 36 | 37 | 38 | 39 | 40 | 41 | 42 = 42, options: MigrationWorkspaceOptions = {}) {
   const migrationWorkspace = migrationWorkspaceOptions(options);
   const db = new Database(path, { create: true, strict: true });
   db.exec(
@@ -1143,6 +1143,38 @@ export function openDatabase(path: string, targetVersion: 10 | 11 | 12 | 13 | 14
         );
         CREATE INDEX workspace_plugin_members_user ON workspace_plugin_members(workspaceId,userId);
         INSERT INTO migrations VALUES (41);`);
+    }).immediate();
+  } catch (error) {
+    db.close();
+    throw error;
+  }
+  if (targetVersion < 42) return db;
+  try {
+    db.transaction(() => {
+      if (db.query("SELECT version FROM migrations WHERE version=42").get()) return;
+      // Additive only: badges, links, buttons and metadata that tools attach to
+      // issues (shared/annotations.ts). Each belongs to one issue, owned by a source
+      // and named by a key within it, and goes with the issue when it is deleted.
+      // Annotations are not issue content: no trigger, timestamp or history changes.
+      db.exec(`CREATE TABLE issue_annotations (
+          issueId INTEGER NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
+          source TEXT NOT NULL,
+          key TEXT NOT NULL,
+          kind TEXT NOT NULL CHECK(kind IN ('badge','link','button','metadata')),
+          label TEXT NOT NULL,
+          status TEXT,
+          tone TEXT NOT NULL DEFAULT 'neutral' CHECK(tone IN ('neutral','info','success','warning','danger')),
+          url TEXT,
+          description TEXT,
+          value TEXT,
+          createdById TEXT REFERENCES users(id),
+          createdAt TEXT NOT NULL,
+          updatedById TEXT REFERENCES users(id),
+          updatedAt TEXT NOT NULL,
+          PRIMARY KEY(issueId,source,key),
+          CHECK((kind='metadata') = (value IS NOT NULL))
+        );
+        INSERT INTO migrations VALUES (42);`);
     }).immediate();
   } catch (error) {
     db.close();
