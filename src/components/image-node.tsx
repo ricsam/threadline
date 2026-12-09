@@ -64,13 +64,9 @@ export class ImageNode extends DecoratorNode<JSX.Element> {
   decorate() {
     const src = safeImageUrl(this.__src);
     return src ? (
-      <img
-        src={src}
-        alt={this.__alt}
-        className="max-h-80 max-w-full rounded-lg"
-      />
+      <img src={src} alt={this.__alt} />
     ) : (
-      <span className="text-muted-foreground">
+      <span className="muted">
         [External image: {this.__alt}]
       </span>
     );

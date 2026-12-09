@@ -197,7 +197,7 @@ export function AdminPage() {
                 Each workspace’s administrators enable and configure its
                 integrations, such as {R5D_DEFAULT_NAME} and GitHub, under Workspace settings
                 → Plugins. Open a workspace from{" "}
-                <Link to="/admin/workspaces">All workspaces</Link> to manage it.
+                <Link className="link" to="/admin/workspaces">All workspaces</Link> to manage it.
               </p>
             </div>
           </section>

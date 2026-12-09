@@ -1,27 +1,33 @@
 .views-page { min-width: 0; }
-.views-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
-.views-heading h1 { margin: 0 0 .5rem; }
-.views-heading p { max-width: 650px; }
-.views-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem; margin-bottom: 1rem; }
-.views-toolbar label { display: grid; gap: .3rem; }
-.views-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 1rem; }
-.view-tile { position: relative; min-width: 0; padding: 1.25rem; border: 1px solid var(--border); border-radius: .75rem; background: var(--surface-panel); }
-.view-tile:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+.views-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.views-heading h1 { margin: 0; }
+.views-heading p { max-width: 650px; margin-top: 4px; font: var(--font-body); color: var(--text-secondary); }
+.views-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
+.views-toolbar label { display: flex; align-items: center; gap: 8px; }
+.views-toolbar label > select { width: auto; margin-top: 0; }
+.views-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 272px), 1fr)); gap: 16px; }
+/* A view is a card that opens it: kind, name, who can see it. */
+.view-tile { position: relative; min-width: 0; padding: 16px; border-radius: var(--radius-lg); background: var(--surface-panel); box-shadow: var(--elevation-raised); transition: background-color 150ms ease; }
+.view-tile:hover { background: var(--surface-panel-hover); }
 /* The menu sits in the corner, above the stretched title link that follows the kind label. */
-.view-tile .view-kind { padding-right: 2rem; }
-.view-tile-menu { position: absolute; z-index: 1; top: .95rem; right: .75rem; }
-.view-tile h2 { font-size: 1.15rem; overflow-wrap: anywhere; margin: 1rem 0 .75rem; }
+.view-tile .view-kind { padding-right: 32px; }
+.view-kind svg { width: 16px; height: 16px; }
+.view-tile-menu { position: absolute; z-index: 1; top: 12px; right: 8px; }
+.view-tile h2 { margin: 12px 0 4px; font: var(--font-heading-small); letter-spacing: 0; overflow-wrap: anywhere; }
 .view-tile-link { color: inherit; text-decoration: none; }
-.view-tile-link::after { content: ""; position: absolute; inset: 0; border-radius: .75rem; }
+.view-tile-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-lg); }
 .view-tile-link:focus-visible { outline: none; }
-.view-tile-link:focus-visible::after { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
-.view-kind, .view-visibility { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; color: var(--text-secondary); font-size: .8rem; }
+.view-tile-link:focus-visible::after { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.view-kind, .view-visibility { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font: var(--font-body-small); color: var(--text-muted); }
 .view-kind svg, .view-visibility svg { flex-shrink: 0; }
-.view-open { display: block; margin-top: 1rem; font-size: .85rem; }
-.views-empty { grid-column: 1 / -1; padding: 2rem; text-align: center; border: 1px dashed var(--border); border-radius: .75rem; color: var(--text-secondary); }
-.view-read-only-note { font-size: .85rem; color: var(--text-secondary); margin: .5rem 0 1rem; }
+/* The whole card opens the view, so the written hint stays out of sight. */
+.view-open { display: none; }
+.views-empty { grid-column: 1 / -1; display: grid; justify-items: center; gap: 8px; padding: 64px 20px; text-align: center; }
+.views-empty h2 { font: var(--font-heading-small); letter-spacing: 0; }
+.views-empty p { max-width: 420px; font: var(--font-body); color: var(--text-secondary); }
+.view-read-only-note { margin: 8px 0 16px; font: var(--font-body-small); color: var(--text-secondary); }
 /* Keep the canvas view menu beside its title on narrow screens too. */
-.canvas-heading .views-heading { margin-bottom: .5rem; flex-direction: row; flex-wrap: nowrap; }
+.canvas-heading .views-heading { margin-bottom: 8px; flex-direction: row; flex-wrap: nowrap; }
 .canvas-heading .views-heading > div { min-width: 0; }
 .canvas-heading h1 { overflow-wrap: anywhere; }
 @media (max-width: 600px) { .views-heading { flex-direction: column; } }

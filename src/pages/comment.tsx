@@ -6,6 +6,7 @@ import { validateBody } from "../lib/validation";
 import { RichEditor } from "../components/rich-editor";
 import { Markdown } from "../components/markdown";
 import { Button, ErrorNotice, Modal } from "../components/ui/primitives";
+import { Avatar } from "../components/ui/avatar";
 export function CommentItem({
   comment,
   readOnly = false,
@@ -69,7 +70,7 @@ export function CommentItem({
   }
   return (
     <article className="comment">
-      <span className="avatar">{author?.name.slice(0, 1) || "?"}</span>
+      <Avatar name={author?.name} id={comment.authorId} size="large" />
       <div>
         <header>
           <strong>{author?.name || "Teammate"}</strong>
@@ -89,17 +90,17 @@ export function CommentItem({
             />
             <div className="form-actions">
               <Button
+                disabled={busy || !body.trim()}
+                onClick={() => void save()}
+              >
+                Save comment
+              </Button>
+              <Button
                 variant="secondary"
                 disabled={busy}
                 onClick={() => setEditing(false)}
               >
                 Cancel edit
-              </Button>
-              <Button
-                disabled={busy || !body.trim()}
-                onClick={() => void save()}
-              >
-                Save comment
               </Button>
             </div>
           </>
@@ -146,7 +147,7 @@ export function CommentItem({
             >
               Cancel
             </Button>
-            <Button disabled={busy} onClick={() => void remove()}>
+            <Button variant="danger" disabled={busy} onClick={() => void remove()}>
               {busy ? "Deleting…" : "Confirm delete"}
             </Button>
           </div>

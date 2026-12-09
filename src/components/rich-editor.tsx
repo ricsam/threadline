@@ -471,7 +471,7 @@ function EditorContents({
           {value ? (
             <Markdown mentionUsers={mentionUsers}>{value}</Markdown>
           ) : (
-            <span className="text-muted-foreground">
+            <span className="muted">
               Nothing to preview yet.
             </span>
           )}

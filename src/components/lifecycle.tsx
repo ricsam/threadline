@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
-import { Archive, ArchiveRestore, CircleCheck, CircleDot, CircleSlash, LockKeyhole } from "lucide-react";
+import { Archive, ArchiveRestore } from "lucide-react";
 import type { IssueCloseReason, IssueState, Project } from "../../shared/types";
 import { api, message } from "../lib/api";
 import { closeReasonLabels } from "../lib/issue-close-reasons";
 import { useWorkspace } from "../lib/workspace";
 import { Button, ErrorNotice, Modal } from "./ui/primitives";
+
+/** A closed issue's lozenge says how it closed, so the state never rests on colour alone. */
+const closedLabel = (reason: IssueCloseReason) => reason === "completed" ? "Closed" : closeReasonLabels[reason];
 
 export function IssueStateBadge({ state, closeReason, onReopen, disabled }: {
   state: IssueState;
@@ -13,12 +16,8 @@ export function IssueStateBadge({ state, closeReason, onReopen, disabled }: {
   disabled?: boolean;
 }) {
   const reason = closeReason ?? "completed";
-  const ClosedIcon = reason === "completed" ? CircleCheck : CircleSlash;
   const className = `state-badge ${state}${state === "closed" ? ` close-${reason}` : ""}`;
-  const content = <>
-    {state === "draft" ? <LockKeyhole size={12} strokeWidth={2} /> : state === "closed" ? <ClosedIcon size={12} strokeWidth={2} /> : <CircleDot size={12} strokeWidth={2} />}
-    {state === "draft" ? "Draft" : state === "closed" ? "Closed" : "Open"}
-  </>;
+  const content = state === "draft" ? "Draft" : state === "closed" ? closedLabel(reason) : "Open";
   if (onReopen && state === "closed") {
     return <button type="button" className={`${className} state-badge-action`} title="Reopen issue" aria-label="Reopen issue" disabled={disabled} onClick={onReopen}>{content}</button>;
   }
@@ -28,11 +27,9 @@ export function IssueStateBadge({ state, closeReason, onReopen, disabled }: {
 /** Marks closed work wherever open and closed issues can appear together. */
 export function ClosedTag({ closeReason }: { closeReason?: IssueCloseReason | null }) {
   const reason = closeReason ?? "completed";
-  const Icon = reason === "completed" ? CircleCheck : CircleSlash;
   return (
     <span className={`tag closed-tag close-${reason}`} title={`Closed as ${closeReasonLabels[reason].toLowerCase()}`}>
-      <Icon size={11} />
-      Closed
+      {closedLabel(reason)}
     </span>
   );
 }

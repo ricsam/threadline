@@ -1,6 +1,6 @@
 .board-card.card-drop-before, .board-card.card-drop-after { position: relative; }
 .board-card.card-drop-before::before, .board-card.card-drop-after::before {
-  content: ""; position: absolute; left: 0; right: 0; height: 3px; border-radius: 3px;
+  content: ""; position: absolute; left: 0; right: 0; height: 3px; border-radius: var(--radius-sm);
   background: var(--accent); pointer-events: none; z-index: 4;
 }
 .board-card.card-drop-before::before { top: -6px; }

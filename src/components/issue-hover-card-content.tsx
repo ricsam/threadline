@@ -16,6 +16,7 @@ import { IssueStateBadge } from "./lifecycle";
 import { Markdown } from "./markdown";
 import { PullRequestLinks } from "./pull-request-links";
 import { AnnotationBadges } from "./issue-annotations";
+import { Avatar } from "./ui/avatar";
 import "./plugins.css";
 
 type Lane = { label: string; hidden: boolean } | null;
@@ -153,7 +154,7 @@ export function IssueHoverCardContent({ number }: { number: string }) {
   const closedBlockers = blockers.filter(row => row.state === "closed").length;
   return <>
     <header className="issue-hover-card-header">
-      <a className="issue-hover-card-permalink" href={issuePath(issue)} data-issue-hover-card-primary="">ISSUE !{issue.number}</a>
+      <a className="issue-hover-card-permalink" href={issuePath(issue)} data-issue-hover-card-primary="" aria-label={`Issue !${issue.number}`}>!{issue.number}</a>
       <IssueStateBadge state={issue.state} closeReason={issue.closeReason} />
       {published && <span className="issue-hover-card-chip" title="Rank: upvotes minus downvotes">
         <span>Rank {issue.rank.toLocaleString()}</span>
@@ -193,7 +194,7 @@ export function IssueHoverCardContent({ number }: { number: string }) {
       {comments.map((comment) => {
         const author = users.find(user => user.id === comment.authorId);
         return <article key={comment.id} className="issue-hover-card-comment">
-          <span className="avatar small" aria-hidden="true">{author?.name.slice(0, 1) || "?"}</span>
+          <Avatar name={author?.name} id={author?.id ?? null} size="small" />
           <div>
             <header><strong>{author?.name || "Teammate"}</strong><time dateTime={comment.createdAt}>{new Date(comment.createdAt).toLocaleString()}</time></header>
             <Markdown mentionUsers={users}>{comment.body}</Markdown>

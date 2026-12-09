@@ -3,6 +3,7 @@ import { NavLink, useLocation } from "react-router-dom";
 import { ChevronsUpDown, KeyRound, LogOut, Settings } from "lucide-react";
 import type { User } from "../../shared/types";
 import { ThemeMenu } from "./theme-picker";
+import { Avatar } from "./ui/avatar";
 import { DropdownMenu, DropdownMenuContent } from "./ui/dropdown-menu";
 import "./profile-menu.css";
 
@@ -18,7 +19,7 @@ export function ProfileMenu({ user, navigationOpen, onSignOut }: {
   return <DropdownMenu.Root open={open} onOpenChange={setOpen} modal={false}>
     <DropdownMenu.Trigger asChild>
       <button type="button" className="profile-menu-trigger" aria-label={`Account menu for ${user.name}`}>
-        <span className="avatar" aria-hidden="true">{user.name.slice(0, 1)}</span>
+        <Avatar name={user.name} id={user.id} />
         <span className="profile-menu-identity">
           <strong>{user.name}</strong><small>{user.role === "admin" ? "Administrator" : "Team member"}</small>
         </span>

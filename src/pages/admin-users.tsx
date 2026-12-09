@@ -68,7 +68,10 @@ function AdminUsersDirectory() {
   }
 
   return <>
-    <header className="page-heading"><div><h1>Manage users</h1><p className="muted">Find accounts, inspect access, and manage workspace memberships in bulk.</p></div><Link to="/admin">Administration</Link></header>
+    <header className="page-heading"><div>
+      <nav className="breadcrumbs" aria-label="Breadcrumb"><Link to="/admin">Administration</Link></nav>
+      <h1>Manage users</h1><p className="muted">Find accounts, inspect access, and manage workspace memberships in bulk.</p>
+    </div></header>
     <ErrorNotice error={error} />
     {error && <Button onClick={() => setRetry(value => value + 1)}>Retry directory</Button>}
     {!directory && !error && <Loading />}
@@ -131,7 +134,10 @@ function AdminUserProfile({ userId }: { userId: string }) {
   const profile = data?.profile;
   const isSystemAdmin = profile?.user.role === "admin";
   return <>
-    <header className="page-heading"><div><h1>User profile</h1><p className="muted">Account details and effective access across workspaces.</p></div><Link to="/admin/users">All users</Link></header>
+    <header className="page-heading"><div>
+      <nav className="breadcrumbs" aria-label="Breadcrumb"><Link to="/admin">Administration</Link><span className="breadcrumb-separator" aria-hidden="true">/</span><Link to="/admin/users">Users</Link></nav>
+      <h1>User profile</h1><p className="muted">Account details and effective access across workspaces.</p>
+    </div></header>
     <ErrorNotice error={error} />
     {error && <Button onClick={() => setRetry(value => value + 1)}>Retry profile</Button>}
     {!data && !error && <Loading />}

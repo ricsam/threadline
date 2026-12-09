@@ -58,10 +58,10 @@ function TrendChart({ daily, series, title, description }: { daily: StatisticsDa
   </section>;
 }
 
-function Leaderboard({ title, description, rows, empty, icon, currentUserId, renderName, renderDetail, unit = "issues", tone = "purple" }: {
+function Leaderboard({ title, description, rows, empty, icon, currentUserId, renderName, renderDetail, unit = "issues", tone = "blue" }: {
   title: string; description: string; rows: StatisticsRank[]; empty: string; icon: ReactNode; currentUserId?: string;
   renderName?: (row: StatisticsRank) => ReactNode; renderDetail?: (row: StatisticsRank) => ReactNode;
-  unit?: string; tone?: "purple" | "green" | "amber";
+  unit?: string; tone?: "blue" | "green" | "amber";
 }) {
   const id = useId();
   return <section className={`statistics-panel statistics-leaderboard statistics-tone-${tone}`} aria-labelledby={id}>
@@ -95,10 +95,10 @@ function StatisticsContent({ data, projectId }: { data: WorkspaceStatistics; pro
     <div className="statistics-period-note"><span>{period}</span><span><span className="statistics-activity-dot" />{number(summary.activeDays)} active {summary.activeDays === 1 ? "day" : "days"} of {data.days}</span></div>
     <div className="statistics-metrics">
       {[
-        { label: "Issues created", value: summary.created, note: "Ideas and work made visible", icon: <Plus size={18} />, tone: "purple" },
+        { label: "Issues created", value: summary.created, note: "Ideas and work made visible", icon: <Plus size={18} />, tone: "blue" },
         { label: "Close actions", value: summary.closed, note: "Closures during this period", icon: <CheckCheck size={18} />, tone: "green" },
         { label: "Open now", value: summary.openNow, note: "Across all time · not just this period", icon: <CircleDot size={18} />, tone: "amber" },
-        { label: "Contributors", value: summary.contributors, note: "Created, closed, or reopened issues", icon: <Users size={18} />, tone: "purple" },
+        { label: "Contributors", value: summary.contributors, note: "Created, closed, or reopened issues", icon: <Users size={18} />, tone: "blue" },
       ].map(metric => <section key={metric.label} className={`statistics-metric statistics-tone-${metric.tone}`} aria-label={metric.label}><span className="statistics-metric-label">{metric.label}<span className="statistics-section-icon" aria-hidden="true">{metric.icon}</span></span><strong>{number(metric.value)}</strong><small>{metric.note}</small></section>)}
     </div>
     {empty ? <section className="statistics-welcome"><Sparkles size={24} aria-hidden="true" /><div><h2>Your next idea starts the story</h2><p>No published issues are visible in this selection yet. Capture a task, add a tag, and bring a teammate into the conversation.</p></div>{canCreate && <Button onClick={createIssue}><Plus size={16} />Create an issue</Button>}</section>

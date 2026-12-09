@@ -1,25 +1,48 @@
-.workspace-selector { display: block; margin: 0 0 8px; }
-.workspace-selector select { width: 100%; min-width: 0; min-height: 30px; height: 30px; padding: 0 28px 0 9px; border-radius: 6px; font-size: 12.5px; font-weight: 500; background-color: var(--surface-panel); border-color: var(--border); box-shadow: 0 1px 2px var(--shadow-soft); }
-.workspace-selector select:hover { border-color: var(--border-strong); }
-.workspace-card { border: 1px solid var(--border); border-radius: 12px; padding: 20px; background: var(--surface-panel); margin-bottom: 16px; }
-.workspace-card h2 { margin-top: 0; }
-.workspace-settings { max-width: 1000px; }
-.workspace-member { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; border-top: 1px solid var(--border); flex-wrap: wrap; }
-.workspace-member p { margin: 4px 0; }
-.workspace-project-grants { display: grid; gap: 12px; min-width: 0; }
-.workspace-project-grants label { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 1fr); align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
-.workspace-project-grants label span { overflow-wrap: anywhere; }
-.workspace-member-page { width: 100%; max-width: 1200px; }
-.workspace-member-page .workspace-card { padding: 24px; }
+.workspace-selector {
+  display: block; margin: 0 0 8px;
+}
+.workspace-selector select {
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  height: 32px;
+  padding: 0 28px 0 8px;
+  border-color: transparent;
+  background-color: transparent;
+  font: var(--font-heading-xsmall);
+  color: var(--text-primary);
+  text-overflow: ellipsis;
+}
+.workspace-selector select:hover {
+  background-color: var(--surface-hover);
+}
+/* Settings and member pages read as one column of panels. */
+.workspace-settings, .workspace-member-page { width: 100%; max-width: 960px; }
 .workspace-member-page fieldset { min-width: 0; }
-.workspace-member-page .workspace-project-grants { max-height: none; overflow: visible; }
-.workspace-member-page .form-actions { padding-top: 20px; border-top: 1px solid var(--border); }
 .workspace-member-page h1, .workspace-member p, .workspace-member strong { overflow-wrap: anywhere; }
-.workspace-search { display: grid; gap: 8px; margin-bottom: 16px; }
+/* Workspace tiles on the Workspaces and All workspaces pages. */
+.project-grid > .workspace-card { display: flex; flex-direction: column; gap: 4px; margin-bottom: 0; padding: 16px; }
+.project-grid > .workspace-card h2 { overflow-wrap: anywhere; }
+.project-grid > .workspace-card p { font: var(--font-body-small); color: var(--text-muted); }
+.project-grid > .workspace-card p + p { color: var(--text-secondary); }
+.project-grid > .workspace-card .btn { align-self: flex-start; margin-top: 12px; }
+.workspace-card-links { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 12px; font: var(--font-ui); }
+.workspace-notice { margin: 0 0 16px; font: var(--font-body); color: var(--text-secondary); }
+/* A pending invitation: who, what they get, and the action. */
+.workspace-member { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--border-subtle); flex-wrap: wrap; }
+.workspace-card > h2 + .workspace-member { margin-top: 16px; }
+.workspace-member strong { font: var(--font-ui); color: var(--text-primary); }
+.workspace-member p { margin: 2px 0 0; font: var(--font-body-small); color: var(--text-muted); }
+/* One row for each project: its name and the override. */
+.workspace-project-grants { display: grid; gap: 0; min-width: 0; }
+.workspace-project-grants label { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 280px); align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--border-subtle); font: var(--font-body); color: var(--text-primary); }
+.workspace-project-grants label.checkbox-label { display: flex; }
+.workspace-project-grants label > select { margin-top: 0; }
+.workspace-project-grants label span { overflow-wrap: anywhere; }
+.workspace-member-page .form-actions { padding-top: 16px; border-top: 1px solid var(--border); }
 @media (max-width: 640px) {
-  .workspace-member-page .workspace-card { padding: 16px; }
-  .workspace-project-grants label { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  :is(.workspace-settings, .workspace-member-page) .workspace-card { padding: 16px; }
+  .workspace-project-grants label { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .workspace-project-grants select { width: 100%; min-width: 0; }
-  .workspace-member .page-actions { width: 100%; flex-wrap: wrap; }
   .workspace-member .btn { white-space: normal; text-align: center; }
 }

@@ -1,18 +1,19 @@
 import type { IssueColumn } from "./issue-table";
 
 export const issueTableColumns: { key: IssueColumn; label: string; width: number; className: string }[] = [
-  { key: "number", label: "Number", width: 82, className: "number-column" },
+  { key: "number", label: "Number", width: 88, className: "number-column" },
+  // The title takes the room the other columns leave; this is its minimum, below which the table scrolls sideways.
   { key: "title", label: "Issue", width: 380, className: "title-column" },
   // After the title, which stays in view first on narrow screens.
   { key: "rank", label: "Rank", width: 84, className: "rank-column" },
   { key: "timeLeft", label: "Time left", width: 112, className: "time-left-column" },
   { key: "deadline", label: "Deadline", width: 172, className: "deadline-column" },
-  { key: "state", label: "State", width: 88, className: "state-column" },
+  { key: "state", label: "State", width: 96, className: "state-column" },
   { key: "project", label: "Project", width: 140, className: "project-column" },
   { key: "lane", label: "Project board lane", width: 156, className: "lane-column" },
-  { key: "labels", label: "Tags", width: 132, className: "labels-column" },
-  { key: "tagged", label: "Tagged users", width: 124, className: "users-column" },
-  { key: "creator", label: "Creator", width: 112, className: "creator-column" },
+  { key: "labels", label: "Tags", width: 208, className: "labels-column" },
+  { key: "tagged", label: "Tagged users", width: 144, className: "users-column" },
+  { key: "creator", label: "Creator", width: 144, className: "creator-column" },
   { key: "created", label: "Created", width: 116, className: "date-column" },
 ];
 

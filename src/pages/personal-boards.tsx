@@ -431,9 +431,9 @@ function SavedBoardView({ slug, view, onViewChanged }: {
     <div className="project-issues-content personal-boards-page" ref={collection} tabIndex={-1}>
       <div className="collection-chrome">
         <header className="workspace-header-bar">
+          <nav className="breadcrumbs" aria-label="Breadcrumb"><Link to={workspacePath(slug, "/views")}>Views</Link></nav>
           <div className="workspace-header-left">
             <MobileNavTrigger />
-            <Link className="personal-back-link desktop-only-inline" to={workspacePath(slug, "/views")}>← Views</Link>
             <h1 className="collection-title">{board.name}</h1>
             <span className="desktop-only-inline"><ViewVisibility view={view} /></span>
             <span className="muted results-count desktop-only-inline" title={`${matching.length} visible issues`}>{matching.length}</span>

@@ -132,7 +132,7 @@ export function BoardLaneDialog({ lane, kind, onSave, onClose, onClosed, private
       <ErrorNotice error={error} />
       <div className="form-actions">
         <Button type="button" variant="secondary" disabled={busy} onClick={onClose}>Cancel</Button>
-        <Button disabled={busy || disabled || rename && !isLaneName(name)}>{busy ? "Saving…" : rename ? staged ? "Apply name" : "Save name" : "Delete lane"}</Button>
+        <Button variant={rename || staged ? "primary" : "danger"} disabled={busy || disabled || rename && !isLaneName(name)}>{busy ? "Saving…" : rename ? staged ? "Apply name" : "Save name" : "Delete lane"}</Button>
       </div>
     </form>
   </Modal>;

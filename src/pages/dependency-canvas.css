@@ -1,21 +1,28 @@
-.dependency-canvas-page { --canvas-border: var(--border); --muted: var(--text-secondary); display: grid; min-width: 0; gap: 1rem; }
+.dependency-canvas-page { display: grid; min-width: 0; gap: 16px; }
 .dependency-canvas-main { min-width: 0; }
-.canvas-heading h1 { margin-bottom: .35rem; }
-.canvas-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .8rem 0; }
-.canvas-selection-actions { margin-bottom: .8rem; }
-.canvas-picker label { display: grid; gap: .3rem; margin-top: .75rem; }
+.canvas-heading .breadcrumbs { margin-bottom: 4px; }
+.canvas-heading h1 { margin-bottom: 4px; }
+.canvas-heading > p { max-width: 820px; font: var(--font-body); color: var(--text-secondary); }
+.canvas-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
+.canvas-toolbar > [role="status"] { margin-left: 4px; font: var(--font-body-small); }
+.canvas-selection-actions { margin-bottom: 12px; }
+.canvas-picker label { display: grid; gap: 4px; margin-top: 12px; }
+.canvas-picker label > input { margin-top: 0; }
 .canvas-picker input { width: 100%; }
-.canvas-picker ul { list-style: none; padding: 0; margin: .5rem 0; max-height: min(50dvh, 400px); overflow: auto; }
-.canvas-picker li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .35rem 0; }
+.canvas-picker ul { list-style: none; padding: 0; margin: 8px 0; max-height: min(50dvh, 400px); overflow: auto; }
+.canvas-picker li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; font: var(--font-body); }
+.canvas-picker li + li { border-top: 1px solid var(--border-subtle); }
 .canvas-picker li span { min-width: 0; overflow-wrap: anywhere; }
 .canvas-picker li button { flex-shrink: 0; }
-.canvas-surface { position: relative; height: max(420px, 62vh); border: 1px solid var(--canvas-border); border-radius: .6rem; overflow: hidden; background: var(--surface-panel); }
-.canvas-issue { width: 260px; padding: .85rem; background: var(--surface-panel); color: var(--text-primary); border: 1px solid var(--border-strong); border-radius: .55rem; box-shadow: 0 3px 10px var(--shadow-soft); }
-.canvas-issue.is-selected { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
-.canvas-issue.is-completed { border-color: var(--status-success-border); background: var(--status-success-surface); }
-.canvas-issue.is-completed .state-badge.closed { color: var(--status-success); background: var(--status-success-surface); border-color: var(--status-success-border); }
-.canvas-issue-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; color: var(--text-secondary); font-size: .75rem; margin-bottom: .4rem; }
-.canvas-issue-meta input { width: 1rem; height: 1rem; margin: 0; flex-shrink: 0; cursor: pointer; }
+/* The graph lies on a sunken surface; its cards are raised like board cards. */
+.canvas-surface { position: relative; height: max(420px, 62vh); border-radius: var(--radius-lg); overflow: hidden; background: var(--surface-subtle); }
+.canvas-issue { width: 260px; padding: 12px; border-radius: var(--radius-md); background: var(--surface-panel); color: var(--text-primary); box-shadow: var(--elevation-raised); }
+.canvas-issue.is-selected { box-shadow: 0 0 0 2px var(--accent), var(--elevation-raised); }
+/* A completed prerequisite is tinted; the tint is layered so the card stays opaque on the dotted ground. */
+.canvas-issue.is-completed { background: linear-gradient(var(--status-success-surface), var(--status-success-surface)), var(--surface-panel); }
+.canvas-issue.is-completed .state-badge.closed { color: var(--status-success); background: transparent; padding-left: 0; }
+.canvas-issue-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px; font: var(--font-body-small); font-variant-numeric: tabular-nums; color: var(--text-muted); }
+.canvas-issue-meta input { margin: 0; flex-shrink: 0; cursor: pointer; }
 /* The ⋮ menu sits at the end of the card's first row without making the row taller. */
 .canvas-issue-menu { margin-left: auto; display: flex; }
 .canvas-issue-menu .canvas-issue-menu-trigger { padding: 4px; margin: -4px -6px -4px 0; color: var(--text-secondary); }
@@ -23,11 +30,12 @@
   .canvas-issue-meta input { width: 24px; height: 24px; }
   .canvas-issue-menu .canvas-issue-menu-trigger { padding: 10px; margin: -10px -10px -10px 0; }
 }
-.canvas-issue-title { display: block; font-weight: 600; overflow-wrap: anywhere; color: inherit; }
-.canvas-issue-details { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: .5rem; }
+.canvas-issue-title { display: block; font: var(--font-body); font-weight: var(--card-title-weight); overflow-wrap: anywhere; color: inherit; }
+.canvas-issue-title:hover { text-decoration: underline; }
+.canvas-issue-details { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 8px; }
 .canvas-issue .external-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.canvas-empty { position: absolute; pointer-events: none; inset: 35% 1rem auto; text-align: center; color: var(--muted); }
-.canvas-help { font-size: .8rem; margin-top: .6rem; }
+.canvas-empty { position: absolute; pointer-events: none; inset: 35% 16px auto; text-align: center; font: var(--font-body); color: var(--text-muted); }
+.canvas-help { margin-top: 8px; font: var(--font-body-small); }
 /* Dependency arrows start from the filled dots of an editable issue's "Depends on" sides. */
 .canvas-issue .react-flow__handle.source.connectionindicator { width: 12px; height: 12px; background: var(--accent); border: 2px solid var(--surface-panel); cursor: crosshair; transition: width .12s, height .12s; }
 .canvas-issue:hover .react-flow__handle.source.connectionindicator,
@@ -36,7 +44,7 @@
   .canvas-issue .react-flow__handle.source.connectionindicator { width: 24px; height: 24px; }
 }
 /* While an arrow is dragged, each possible prerequisite card is a drop target. */
-.canvas-issue .react-flow__handle.target.connectionindicator { inset: 0; width: auto; height: auto; min-width: 0; min-height: 0; transform: none; z-index: 2; border-radius: .55rem; background: transparent; border: 2px dashed transparent; cursor: crosshair; }
+.canvas-issue .react-flow__handle.target.connectionindicator { inset: 0; width: auto; height: auto; min-width: 0; min-height: 0; transform: none; z-index: 2; border-radius: var(--radius-md); background: transparent; border: 2px dashed transparent; cursor: crosshair; }
 .canvas-issue .react-flow__handle.target.connectionindicator.connectingto.valid { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
 /* Handles of sides without that role stay laid out (arrows of a kind the card has no
  * side for attach there) but are neither shown nor interactive. */
@@ -46,30 +54,33 @@
 .canvas-surface .react-flow__edge.is-editable:hover .react-flow__edge-path { stroke-width: 2; }
 .canvas-surface .react-flow__edge.is-active .react-flow__edge-path,
 .canvas-surface .react-flow__edge.is-editable:focus-visible .react-flow__edge-path { stroke: var(--accent); stroke-width: 3; }
-.canvas-edge-actions { position: absolute; z-index: 10; pointer-events: all; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem; width: max-content; padding: .4rem .55rem; font-size: .8rem; color: var(--text-primary); background: var(--surface-panel); border: 1px solid var(--canvas-border); border-radius: .5rem; box-shadow: 0 4px 14px var(--shadow-soft); }
+.canvas-edge-actions { position: absolute; z-index: 10; pointer-events: all; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; width: max-content; padding: 4px 8px; border-radius: var(--radius-lg); background: var(--surface-overlay); box-shadow: var(--elevation-overlay); font: var(--font-body-small); color: var(--text-primary); }
 /* Use the public React Flow variables, not its independent OS-theme defaults. */
 .canvas-surface .react-flow {
-  --xy-background-color: var(--surface-panel);
-  --xy-background-pattern-dots-color: var(--border-strong);
+  --xy-background-color: var(--surface-subtle);
+  --xy-background-pattern-dots-color: var(--fill-neutral-pressed);
   --xy-edge-stroke: var(--text-muted);
   --xy-edge-stroke-selected: var(--accent);
   --xy-connectionline-stroke: var(--text-muted);
   --xy-handle-background-color: var(--text-muted);
   --xy-handle-border-color: var(--surface-panel);
-  --xy-controls-button-background-color: var(--surface-panel);
-  --xy-controls-button-background-color-hover: var(--surface-hover);
-  --xy-controls-button-color: var(--text-primary);
+  --xy-controls-button-background-color: var(--surface-overlay);
+  --xy-controls-button-background-color-hover: var(--surface-panel-hover);
+  --xy-controls-button-color: var(--text-secondary);
   --xy-controls-button-color-hover: var(--text-primary);
   --xy-controls-button-border-color: var(--border);
-  --xy-controls-box-shadow: 0 0 2px 1px var(--shadow-soft);
-  --xy-attribution-background-color: var(--surface-subtle);
-  --xy-selection-background-color: var(--focus-glow);
-  --xy-selection-border: 1px dotted var(--focus-ring);
+  --xy-controls-box-shadow: var(--elevation-raised);
+  --xy-attribution-background-color: transparent;
+  --xy-selection-background-color: color-mix(in srgb, var(--accent) 12%, transparent);
+  --xy-selection-border: 1px solid var(--focus-ring);
 }
+.canvas-surface .react-flow__controls { border-radius: var(--radius-sm); overflow: hidden; }
+.canvas-surface .react-flow__attribution { font-size: 10px; color: var(--text-muted); }
+.canvas-surface .react-flow__attribution a { color: inherit; }
 @media (min-width: 1024px) {
   .main-content:has(.dependency-canvas-page) { padding: 0; max-width: none; }
   .dependency-canvas-page { height: 100dvh; gap: 0; }
-  .dependency-canvas-main { overflow: auto; padding: 16px; }
+  .dependency-canvas-main { overflow: auto; padding: 16px 24px 24px; }
   .dependency-canvas-page.has-detail { grid-template-columns: minmax(320px, 1fr) min(var(--issue-sidebar-width, 680px), calc(100% - 320px)); }
 }
 @media (max-width: 1023px) {

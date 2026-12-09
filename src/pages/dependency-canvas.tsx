@@ -587,7 +587,7 @@ function CanvasView({ slug, view, onViewChanged }: { slug: string; view: ViewSum
   return <div className={`dependency-canvas-page${preview.hasDetails && !preview.expanded ? " has-detail" : ""}`} style={{ "--issue-sidebar-width": `${preview.sidebarWidth}px` } as CSSProperties}>
     <div className="dependency-canvas-main" ref={preview.collection} tabIndex={-1}>
       <header className="canvas-heading">
-        <Link className="personal-back-link" to={workspacePath(slug, "/views")}>← Views</Link>
+        <nav className="breadcrumbs" aria-label="Breadcrumb"><Link to={workspacePath(slug, "/views")}>Views</Link></nav>
         <div className="views-heading"><div><h1>{view.name}</h1><ViewVisibility view={view} /></div>
           <ViewActionsMenu view={view} slug={slug}
             lockReason={dirty ? "Save or discard canvas changes before changing or deleting this view."

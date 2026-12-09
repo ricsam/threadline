@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import * as Popover from "@radix-ui/react-popover";
-import { ArrowLeft, ArrowRight, Check, ChevronDown, CircleCheck, CircleDot, CircleSlash } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, CircleCheck, CircleSlash } from "lucide-react";
 import type { IssueCloseReason, IssueReference } from "../../shared/types";
 import { api, message } from "../lib/api";
 import { Button, ErrorNotice } from "./ui/primitives";
@@ -64,7 +64,7 @@ export function CloseIssueButton({ issueId, hasComment, disabled, closing, onClo
         <Popover.Trigger asChild>
           {badge ? <button type="button" className="state-badge open state-badge-action" disabled={disabled}
             title="Choose close reason" aria-label="Choose close reason" onKeyDown={openWithArrow}>
-            <CircleDot size={12} strokeWidth={2} aria-hidden="true" /> Open <ChevronDown size={11} strokeWidth={2.1} aria-hidden="true" />
+            Open <ChevronDown size={12} strokeWidth={2.1} aria-hidden="true" />
           </button> : <Button type="button" variant="secondary" disabled={disabled} aria-label="Choose close reason" className="close-issue-toggle"
             onKeyDown={openWithArrow}>
             <ChevronDown size={16} aria-hidden="true" />

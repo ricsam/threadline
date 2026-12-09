@@ -29,9 +29,9 @@ function LoadProjectSettings({ slug }: { slug: string }) {
     return () => controller.abort();
   }, [slug, attempt]);
   if (!project) return error ? <section className="empty-state"><h1>Project settings unavailable</h1><ErrorNotice error={error} />
-    <Button variant="secondary" onClick={() => setAttempt(value => value + 1)}>Retry project</Button><Link to={workspacePath(workspace!.slug)}>Back to projects</Link>
+    <Button variant="secondary" onClick={() => setAttempt(value => value + 1)}>Retry project</Button><Link className="link" to={workspacePath(workspace!.slug)}>Back to projects</Link>
   </section> : <Loading />;
-  if (project.access !== "full") return <section className="empty-state"><h1>Project settings unavailable</h1><p>Full project permissions are required to manage this project.{project.canRequestEdit ? " Ask its owner for edit access from the project page." : ""}</p><Link to={projectPath(project)}>Back to project</Link></section>;
+  if (project.access !== "full") return <section className="empty-state"><h1>Project settings unavailable</h1><p>Full project permissions are required to manage this project.{project.canRequestEdit ? " Ask its owner for edit access from the project page." : ""}</p><Link className="link" to={projectPath(project)}>Back to project</Link></section>;
   return <ProjectSettings initial={project} />;
 }
 
@@ -62,9 +62,14 @@ function ProjectSettings({ initial }: { initial: Project }) {
     finally { submitting.current = false; setBusy(false); }
   }
   return <div className="project-settings">
-    <header className="page-heading"><div><span className="eyebrow">PROJECT MANAGEMENT</span><h1>Project settings</h1><p className="muted">{project.name}</p></div>
-      <Link className="btn btn-secondary" to={projectPath(project)}>Back to project</Link>
-    </header>
+    <header className="page-heading"><div>
+      <nav className="breadcrumbs" aria-label="Breadcrumb">
+        <Link to={workspacePath(project.workspaceSlug, "/projects")}>Projects</Link>
+        <span className="breadcrumb-separator" aria-hidden="true">/</span>
+        <Link to={projectPath(project)}>{project.name}</Link>
+      </nav>
+      <h1>Project settings</h1>
+    </div></header>
     <ErrorNotice error={error} />
     <form className="settings-card form-stack" onSubmit={event => void save(event)} aria-busy={busy}>
       <h2>Project details</h2><p className="muted">Update the name and description. Existing links, issues and boards stay unchanged.</p>
@@ -72,7 +77,7 @@ function ProjectSettings({ initial }: { initial: Project }) {
       <fieldset className="form-stack" disabled={busy || !!project.archivedAt}>
         <label>Project name<input required maxLength={100} value={name} onChange={event => setName(event.target.value)} /></label>
         <label>Description<textarea rows={5} maxLength={10000} value={description} onChange={event => setDescription(event.target.value)} /></label>
-        <div className="form-actions"><Button type="button" variant="secondary" disabled={!dirty} onClick={() => { setName(project.name); setDescription(project.description); }}>Discard detail changes</Button><Button disabled={!dirty || !name.trim()}>{busy ? "Saving…" : "Save project details"}</Button></div>
+        <div className="form-actions"><Button disabled={!dirty || !name.trim()}>{busy ? "Saving…" : "Save project details"}</Button><Button type="button" variant="secondary" disabled={!dirty} onClick={() => { setName(project.name); setDescription(project.description); }}>Discard detail changes</Button></div>
       </fieldset>
     </form>
     <ProjectRolesSettings project={project} onChange={setProject} />

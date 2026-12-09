@@ -6,6 +6,7 @@ import { PROJECT_NOTIFICATIONS_QUERY, type NotificationPage, type UserNotificati
 import { api, message } from "../lib/api";
 import { useNotifications } from "../lib/notifications";
 import { decideAccessRequest } from "./project-roles";
+import { Avatar } from "./ui/avatar";
 import { Tooltip } from "./ui/tooltip";
 import "./notifications.css";
 
@@ -42,7 +43,7 @@ function NotificationItem({ item, workspaceSlug, onOpen, onToggle, onDecide, dec
   const decidable = !item.issue && item.request?.canDecide;
   return <li className={`notifications-item${unread ? " is-unread" : ""}`}>
     <Link to={subject.path} className="notifications-item-link" onClick={() => onOpen(item)}>
-      <span className="avatar notifications-avatar" aria-hidden="true">{actor.slice(0, 1)}</span>
+      <Avatar name={actor} id={item.actor?.id ?? null} className="notifications-avatar" />
       <span className="notifications-item-body">
         <span className="notifications-item-title"><strong>{actor}</strong> {item.action}
           {unread && <span className="sr-only"> (unread)</span>}</span>
@@ -151,7 +152,7 @@ export function NotificationList({ variant, workspaceSlug, onNavigate }: {
           onClick={() => setFilter(value)}>{value === "all" ? "All" : `Unread${unreadCount ? ` (${unreadCount > 99 ? "99+" : unreadCount})` : ""}`}</button>)}
       </div>
       <Tooltip content="Mark all as read">
-        <button type="button" className="icon-button notifications-mark-all" onClick={markAll} disabled={!unreadCount}
+        <button type="button" className={`${variant === "page" ? "btn btn-ghost" : "icon-button"} notifications-mark-all`} onClick={markAll} disabled={!unreadCount}
           aria-label="Mark all as read"><CheckCheck size={16} aria-hidden="true" />{variant === "page" && <span>Mark all as read</span>}</button>
       </Tooltip>
     </div>

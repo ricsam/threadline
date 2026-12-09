@@ -1,17 +1,15 @@
+/* The editor is a text field: the field's boundary, and the field's focus ring. */
 .rich-editor {
   min-width: 0;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface-panel);
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-sm);
+  background: var(--surface-input);
   overflow: hidden;
   transition: border-color 120ms ease, box-shadow 120ms ease;
 }
-.issue-detail-body > .rich-editor {
-  border-color: var(--border-subtle);
-}
 .rich-editor:focus-within {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--focus-glow);
+  border-color: var(--focus-ring);
+  box-shadow: inset 0 0 0 1px var(--focus-ring);
 }
 .editor-topbar {
   position: relative;
@@ -19,10 +17,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 36px;
-  border-bottom: 1px solid var(--border-subtle);
+  min-height: 40px;
+  border-bottom: 1px solid var(--border);
   padding: 4px 8px;
-  background: var(--surface-subtle);
 }
 .editor-topbar-actions {
   display: flex;
@@ -35,15 +32,9 @@
   height: 24px;
   padding: 0 8px;
   gap: 4px;
-  border-radius: 5px;
-  font-size: 11.5px;
-  font-weight: 500;
+  border-radius: var(--radius-sm);
+  font: 500 12px/16px var(--font-sans);
 }
-.editor-topbar-actions .editor-save-btn.btn-ghost:disabled {
-  opacity: 0.48;
-  color: var(--text-muted);
-}
-.rich-editor .issue-read-only { border: 0; border-radius: 0; }
 .editor-topbar input[type="file"] {
   position: absolute;
   inset: 0 auto auto 0;
@@ -60,16 +51,16 @@
   align-items: center;
   gap: 2px;
   padding: 2px;
-  border-radius: 6px;
-  background: var(--surface-hover);
+  border-radius: var(--radius-sm);
+  background: var(--fill-neutral);
 }
 .editor-tabs button {
-  padding: 3px 9px;
+  height: 24px;
+  padding: 0 8px;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: transparent;
-  font-size: 11.5px;
-  font-weight: 500;
+  font: 500 12px/16px var(--font-sans);
   color: var(--text-secondary);
   cursor: pointer;
   transition: background-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
@@ -78,15 +69,15 @@
   color: var(--text-primary);
 }
 .editor-tabs button[aria-pressed="true"] {
-  background: var(--surface-panel);
+  background: var(--segment-selected-bg);
   color: var(--text-primary);
-  box-shadow: 0 1px 2px var(--shadow-soft);
+  box-shadow: var(--segment-selected-shadow);
 }
 .editor-toolbar {
   display: flex;
   flex-wrap: wrap;
   gap: 2px;
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border);
   padding: 4px 8px;
 }
 .editor-tool {
@@ -96,30 +87,35 @@
   width: 24px;
   height: 24px;
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
 }
 .editor-tool:hover:not(:disabled) {
-  background: var(--surface-hover);
+  background: var(--fill-neutral);
   color: var(--text-primary);
 }
+.editor-tool:active:not(:disabled) {
+  background: var(--fill-neutral-hover);
+}
 .editor-tool:disabled {
-  opacity: 0.35;
-  cursor: default;
+  opacity: 1;
+  color: var(--text-disabled);
+  cursor: not-allowed;
 }
 .editor-divider {
   width: 1px;
-  background: var(--surface-subtle);
-  margin: 5px;
+  background: var(--border);
+  margin: 4px;
 }
 .editor-surface {
   position: relative;
 }
 .editor-input {
   min-height: 200px;
-  padding: 15px 18px;
+  padding: 12px 16px;
   outline: none;
   overflow-wrap: anywhere;
 }
@@ -128,9 +124,9 @@
 }
 .editor-placeholder {
   position: absolute;
-  inset: 15px 18px auto;
+  inset: 12px 16px auto;
   pointer-events: none;
-  font-size: 14px;
+  font: var(--font-body);
   color: var(--text-muted);
 }
 .editor-source-container { position: relative; }
@@ -138,11 +134,13 @@
 .editor-source-backdrop {
   display: block;
   width: 100%;
-  padding: 16px;
+  padding: 12px 16px;
   border: 0;
+  border-radius: 0;
+  box-shadow: none;
   font-family: var(--font-mono);
-  font-size: 12.5px;
-  line-height: 1.65;
+  font-size: 14px;
+  line-height: 22px;
   letter-spacing: normal;
   white-space: pre-wrap;
   overflow-wrap: break-word;
@@ -155,6 +153,15 @@
   resize: vertical;
   background: transparent;
 }
+/* The source is a textarea inside the editor's own field: no second boundary, and
+   never an opaque fill over the highlights drawn behind it. */
+.rich-editor textarea.editor-source,
+.rich-editor textarea.editor-source:hover:not(:focus):not(:disabled),
+.rich-editor textarea.editor-source:focus {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
 .editor-source-backdrop {
   position: absolute;
   inset: 0;
@@ -165,71 +172,63 @@
 }
 .editor-source-backdrop .directive-keyword, .editor-source-backdrop .directive-ignored { color: transparent; }
 .directive-ignored {
-  background-color: light-dark(#fef3c7, #451a03);
+  background-color: var(--status-warning-surface);
   text-decoration: line-through wavy;
-  text-decoration-color: light-dark(#d97706, #fbbf24);
-  border-radius: 3px;
+  text-decoration-color: var(--status-warning-dot);
+  border-radius: var(--radius-sm);
   box-decoration-break: clone;
 }
 .directive-keyword {
-  color: light-dark(#155e75, #a5f3fc);
-  background-color: light-dark(#cffafe, #164e63);
+  color: var(--status-info);
+  background-color: var(--status-info-surface);
   text-decoration: underline;
-  text-decoration-color: light-dark(#0891b2, #67e8f9);
+  text-decoration-color: var(--status-info-dot);
   text-underline-offset: 3px;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   box-decoration-break: clone;
 }
 .editor-preview {
   min-height: 140px;
-  padding: 18px 20px 22px;
+  padding: 12px 16px 16px;
 }
 .editor-help {
-  background: var(--surface-panel);
   border-top: 1px solid var(--border);
-  padding: 9px 13px;
-  font-size: 11px;
+  padding: 8px 12px;
+  font: var(--font-body-small);
   color: var(--text-muted);
 }
 .editor-warning {
-  padding: 8px 13px;
-  color: light-dark(#92400e, #fcd34d);
-  font-size: 12px;
-  background: light-dark(#fffbeb, #2a1a05);
-  border-top: 1px solid light-dark(#fde68a, #78350f);
+  padding: 8px 12px;
+  color: var(--status-warning);
+  font: var(--font-body-small);
+  background: var(--status-warning-surface);
 }
 .editor-warning ul { margin: 4px 0 0; padding-left: 18px; list-style: disc; }
-.editor-warning code { font-size: 11px; overflow-wrap: anywhere; }
+.editor-warning code { font-size: 12px; overflow-wrap: anywhere; }
 .editor-error {
-  padding: 8px 13px;
+  padding: 8px 12px;
   color: var(--status-danger);
-  font-size: 12px;
+  font: var(--font-body-small);
   background: var(--status-danger-surface);
 }
 .markdown-content {
-  font-size: 13.5px;
-  line-height: 1.62;
+  font: 400 14px/22px var(--font-sans);
   color: var(--text-prose);
   overflow-wrap: anywhere;
-  max-width: 66ch;
+  max-width: 76ch;
   text-wrap: pretty;
-}
-:root[data-theme="dark"] .markdown-content {
-  line-height: 1.66;
 }
 .markdown-content p,
 .editor-paragraph {
-  margin: 0 0 11px;
+  margin: 0 0 12px;
 }
 .markdown-content p:last-child {
   margin-bottom: 0;
 }
 .markdown-content h1 {
-  font-size: 18.5px;
-  font-weight: 600;
-  margin: 18px 0 12px;
-  line-height: 1.32;
-  letter-spacing: -0.02em;
+  font: var(--font-heading-medium);
+  letter-spacing: -0.008em;
+  margin: 24px 0 12px;
   color: var(--text-primary);
   text-wrap: balance;
 }
@@ -238,18 +237,14 @@
   margin-top: 0;
 }
 .markdown-content h2 {
-  font-size: 14.5px;
-  font-weight: 600;
-  margin: 22px 0 8px;
-  line-height: 1.4;
-  letter-spacing: -0.012em;
+  font: var(--font-heading-small);
+  letter-spacing: 0;
+  margin: 24px 0 8px;
   color: var(--text-primary);
 }
 .markdown-content h3 {
-  font-size: 13.5px;
-  font-weight: 600;
-  margin: 16px 0 6px;
-  line-height: 1.4;
+  font: var(--font-heading-xsmall);
+  margin: 16px 0 4px;
   color: var(--text-primary);
 }
 .markdown-content strong {
@@ -257,31 +252,31 @@
   color: var(--text-primary);
 }
 .markdown-content ul {
-  padding-left: 20px;
+  padding-left: 24px;
   list-style: disc;
-  margin: 6px 0 12px;
+  margin: 4px 0 12px;
 }
 .markdown-content ol {
-  padding-left: 20px;
+  padding-left: 24px;
   list-style: decimal;
-  margin: 6px 0 12px;
+  margin: 4px 0 12px;
 }
 .markdown-content li {
-  margin: 5px 0;
+  margin: 4px 0;
 }
 .markdown-content li::marker {
   color: var(--text-muted);
 }
 .markdown-content blockquote {
   margin: 12px 0;
-  padding: 2px 14px;
-  border-left: 2px solid var(--border-strong);
+  padding: 0 16px;
+  border-left: 2px solid var(--border);
   color: var(--text-secondary);
 }
 .markdown-content a {
   color: var(--accent);
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
   text-underline-offset: 3px;
 }
 .markdown-content a:hover {
@@ -291,25 +286,25 @@
 .markdown-content code {
   font-family: var(--font-mono);
   font-size: 12px;
-  padding: 1.5px 5px;
-  background: var(--surface-subtle);
-  border: 1px solid var(--border-subtle);
-  border-radius: 4px;
+  padding: 2px 4px;
+  background: var(--fill-neutral);
+  border: 0;
+  border-radius: var(--radius-sm);
   color: var(--text-primary);
 }
 .markdown-content pre,
 .editor-codeblock {
   display: block;
-  padding: 12px 14px;
+  padding: 12px 16px;
   overflow: auto;
   background: var(--surface-subtle);
-  border: 1px solid var(--border-subtle);
-  border-radius: 7px;
+  border: 0;
+  border-radius: var(--radius-sm);
   margin: 12px 0;
   white-space: pre-wrap;
   font-family: var(--font-mono);
   font-size: 12px;
-  line-height: 1.55;
+  line-height: 20px;
 }
 .markdown-content pre code {
   padding: 0;
@@ -319,8 +314,8 @@
 .markdown-content img {
   max-height: 360px;
   max-width: 100%;
-  border-radius: 8px;
-  margin: 10px 0;
+  border-radius: var(--radius-sm);
+  margin: 8px 0;
   object-fit: contain;
 }
 .markdown-content table {
@@ -332,15 +327,20 @@
 }
 .markdown-content th,
 .markdown-content td {
-  border: 1px solid var(--border);
-  padding: 6px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  padding: 8px 16px 8px 0;
+  text-align: left;
+  vertical-align: top;
 }
 .markdown-content th {
-  background: var(--surface-panel);
+  border-bottom-width: 2px;
   font-weight: 600;
+  color: var(--text-primary);
 }
 .markdown-content hr {
-  border-color: var(--border);
+  border: 0;
+  border-top: 1px solid var(--border);
   margin: 16px 0;
 }
 .editor-checked,
@@ -354,22 +354,19 @@
 .editor-unchecked::before {
   content: "";
   position: absolute;
-  left: -21px;
-  top: 5px;
-  width: 15px;
-  height: 15px;
+  left: -22px;
+  top: 3px;
+  width: 16px;
+  height: 16px;
   border: 1px solid var(--border-strong);
-  border-radius: 3px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-input) center / 12px 12px no-repeat;
   cursor: pointer;
 }
 .editor-checked::before {
-  content: "✓";
-  color: var(--on-accent);
-  background: var(--accent-solid);
-  border-color: var(--border-strong);
-  font-size: 12px;
-  line-height: 13px;
-  text-align: center;
+  border-color: var(--accent-solid);
+  background-color: var(--accent-solid);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 6.2 2.4 2.4 4.6-5'/%3E%3C/svg%3E");
 }
 .editor-checked {
   text-decoration: line-through;
@@ -414,16 +411,16 @@
   max-height: 240px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  background: var(--surface-panel);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--surface-overlay);
   color: var(--text-primary);
-  box-shadow: 0 10px 35px var(--shadow-raised);
+  box-shadow: var(--elevation-overlay);
 }
 .autocomplete-help, .mention-empty, .tag-empty, .issue-reference-empty {
   padding: 8px 12px;
-  font-size: 11px;
-  color: var(--text-secondary);
+  font: var(--font-body-small);
+  color: var(--text-muted);
 }
 /* Keep the instructions in view while scrolling a long list. */
 .autocomplete-help {
@@ -439,22 +436,31 @@
   display: flex;
   flex-direction: column;
   overflow-wrap: anywhere;
-  font-size: 13px;
+  font: var(--font-body);
 }
-.mention-option span, .issue-reference-option span { color: var(--text-secondary); font-size: 11px; }
+.mention-option span, .issue-reference-option span { color: var(--text-muted); font: var(--font-body-small); }
 .mention-option[aria-selected="true"], .mention-option:hover,
 .tag-option[aria-selected="true"], .tag-option:hover,
-.issue-reference-option[aria-selected="true"], .issue-reference-option:hover { background: var(--surface-selected); }
+.issue-reference-option[aria-selected="true"], .issue-reference-option:hover { background: var(--surface-hover); }
 .issue-reference-chip { cursor: pointer; }
 .issue-reference-chip:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .hashtag-chip, .mention-chip, .markdown-content .issue-reference-chip, .markdown-content a[href^="mention:"] {
-  background: var(--accent-surface);
-  color: var(--accent);
-  border-radius: 4px;
-  padding: 1px 5px;
+  border-radius: var(--radius-sm);
+  padding: 1px 4px;
+  background: var(--fill-neutral);
+  color: var(--text-primary);
   font-weight: 500;
   text-decoration: none;
   box-decoration-break: clone;
+}
+/* Issue references read as links; the tint appears on hover. */
+.markdown-content .issue-reference-chip {
+  padding: 1px 2px;
+  background: transparent;
+  color: var(--accent);
+}
+.markdown-content .issue-reference-chip:hover {
+  background: var(--accent-surface);
 }
 .editor-link-form {
   display: inline-flex;
@@ -462,18 +468,23 @@
   gap: 4px;
   margin-left: 4px;
 }
-.editor-link-form input {
-  min-width: 14rem;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 2px 6px;
-  font-size: 13px;
-  background: transparent;
-  color: inherit;
+.editor-link-form input:not([type="checkbox"]):not([type="radio"]) {
+  width: auto;
+  min-width: 224px;
+  min-height: var(--control-height-compact);
+  height: var(--control-height-compact);
+  padding: 0 6px;
+  font-size: 12px;
 }
 .editor-link-form button {
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 2px 8px;
-  font-size: 12px;
+  height: var(--control-height-compact);
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--fill-neutral);
+  color: var(--text-primary);
+  font: 500 12px/16px var(--font-sans);
+}
+.editor-link-form button:hover {
+  background: var(--fill-neutral-hover);
 }
