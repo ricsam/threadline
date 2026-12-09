@@ -38,8 +38,6 @@
     "@tailwindcss/vite": "^4.1.18",
     "@xyflow/react": "^12.12.0",
     "aria-hidden": "^1.2.6",
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
     "hono": "^4.12.0",
     "lexical": "^0.38.2",
     "lucide-react": "^0.577.0",
@@ -51,7 +49,6 @@
     "react-router-dom": "^7.13.1",
     "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",
-    "tailwind-merge": "^3.5.0",
     "tailwindcss": "^4.1.18",
     "unified": "^11.0.5",
     "zod": "^4.3.6"
