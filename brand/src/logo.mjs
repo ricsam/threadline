@@ -39,11 +39,11 @@ export function markSvg({ line, knot } = {}) {
 }
 
 /**
- * The app icon: a Thread Violet tile on a 64-unit grid with the mark in white and the knot in lilac.
+ * The app icon: a brand-blue tile on a 64-unit grid with the mark in white and the knot in light blue.
  * `rounded: false` gives the full-bleed square for platforms that apply their own mask.
  * `markScale` enlarges the mark around the centre; the favicon uses it to stay legible at 16 px.
  */
-export function iconSvg({ rounded = true, markScale = 1, tile = brand.violet, line = "#FFFFFF", knot = brand.knot } = {}) {
+export function iconSvg({ rounded = true, markScale = 1, tile = brand.blue, line = "#FFFFFF", knot = brand.knot } = {}) {
   const size = 64;
   const offset = (size - GRID * markScale) / 2;
   const transform = `translate(${number(offset)} ${number(offset)})${markScale === 1 ? "" : ` scale(${number(markScale)})`}`;
@@ -60,7 +60,7 @@ function wordmarkPath({ x, baseline, capHeight, fill }) {
 }
 
 /** Horizontal lockup. Mark height is 1.25 × the wordmark's cap height; the gap is 2u. Tight view box. */
-export function logoSvg({ mark = brand.violet, knot = mark, word = brand.ink } = {}) {
+export function logoSvg({ mark = brand.blue, knot = mark, word = brand.ink } = {}) {
   const height = MARK.box.size;
   const capHeight = height / 1.25;
   const baseline = (height + capHeight) / 2;
@@ -70,7 +70,7 @@ export function logoSvg({ mark = brand.violet, knot = mark, word = brand.ink } =
 }
 
 /** Stacked lockup: the mark centred above the wordmark. */
-export function stackedSvg({ mark = brand.violet, knot = mark, word = brand.ink } = {}) {
+export function stackedSvg({ mark = brand.blue, knot = mark, word = brand.ink } = {}) {
   const capHeight = 16;
   const gap = 11;
   const measure = wordmarkPath({ x: 0, baseline: 0, capHeight, fill: word });
@@ -94,16 +94,16 @@ export function wordmarkSvg({ word = brand.ink } = {}) {
 /** The logo files the build writes: [path relative to brand/, svg]. */
 export function logoFiles() {
   const white = "#FFFFFF";
-  const paper = "#FAFAFA";
+  const paper = "#F7F8F8";
   return [
     ["logo/threadline-logo.svg", logoSvg()],
-    ["logo/threadline-logo-dark.svg", logoSvg({ mark: brand.lilac, word: paper })],
+    ["logo/threadline-logo-dark.svg", logoSvg({ mark: brand.sky, word: paper })],
     ["logo/threadline-logo-ink.svg", logoSvg({ mark: brand.ink })],
     ["logo/threadline-logo-white.svg", logoSvg({ mark: white, word: white })],
     ["logo/threadline-logo-stacked.svg", stackedSvg()],
-    ["logo/threadline-logo-stacked-dark.svg", stackedSvg({ mark: brand.lilac, word: paper })],
-    ["logo/threadline-mark.svg", markSvg({ line: brand.violet })],
-    ["logo/threadline-mark-dark.svg", markSvg({ line: brand.lilac })],
+    ["logo/threadline-logo-stacked-dark.svg", stackedSvg({ mark: brand.sky, word: paper })],
+    ["logo/threadline-mark.svg", markSvg({ line: brand.blue })],
+    ["logo/threadline-mark-dark.svg", markSvg({ line: brand.sky })],
     ["logo/threadline-mark-ink.svg", markSvg({ line: brand.ink })],
     ["logo/threadline-mark-white.svg", markSvg({ line: white })],
     ["logo/threadline-mark-currentcolor.svg", markSvg({ line: "currentColor" })],

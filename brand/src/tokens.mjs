@@ -1,104 +1,116 @@
 // Threadline brand tokens: the single source for brand/tokens/* and the brand sheet.
 // Edit here, then run `node brand/build.mjs`.
 
-export const violet = {
-  50: "#F6F4FF",
-  100: "#EDE9FE",
-  200: "#DDD5FE",
-  300: "#C4B8FC",
-  400: "#A796FA",
-  500: "#8769F0",
-  600: "#7050D9",
-  700: "#5838B4",
-  800: "#452C8F",
-  900: "#322169",
-  950: "#1C1140",
+// The brand hue: Atlassian Design System blue, in its brand roles.
+export const blue = {
+  100: "#E9F2FF",
+  200: "#CCE0FF",
+  300: "#85B8FF",
+  400: "#579DFF",
+  500: "#388BFF",
+  600: "#1D7AFC",
+  700: "#0C66E4",
+  800: "#0055CC",
+  900: "#09326C",
+  1000: "#082145",
 };
 
+// Neutrals: the blue-grey of the Atlassian Design System (2024).
 export const ink = {
   0: "#FFFFFF",
-  50: "#F9F9FB",
-  100: "#F4F4F6",
-  200: "#E4E4E7",
-  300: "#D4D4D8",
-  400: "#A1A1AA",
-  500: "#71717A",
-  600: "#52525B",
-  700: "#3F3F46",
-  800: "#27272A",
-  900: "#18181B",
-  950: "#09090B",
+  100: "#F7F8F9",
+  200: "#F1F2F4",
+  300: "#DCDFE4",
+  400: "#B3B9C4",
+  500: "#8590A2",
+  600: "#758195",
+  700: "#626F86",
+  800: "#44546F",
+  900: "#2C3E5D",
+  1000: "#172B4D",
+  1100: "#091E42",
 };
 
-// Composed dark surfaces: slightly blue-black, never a mechanical inversion of the light ones.
+// Dark surfaces: near-black neutral layers in the manner of Linear, never an inversion of the light ones.
+// The sidebar is the darkest; the page, quiet panels, raised cards and hovered cards step up from it.
 export const night = {
-  page: "#0B0C0E",
-  sidebar: "#101114",
-  panel: "#18191E",
-  hover: "#202229",
+  sidebar: "#08090A",
+  page: "#0F1011",
+  subtle: "#141516",
+  panel: "#1C1C1F",
+  hover: "#232326",
 };
 
+// Semantic colours: text on light, text on dark, and the icon or dot.
 export const status = {
-  success: { light: "#15803D", dark: "#4ADE80", dot: "#16A34A" },
-  warning: { light: "#B45309", dark: "#FBBF24", dot: "#D97706" },
-  danger: { light: "#BE123C", dark: "#FB7185", dot: "#E11D48" },
-  info: { light: "#1D4ED8", dark: "#60A5FA", dot: "#2563EB" },
+  success: { light: "#216E4E", dark: "#7EE2B8", dot: "#22A06B" },
+  warning: { light: "#A54800", dark: "#F5CD47", dot: "#E56910" },
+  danger: { light: "#AE2E24", dark: "#FD9891", dot: "#C9372C" },
+  info: { light: "#0055CC", dark: "#85B8FF", dot: "#1D7AFC" },
 };
 
 export const brand = {
-  violet: violet[600], // Thread Violet: the mark, the app icon, the one accent
-  lilac: violet[400], // the mark on dark surfaces
-  knot: violet[200], // the knot inside the app icon
-  ink: ink[950],
+  blue: blue[700], // the mark, the app icon, primary buttons, links, selection
+  sky: blue[400], // the mark, links and focus on dark surfaces
+  knot: blue[200], // the knot inside the app icon
+  ink: ink[1000],
   paper: ink[0],
   night: night.page,
 };
 
-// What each role resolves to per theme. `accent` is the only place the brand hue appears in the UI.
+// What each role resolves to per theme. These mirror src/theme.css, which the app reads.
 export const semantic = {
   light: {
     "bg": ink[0],
-    "bg-sidebar": ink[50],
+    "bg-sidebar": ink[0],
     "bg-subtle": ink[100],
     "bg-panel": ink[0],
-    "border": ink[200],
-    "border-strong": ink[300],
-    "text": ink[950],
-    "text-prose": ink[800],
-    "text-secondary": ink[600],
-    "text-muted": "#64646D",
-    "accent": violet[600],
-    "accent-hover": violet[700],
-    "accent-solid": violet[600],
-    "accent-solid-hover": violet[700],
-    "accent-surface": "rgba(112, 80, 217, 0.08)",
-    "accent-border": "rgba(112, 80, 217, 0.28)",
+    "bg-hover": ink[200],
+    "bg-selected": blue[100],
+    "border": "rgba(9, 30, 66, 0.14)",
+    "border-strong": ink[600],
+    "border-input": ink[500],
+    "text": ink[1000],
+    "text-prose": ink[1000],
+    "text-secondary": ink[800],
+    "text-muted": ink[700],
+    "accent": blue[700],
+    "accent-hover": blue[800],
+    "accent-solid": blue[700],
+    "accent-solid-hover": blue[800],
+    "accent-solid-pressed": blue[900],
+    "accent-surface": blue[100],
+    "accent-border": blue[300],
     "on-accent": "#FFFFFF",
-    "focus-ring": violet[600],
-    "button": ink[900],
-    "on-button": "#FAFAFA",
+    "focus-ring": blue[500],
+    "fill-neutral": "rgba(9, 30, 66, 0.06)",
+    "fill-neutral-hover": "rgba(9, 30, 66, 0.14)",
   },
   dark: {
     "bg": night.page,
     "bg-sidebar": night.sidebar,
-    "bg-subtle": "#131418",
+    "bg-subtle": night.subtle,
     "bg-panel": night.panel,
-    "border": "rgba(255, 255, 255, 0.09)",
-    "border-strong": "rgba(255, 255, 255, 0.16)",
-    "text": "#F3F4F6",
-    "text-prose": ink[300],
-    "text-secondary": ink[400],
-    "text-muted": "#8B8B96",
-    "accent": violet[400],
-    "accent-hover": violet[300],
-    "accent-solid": violet[600],
-    "accent-solid-hover": violet[500],
-    "accent-surface": "rgba(167, 150, 250, 0.13)",
-    "accent-border": "rgba(167, 150, 250, 0.34)",
+    "bg-hover": "rgba(255, 255, 255, 0.06)",
+    "bg-selected": "rgba(87, 157, 255, 0.14)",
+    "border": "rgba(255, 255, 255, 0.08)",
+    "border-strong": "rgba(255, 255, 255, 0.36)",
+    "border-input": "rgba(255, 255, 255, 0.36)",
+    "text": "#F7F8F8",
+    "text-prose": "#D0D6E0",
+    "text-secondary": "#C2C7D0",
+    "text-muted": "#8A8F98",
+    "accent": blue[400],
+    "accent-hover": blue[300],
+    "accent-solid": blue[700],
+    "accent-solid-hover": "#1A6FEA",
+    "accent-solid-pressed": blue[800],
+    "accent-surface": "rgba(87, 157, 255, 0.14)",
+    "accent-border": "rgba(87, 157, 255, 0.34)",
     "on-accent": "#FFFFFF",
-    "focus-ring": violet[400],
-    "button": "#F4F4F5",
-    "on-button": ink[950],
+    "focus-ring": blue[400],
+    "fill-neutral": "rgba(255, 255, 255, 0.06)",
+    "fill-neutral-hover": "rgba(255, 255, 255, 0.10)",
   },
 };
 
@@ -107,29 +119,28 @@ export const font = {
   mono: '"JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
 };
 
-// size px / line-height / tracking em / weight
+// size px / line-height / tracking em / weight. Display is for the kit, docs and social cards; the rest is the app's scale.
 export const type = {
-  display: { size: 54, line: 1.08, tracking: -0.035, weight: 650, use: "Sign-in story, landing headlines, social cards" },
-  title: { size: 30, line: 1.2, tracking: -0.03, weight: 650, use: "Page titles in docs and marketing" },
-  heading: { size: 22, line: 1.25, tracking: -0.02, weight: 600, use: "Issue titles, section headings" },
-  subheading: { size: 16, line: 1.4, tracking: -0.015, weight: 600, use: "Dialog titles, card headings" },
-  body: { size: 14, line: 1.55, tracking: 0, weight: 400, use: "Default UI and prose" },
-  small: { size: 12, line: 1.45, tracking: 0, weight: 450, use: "Table cells, metadata, secondary labels" },
-  eyebrow: { size: 11, line: 1.4, tracking: 0.08, weight: 600, use: "Uppercase eyebrows and group labels" },
-  code: { size: 12.5, line: 1.5, tracking: 0, weight: 450, use: "Code, issue references, IDs (JetBrains Mono)" },
+  display: { size: 54, line: 1.08, tracking: -0.035, weight: 650, use: "Landing headlines and social cards, never the app" },
+  title: { size: 24, line: 1.167, tracking: -0.012, weight: 600, use: "Page titles, issue titles" },
+  heading: { size: 20, line: 1.2, tracking: -0.008, weight: 600, use: "Dialog titles, section headings" },
+  subheading: { size: 16, line: 1.25, tracking: 0, weight: 600, use: "Panel and card headings" },
+  body: { size: 14, line: 1.429, tracking: 0, weight: 400, use: "Default UI and prose; 500 for buttons and navigation" },
+  small: { size: 12, line: 1.333, tracking: 0, weight: 400, use: "Metadata, issue keys, help text; 600 for field labels and lozenges" },
+  code: { size: 12, line: 1.667, tracking: 0, weight: 400, use: "Code only (JetBrains Mono)" },
 };
 
-export const radius = { xs: 4, sm: 6, md: 8, lg: 12, xl: 16, pill: 999 };
-export const space = { 1: 4, 2: 8, 3: 12, 4: 16, 6: 24, 8: 32, 12: 48, 16: 64 };
+export const radius = { xs: 2, sm: 4, md: 6, lg: 8, xl: 12, pill: 999 };
+export const space = { "025": 2, "050": 4, "075": 6, 100: 8, 150: 12, 200: 16, 250: 20, 300: 24, 400: 32, 500: 40, 600: 48 };
+// Elevation in light mode; dark mode replaces the shadow with a hairline ring (see src/theme.css).
 export const shadow = {
-  card: "0 1px 2px rgba(9, 9, 11, 0.04)",
-  raised: "0 8px 24px rgba(9, 9, 11, 0.11)",
-  dialog: "0 24px 64px rgba(9, 9, 11, 0.2)",
+  raised: "0 1px 1px rgba(9, 30, 66, 0.25), 0 0 1px rgba(9, 30, 66, 0.31)",
+  overlay: "0 8px 12px rgba(9, 30, 66, 0.15), 0 0 1px rgba(9, 30, 66, 0.31)",
 };
 export const motion = {
   fast: "120ms",
   base: "200ms",
-  ease: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+  ease: "ease",
 };
 
 // ---- WCAG contrast helpers (used by the brand sheet and the build's checks) ----
@@ -151,7 +162,7 @@ export function tokensJson() {
   return {
     $description: "Threadline brand tokens (W3C Design Tokens format). Generated by brand/build.mjs from brand/src/tokens.mjs.",
     color: {
-      violet: scale(violet),
+      blue: scale(blue),
       ink: scale(ink),
       night: scale(night),
       brand: scale(brand),
@@ -179,7 +190,7 @@ export function tokensJson() {
     motion: {
       fast: { $type: "duration", $value: motion.fast },
       base: { $type: "duration", $value: motion.base },
-      ease: { $type: "cubicBezier", $value: [0.2, 0.8, 0.2, 1] },
+      ease: { $type: "cubicBezier", $value: [0.25, 0.1, 0.25, 1] },
     },
   };
 }
@@ -189,7 +200,7 @@ export function tokensCss() {
   const scale = (prefix, values) => Object.entries(values).map(([step, value]) => [`${prefix}-${step}`, value]);
   return `/* Threadline brand tokens. Generated by brand/build.mjs from brand/src/tokens.mjs: do not edit. */
 :root {
-${lines(scale("violet", violet))}
+${lines(scale("blue", blue))}
 
 ${lines(scale("ink", ink))}
 
