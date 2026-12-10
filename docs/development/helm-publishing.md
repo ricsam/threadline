@@ -8,7 +8,7 @@ Public repository: **https://threadline-charts.r5d.app**. Only Helm packages, `i
 helm repo add issue-tracker https://threadline-charts.r5d.app --force-update
 helm repo update
 helm search repo issue-tracker --versions
-helm show readme issue-tracker/issue-tracker --version 0.54.0
+helm show readme issue-tracker/issue-tracker --version 0.55.0
 ```
 
 `--force-update` replaces any older repository URL for an existing local repository entry. Package versions and checksums remain immutable once published. Historical packages keep their original bytes and READMEs; do not rewrite published archives.

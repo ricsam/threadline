@@ -2,6 +2,12 @@
 
 Issue Tracker is a single-instance application backed by SQLite. Its database, uploads, and encrypted runtime settings are all stored under `/data` and must survive pod replacement.
 
+## 0.55.0 Atlassian-style redesign (schema 41 unchanged)
+
+Chart/application **0.55.0** restyles the web app: a light theme in the manner of the Atlassian Design System and a dark theme in the manner of Linear. The brand colour is Atlassian blue (`#0C66E4`, `#579DFF` on dark) instead of Thread Violet, and the logo, favicons, PWA icons, `og-card.png`, `site.webmanifest` and the `theme-color` metadata change with it. Pages open with breadcrumbs, the issue page has a **Details** panel, board cards show the people tagged in an issue, and the crown before a project's owner is gone. The fonts are still the bundled, self-hosted Inter and JetBrains Mono.
+
+No migration, API, chart-template or operator-value changes from 0.54.0; schema remains **41** and stored data is unchanged, so the 0.54.0 application runs against the same data. Back up the full stopped-writer data/key set and prior image/chart, pin the verified chart and image, and compare existing rows/files after rollout. Open browser tabs keep the previous web app until reloaded, and browsers may show a cached favicon for a while. See the [packaged migration guide](https://github.com/ricsam/threadline/blob/main/charts/issue-tracker/README.md).
+
 ## 0.54.0 Threadline brand (schema 41 unchanged)
 
 Chart/application **0.54.0** applies the Threadline brand to the web app: Thread Violet (`#7050D9`) on light and Lilac (`#A796FA`) on dark replace the indigo accent, focus, selection and chart colours; the sidebar shows the Threadline icon and sign-in the Threadline logo and thread motif. The app serves favicons (`favicon.ico`, `favicon.svg`), `apple-touch-icon.png`, PWA icons, `site.webmanifest` and an Open Graph card (`og-card.png`) from its root, linked from `index.html` with Open Graph and Twitter card metadata. Like the web app's other static files, they are served without sign-in. The brand kit's sources live in `brand/` in the repository and are not part of the image.

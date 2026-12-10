@@ -1,11 +1,11 @@
-# Threadline Helm chart — 0.54.0
+# Threadline Helm chart — 0.55.0
 
-Chart/application 0.54.0 gives the web app the Threadline brand: Thread Violet (`#7050D9`) on light and Lilac (`#A796FA`) on dark replace the indigo accent, the sidebar and sign-in page show the Threadline mark and logo, and the app now has favicons, a web app manifest and link-preview images. It includes every change since 0.53.0. There is no database migration: schema remains **41**. No new deployment values or template changes are required; upgrades from releases before 0.45.0 also need its notes below, including at least 30-second requests through proxies. The repository is `https://threadline-charts.r5d.app` (Cloudflare R2); previously published chart archives remain immutable.
+Chart/application 0.55.0 redesigns the web app: a light theme in the manner of the Atlassian Design System and a dark theme in the manner of Linear, with Atlassian blue (`#0C66E4`, `#579DFF` on dark) as the brand colour instead of Thread Violet. The logo, favicons, app icons and link-preview image are blue too. Issue pages gain breadcrumbs and a Details panel, and board cards show the people tagged in an issue. It includes every change since 0.54.0. There is no database migration: schema remains **41**. No new deployment values or template changes are required; upgrades from releases before 0.45.0 also need its notes below, including at least 30-second requests through proxies. The repository is `https://threadline-charts.r5d.app` (Cloudflare R2); previously published chart archives remain immutable.
 
 ## Migration guide metadata
 
-- Chart release: **0.54.0**; application compatibility: **0.54.0**. Application images are selected independently.
-- Upgrade from 0.52.0, 0.53.0 or chart 0.53.1/schema 41: **no database migration**.
+- Chart release: **0.55.0**; application compatibility: **0.55.0**. Application images are selected independently.
+- Upgrade from 0.52.0, 0.53.0, chart 0.53.1 or 0.54.0/schema 41: **no database migration**.
 - Upgrade from 0.51.0/schema 40: migration **41** (plugins for selected members).
 - Upgrade from 0.48.0, 0.49.0 or 0.50.0/schema 39: migrations **40** (project owners, editors and edit-access requests) and **41**.
 - Upgrade from 0.47.0/schema 38: migrations **39** (issue ranks) through **41**.
@@ -27,6 +27,18 @@ Chart/application 0.54.0 gives the web app the Threadline brand: Thread Violet (
 - Execution: application startup, not a Helm hook or a separate migration Job.
 - This guide ships inside the chart archive as `issue-tracker/README.md`.
 - Source and complete operations guide: https://github.com/ricsam/threadline/blob/main/docs/deployment/operations.mdx
+
+## Atlassian-style redesign (0.55.0)
+
+- **Light theme:** white pages and sidebar, sunken grey board lanes, raised white cards without outlines, blue-grey text (`#172B4D`), filled neutral default buttons and a blue primary button, following the Atlassian Design System.
+- **Dark theme:** near-black layers (`#08090A` sidebar, `#0F1011` page, `#1C1C1F` cards and menus) with faint white borders, in the manner of Linear.
+- **Brand colour:** Atlassian blue `#0C66E4` (light) and `#579DFF` (dark links, focus and selection) for the primary action, links, focus rings, selection and charts. The logo, `favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, the PWA icons and `og-card.png` are recoloured, and `site.webmanifest` and the `theme-color` metadata follow. Browsers may keep a cached favicon until it expires.
+- **Layout:** pages open with breadcrumbs above a 24 px title, a project's List and Board are tabs, the issue page has a **Details** panel (state, project, lane, deadline, rank, tags, creator, dates) in windows from 1100 px wide, and sign-in is a single card with the logo. Text is 14 px instead of 13 px.
+- **Board cards** show the key, comment count, rank and up to three avatars of the people tagged in the issue (then `+N`); the author is no longer shown on cards. Issue state is a lozenge: Open, Closed, Not planned, Duplicate or Draft.
+- The project owner line no longer has a crown icon.
+- Fonts are still the bundled, self-hosted Inter and JetBrains Mono, so `font-src 'self'` keeps working.
+
+No database migration, API, chart-template or operator-value changes are required; schema remains **41** and stored data is unchanged. Back up the full stopped-writer data directory and matching key/Helm state, then select the verified release image explicitly. The 0.54.0 application runs against the same schema, so recovery can return to chart 0.54.0 and its image. Open browser tabs keep the previous web app until reloaded. Threadline for macOS gets the blue icon with its next release; CLI and macOS releases remain independent.
 
 ## Threadline brand (0.54.0)
 
@@ -284,14 +296,14 @@ Example (replace every placeholder; `production-values.yaml` is the reviewed exi
 ```sh
 helm repo add issue-tracker https://threadline-charts.r5d.app
 helm repo update
-helm show chart issue-tracker/issue-tracker --version 0.54.0
+helm show chart issue-tracker/issue-tracker --version 0.55.0
 # Confirm the published release image/digest after CI; tag@digest pins its bytes.
 export IMAGE_TAG='sha-<published-commit>@sha256:<verified-registry-digest>'
 helm template issue-tracker issue-tracker/issue-tracker \
-  --version 0.54.0 --namespace issue-tracker -f production-values.yaml \
+  --version 0.55.0 --namespace issue-tracker -f production-values.yaml \
   --set-string image.tag="$IMAGE_TAG"
 helm upgrade issue-tracker issue-tracker/issue-tracker \
-  --version 0.54.0 --namespace issue-tracker -f production-values.yaml \
+  --version 0.55.0 --namespace issue-tracker -f production-values.yaml \
   --set-string image.tag="$IMAGE_TAG" --wait --timeout 5m
 ```
 
