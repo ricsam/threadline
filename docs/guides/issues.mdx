@@ -51,7 +51,7 @@ Cards show time remaining, such as **2 days left**, or how overdue an issue is. 
 
 ## Rank issues
 
-Every issue has a **rank**, as on Reddit or Stack Overflow: its upvotes minus its downvotes. New issues start at 0, and a rank can go negative. Vote with the arrows in the **Rank** row of an issue's **Details**, beside the state in the side panel and on narrow screens, in the **Rank** column of tables, or on [board cards](/guides/board#vote-and-sort-by-rank): **Upvote** adds one, **Downvote** subtracts one.
+Every issue has a **rank**, as on Reddit or Stack Overflow: its upvotes minus its downvotes. New issues start at 0, and a rank can go negative. Vote with the arrows in the **Rank** section of the sidebar beside an issue, beside the issue number in the side panel, in the strip under the title on narrow screens, in the **Rank** column of tables, or on [board cards](/guides/board#vote-and-sort-by-rank): **Upvote** adds one, **Downvote** subtracts one.
 
 - There is no limit per person: everyone may vote as often as they like, and every click counts. The number changes at once; quick clicks are saved together a moment after you stop clicking, and a failed vote shows an error and restores the saved rank.
 - Anyone who can edit an issue can vote on it: members with Full access, and authors on their own issues. Read-only issues, personal drafts and issues in archived projects show their rank with unavailable arrows; hover them to see why. Publish a draft before voting on it.
@@ -91,7 +91,7 @@ This automatic migration preserves the original description bytes, timestamps, a
 
 ## Edit and save
 
-Open an issue by selecting its title in the list or its card body on the board. The breadcrumb above the issue leads back to **Projects** and to the issue's project; use the sidebar for anything else, such as **All issues**. Select **Close navigation** beside the Threadline logo to hide the sidebar on desktop and give the page more room. The floating **Open navigation** button at the bottom-left brings it back. Desktop visibility and the resized sidebar width are remembered in this browser. On mobile, the same floating button opens the navigation drawer without changing your desktop preference. In a wide window, the **Details** panel beside the issue holds its state, project, board lane, deadline, rank and tags, and shows who created it and when it was created, last updated and closed. In a narrower window, on a phone and in the board's side panel, the same controls form a compact strip at the top of the issue, followed by the creation date and author.
+Open an issue by selecting its title in the list or its card body on the board. The breadcrumb above the issue leads back to **Projects** and to the issue's project; use the sidebar for anything else, such as **All issues**. Select **Close navigation** beside the Threadline logo to hide the sidebar on desktop and give the page more room. The floating **Open navigation** button at the bottom-left brings it back. Desktop visibility and the resized sidebar width are remembered in this browser. On mobile, the same floating button opens the navigation drawer without changing your desktop preference. The issue's title and number head the page. Under them, the issue's state (**Open**, or **Closed**, **Not planned** or **Duplicate**, after the reason it was closed with) sits beside a line saying who opened the issue and when, who closed it and when, and how many comments it has; select **Open** to close the issue, or a closed state to reopen it. The description follows in a box under its author's name, and the discussion continues below it, one box per comment. In a wide window, a sidebar beside the issue holds its project, board lane, deadline, rank, tags, the people tagged in it and when it was last updated. In a narrower window, on a phone and in the board's side panel, the project, lane and deadline form a compact strip under the title instead.
 The issue body opens in **Preview**, both on the full page and in the desktop side panel. Select **Write** or **Markdown** to edit it, then select **Save changes**, or press Cmd+S on macOS / Ctrl+S elsewhere while focused on the issue. New issues and comment editors still start in **Write** mode.
 Edit the heading or first text line in the body to change the derived display title. **Save changes** is disabled when the body has no unsaved changes. **Discard changes** restores the last saved issue body only: it leaves new-comment drafts and comment edits alone, and does not undo saved state or project changes.
 Wait for the **Changes saved** toast before leaving the page. Action results use shared toast notifications without shifting the editor; validation and retry controls remain beside the relevant form.
@@ -283,8 +283,8 @@ Comments must contain non-whitespace content and may be up to 100,000 characters
 Posting a comment is separate from saving changes to the issue itself.
 Closed issues still accept comments.
 
-The comment author and administrators can select **Edit comment**, then **Save comment**.
-They can also select **Delete comment** and confirm with **Confirm delete**.
+The comment author and administrators can select **Edit comment** (the pencil in the comment's header), then **Save comment**.
+They can also select **Delete comment** (the bin beside it) and confirm with **Confirm delete**.
 Other members can read the discussion and post their own comments, but cannot edit someone else's comment.
 
 <Warning>

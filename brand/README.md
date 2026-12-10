@@ -50,45 +50,44 @@ PNG versions of the logos and marks are in [`logo/png/`](logo/png). Prefer the S
 
 ## Colour
 
-Blue for action, blue-grey for everything else. The light theme follows the Atlassian Design System: white work surfaces, blue-grey ink and one brand blue. Blue is what you can act on or where you are: the primary button, a link, the selected item, focus. Semantic colours (green, orange, red, blue) say what state something is in, and nothing else is coloured.
+Blue for the brand and for action. The logo, the app icon and the primary buttons are Blue. The app's own interface takes its neutrals, borders, links and state colours from GitHub's Primer design system (see [the design system](../docs/development/design-system.md)); the ink and night below are the kit's own, for the wordmark, this kit and the social cards.
 
 | Name | Hex | Role |
 | --- | --- | --- |
 | Blue | `#0C66E4` | Brand, primary buttons, links, selection (5.2:1 on white) |
 | Blue 400 | `#579DFF` | Blue on dark surfaces: links, focus, the logo (6.9:1 on Night) |
 | Knot | `#CCE0FF` | The knot inside the app icon |
-| Ink | `#172B4D` | Text (14.1:1 on white) |
+| Ink | `#172B4D` | The wordmark and the kit's text (14.1:1 on white) |
 | Paper | `#FFFFFF` | Light surfaces |
-| Night | `#0F1011` | The dark page; the sidebar is darker, cards and menus lighter |
+| Night | `#0F1011` | The kit's dark background |
 
-Dark mode is composed, not inverted: near-black neutral layers in the manner of Linear, borders in low-alpha white, and Blue 400 where the light theme uses Blue. The primary button stays `#0C66E4` with a white label in both themes.
+On dark backgrounds the mark and links take Blue 400. In the app, the primary button stays `#0C66E4` with a white label in both themes.
 
-The full blue and ink scales, the status colours and the contrast of every recommended pairing are in the brand sheet and in `tokens/`. The app reads its own copy of these values from `src/theme.css`; [`docs/development/design-system.md`](../docs/development/design-system.md) describes every token and component.
+The full blue and ink scales, the status colours and the contrast of every recommended pairing are in the brand sheet and in `tokens/`. The app has its own tokens in `src/theme.css`; [`docs/development/design-system.md`](../docs/development/design-system.md) describes every token and component.
 
 ![Colour palette, scales and accessible pairings](preview/color.png)
 
 ## Type
 
-- **Inter Variable** for the whole interface: 14 px body, 12 px metadata, headings at 16, 20 and 24 px in weight 600. Issue keys such as `!128` are set in Inter, in the muted text colour. The Display optical size (`opsz 32`) at weight 650 is kept for the logo, this kit and social cards.
-- **JetBrains Mono Variable** for code only: code blocks, inline code and the Markdown source editor.
+- **Inter Variable** for the brand: the wordmark is Inter Display (`opsz 32`) at weight 650, and this kit and the social cards are set in Inter.
+- **JetBrains Mono Variable** for code in the kit.
 
-Both are open source (SIL Open Font License) and already ship with the app, so a self-hosted instance looks the same as the docs.
+Both are open source (SIL Open Font License). The app itself is set in GitHub's system font stacks (San Francisco on Apple systems, Segoe UI on Windows) and downloads no fonts; see [the design system](../docs/development/design-system.md#6-typography).
 
 ![Type specimen and scale](preview/type.png)
 
 ## Design language
 
-Clean surfaces, familiar controls. The interface follows the Atlassian Design System in light mode and Linear's near-black layering in dark mode, and it is built from standard parts used the same way everywhere.
+Familiar, GitHub-style surfaces and controls. The interface takes its look from GitHub in light and dark mode, and it is built from standard parts used the same way everywhere. [The design system](../docs/development/design-system.md) has the details.
 
-- **Surfaces.** The page is white. Board lanes are a sunken grey, and the cards on them are raised with a soft two-part shadow instead of an outline. Menus, popovers and dialogs float on the overlay shadow. Static sections use one hairline; tables use rules between rows.
-- **Shape.** Controls, tags and lozenges are 4 px, cards 6 px, panels and menus 8 px, dialogs 12 px. Spacing follows an 8 px grid. Controls are 32 px high, 24 px in dense rows.
-- **Buttons.** One primary button a view, in blue. The default button is a neutral fill, the subtle button has no fill until hovered, and red is kept for confirming something irreversible.
-- **State, tags and people.** An issue's state is a lozenge in sentence case (Open is green, Closed is neutral grey), tags are neutral chips, and people are round avatars with initials. A lane is marked by a small dot, never by a coloured column.
-- **Blue means act or here.** Primary buttons, links, the selected item and focus. Hierarchy comes from weight, colour and space, not from boxes.
+- **Surfaces.** Boxes and hairlines: boxes, cards, lanes and fields have a 1 px border and 6 px corners. Board lanes are bordered wells and their cards bordered boxes, as in GitHub Projects. Menus, popovers and dialogs float at 12 px corners.
+- **Buttons.** One primary button a view, in Blue. The default button is a light fill with a border, the invisible button has no fill until hovered, and the danger button is red text that turns solid red to confirm something irreversible.
+- **State, tags and people.** An issue's state is a pill with an icon, as on GitHub: Open is green, Closed purple, Not planned and Duplicate grey. Tags are neutral outlined pills, and people are round avatars with initials. A lane is marked by a small status ring.
+- **Blue means brand or act.** Primary buttons are Blue; links, focus and selection take GitHub's accent blue.
 
 The mark's line, thread and knot belong to the logo. They are not drawn into the interface as connectors, dividers or decoration.
 
-![Surfaces, shape, controls and interface samples](preview/language.png)
+The brand sheet's design-language page (`preview/language.png`) still shows the interface before it took GitHub's look.
 
 ## Voice
 
