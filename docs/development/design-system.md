@@ -163,8 +163,8 @@ Alpha colours, so a counter or a token looks right on the page, in a lane and on
 | `--nav-current-indicator` | `#0969DA` | `#1F6FEB` | The bar beside the current sidebar item. Primer `borderColor-accent-emphasis`. |
 | `--brand-mark` | `#0C66E4` | `#0C66E4` | The logo tile in the sidebar. |
 | `--brand-knot` | `#CCE0FF` | `#CCE0FF` | The knot on the tile. |
-| `--brand-line` | `#0C66E4` | `#4493F8` | The mark in the logo lockup on the sign-in page. |
-| `--brand-wordmark` | `#1F2328` | `#F0F6FC` | The wordmark in the lockup. |
+| `--brand-line` | `#0C66E4` | `#579DFF` | The mark in the logo lockup on the sign-in page: the logo's Blue, and Blue 400 on dark. |
+| `--brand-wordmark` | `#172B4D` | `#F7F8F8` | The wordmark in the lockup, in the logo's own ink, as in the brand kit's logo files. |
 
 The primary button is the brand blue `#0C66E4` under white text in both themes; GitHub's accent blue is for everything else that is blue.
 
@@ -601,7 +601,8 @@ Decided by the project's owner on 10 December 2026, when the interface moved fro
 5. Dark mode follows GitHub's dark theme.
 6. Navigation stays in the left sidebar, styled as GitHub's side navigation.
 7. Tags are neutral outlined labels; they have no colour of their own.
-8. A board card's actions (select, drag, menu) sit at the top of the card, not in its footer.
+8. A board card's actions (select, drag, menu) sit at the top of the card, not in its footer. The rank stays in the footer.
+9. The brand kit takes the same look: its design-language sheet and social cards are drawn after GitHub, and its ink and dark background are GitHub's. The logo keeps its colours, in the kit and in the app.
 
 Still in force from 9 December 2026: the logo is blue; a board card shows the people tagged on the issue (up to three avatars, then a count), not its author; text fields meet 3:1 against the page (now in both themes); the base size is 14 px; Tailwind stays for now.
 

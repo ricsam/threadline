@@ -93,10 +93,11 @@
   --border-strong: #818b98;           /* borderColor-emphasis: checkboxes */
   --border-input: #818b98;            /* borderColor-emphasis: text fields keep a 3:1 boundary */
 
-  /* Brand and accent */
+  /* Brand and accent. The logo keeps its own colours (brand/README.md): Blue, the logo's ink #172B4D,
+     and on dark Blue 400 #579DFF with #F7F8F8. */
   --brand-mark: #0c66e4;
   --brand-line: #0c66e4;
-  --brand-wordmark: #1f2328;
+  --brand-wordmark: #172b4d;
   --brand-knot: #cce0ff;
   --accent: #0969da;                  /* fgColor-accent: links */
   --accent-hover: #0550ae;
@@ -256,8 +257,8 @@
   --border-input: #656c76;
 
   --brand-mark: #0c66e4;
-  --brand-line: #4493f8;
-  --brand-wordmark: #f0f6fc;
+  --brand-line: #579dff;
+  --brand-wordmark: #f7f8f8;
   --brand-knot: #cce0ff;
   --accent: #4493f8;
   --accent-hover: #79b8ff;
