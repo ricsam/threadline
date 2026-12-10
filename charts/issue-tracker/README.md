@@ -1,34 +1,55 @@
-# Threadline Helm chart — 0.55.0
+# Threadline Helm chart — 0.55.1
 
-Chart/application 0.55.0 redesigns the web app: a light theme in the manner of the Atlassian Design System and a dark theme in the manner of Linear, with Atlassian blue (`#0C66E4`, `#579DFF` on dark) as the brand colour instead of Thread Violet. The logo, favicons, app icons and link-preview image are blue too. Issue pages gain breadcrumbs and a Details panel, and board cards show the people tagged in an issue. It includes every change since 0.54.0. There is no database migration: schema remains **41**. No new deployment values or template changes are required; upgrades from releases before 0.45.0 also need its notes below, including at least 30-second requests through proxies. The repository is `https://threadline-charts.r5d.app` (Cloudflare R2); previously published chart archives remain immutable.
+Chart 0.55.1 corrects the migration guide packaged in chart 0.55.0, which described application 0.55.0 as the redesign alone, without a database migration. Application 0.55.0 also adds issue annotations, which run migration **42** at startup, and the git-mcp plugin. Templates, values and application compatibility (**0.55.0**) are the same as chart 0.55.0's, so an installation already on chart 0.55.0 needs no upgrade.
+
+Chart/application 0.55.0 adds issue annotations (badges, links, buttons and metadata that tools attach to issues), a git-mcp plugin that links merge and pull requests on a self-hosted git-mcp server and closes issues on merges, and a redesigned web app: a light theme in the manner of the Atlassian Design System and a dark theme in the manner of Linear, with Atlassian blue (`#0C66E4`, `#579DFF` on dark) instead of Thread Violet. It includes every change since 0.54.0. Upgrades from schema 41 run migration **42**. No new deployment values or template changes are required; upgrades from releases before 0.45.0 also need its notes below, including at least 30-second requests through proxies. The repository is `https://threadline-charts.r5d.app` (Cloudflare R2); previously published chart archives remain immutable.
 
 ## Migration guide metadata
 
-- Chart release: **0.55.0**; application compatibility: **0.55.0**. Application images are selected independently.
-- Upgrade from 0.52.0, 0.53.0, chart 0.53.1 or 0.54.0/schema 41: **no database migration**.
-- Upgrade from 0.51.0/schema 40: migration **41** (plugins for selected members).
-- Upgrade from 0.48.0, 0.49.0 or 0.50.0/schema 39: migrations **40** (project owners, editors and edit-access requests) and **41**.
-- Upgrade from 0.47.0/schema 38: migrations **39** (issue ranks) through **41**.
-- Upgrade from 0.45.0 or 0.46.0/schema 37: migrations **38** (content revision) through **41**.
-- Upgrade from 0.44.0/schema 36: migrations **37** (notifications) through **41**.
-- Upgrade from 0.38.0, 0.39.0, 0.40.0, 0.41.0, 0.42.0, 0.42.1 or 0.43.0/schema 35: migrations **36** (workspace-owned plugins) through **41**.
-- Upgrade from 0.37.0/schema 33: migrations **34** (unified views and grants), **35** (Table view kind), then **36** through **41**.
-- Upgrade from a post-0.36.0/schema 32 image: migrations **33** (project revisions) through **41**.
-- Upgrade from 0.36.0/schema 31: migrations **32** (inherited issue deadlines) through **41**.
-- Upgrade from 0.35.0/schema 30: migrations **31** (optional workspace ownership) through **41**.
-- Upgrade from a post-0.34.0/schema 29 image: migrations **30** (lane triggers and sync provenance) through **41**.
-- Upgrade from 0.33.x or the original 0.34.0/schema 28 image: migrations **29** (private canvas hiding) through **41**; no new operator values.
-- Upgrade from 0.32.x/schema 27: migrations **28** (Markdown dependencies and private canvas) through **41**.
-- Upgrade from 0.31.x/schema 26: migrations **27** (workspace-only permissions) through **41**.
-- Target database migration: **41**.
-- Upgrade from 0.29.0 or 0.30.0/schema 24: runs **25** (workspace boards), **26** (kebab-case lane names), then **27–41**.
-- Upgrade from 0.28.0/schema 22: runs **23** (permission sets and immutable project creator policy), then **24** through **41**.
-- Upgrade from migration 19: first runs **20** (sub-issues), **21** (close reasons), and **22** (workspaces), then **23** through **41**.
+- Chart release: **0.55.1**; application compatibility: **0.55.0**. Application images are selected independently.
+- Upgrade from chart 0.55.0/schema 42: **no database migration**; templates and values are unchanged.
+- Upgrade from 0.52.0, 0.53.0, chart 0.53.1 or 0.54.0/schema 41: migration **42** (issue annotations).
+- Upgrade from 0.51.0/schema 40: migrations **41** (plugins for selected members) and **42**.
+- Upgrade from 0.48.0, 0.49.0 or 0.50.0/schema 39: migrations **40** (project owners, editors and edit-access requests) through **42**.
+- Upgrade from 0.47.0/schema 38: migrations **39** (issue ranks) through **42**.
+- Upgrade from 0.45.0 or 0.46.0/schema 37: migrations **38** (content revision) through **42**.
+- Upgrade from 0.44.0/schema 36: migrations **37** (notifications) through **42**.
+- Upgrade from 0.38.0, 0.39.0, 0.40.0, 0.41.0, 0.42.0, 0.42.1 or 0.43.0/schema 35: migrations **36** (workspace-owned plugins) through **42**.
+- Upgrade from 0.37.0/schema 33: migrations **34** (unified views and grants), **35** (Table view kind), then **36** through **42**.
+- Upgrade from a post-0.36.0/schema 32 image: migrations **33** (project revisions) through **42**.
+- Upgrade from 0.36.0/schema 31: migrations **32** (inherited issue deadlines) through **42**.
+- Upgrade from 0.35.0/schema 30: migrations **31** (optional workspace ownership) through **42**.
+- Upgrade from a post-0.34.0/schema 29 image: migrations **30** (lane triggers and sync provenance) through **42**.
+- Upgrade from 0.33.x or the original 0.34.0/schema 28 image: migrations **29** (private canvas hiding) through **42**; no new operator values.
+- Upgrade from 0.32.x/schema 27: migrations **28** (Markdown dependencies and private canvas) through **42**.
+- Upgrade from 0.31.x/schema 26: migrations **27** (workspace-only permissions) through **42**.
+- Target database migration: **42**.
+- Upgrade from 0.29.0 or 0.30.0/schema 24: runs **25** (workspace boards), **26** (kebab-case lane names), then **27–42**.
+- Upgrade from 0.28.0/schema 22: runs **23** (permission sets and immutable project creator policy), then **24** through **42**.
+- Upgrade from migration 19: first runs **20** (sub-issues), **21** (close reasons), and **22** (workspaces), then **23** through **42**.
 - Execution: application startup, not a Helm hook or a separate migration Job.
 - This guide ships inside the chart archive as `issue-tracker/README.md`.
 - Source and complete operations guide: https://github.com/ricsam/threadline/blob/main/docs/deployment/operations.mdx
 
-## Atlassian-style redesign (0.55.0)
+## Corrected migration guide (chart 0.55.1)
+
+Chart 0.55.0's packaged guide described application 0.55.0 as the redesign alone, with no migration. Application 0.55.0 also ships issue annotations, with migration **42**, and the git-mcp plugin; this guide covers all three. Chart 0.55.1's templates, values and application compatibility equal chart 0.55.0's.
+
+## Issue annotations, the git-mcp plugin and the redesign (0.55.0)
+
+Issue annotations:
+
+- Tools and agents attach **badges, links, buttons and metadata** to an issue. Each annotation belongs to a source (the tool's namespace, such as `ci`) and is named by a key; writing the same source and key again replaces it.
+- REST: `GET /api/issues/:id/annotations`, `PUT /api/issues/:id/annotations/:source/:key`, `DELETE /api/issues/:id/annotations/:source/:key` and `DELETE /api/issues/:id/annotations/:source`; issue reads gain `badges`. MCP: `issue_annotations_get`, `issue_annotation_set` and `issue_annotation_remove`, and `issue_get` returns `annotations`. Writes need edit access to the issue (and write scope for an API key); they are not issue edits (no history, notifications or `updatedAt` change).
+- The web app shows badges on board cards, table rows, canvas cards and hover previews, and links, buttons and metadata under **Linked work** in issue details.
+- Migration **42** adds the empty `issue_annotations` table, whose rows are deleted with their issue. It changes no existing data.
+
+The git-mcp plugin:
+
+- For a self-hosted git-mcp server, **0.3.0 or newer**: `Closed by <merge or pull request URL>` in an issue body or comment links the change and keeps its status fresh, and a merge into a mapped repository's default branch closes the issues its description or a directive names. Badges show merge requests as `MR !12` and pull requests as `#12`.
+- A workspace administrator enables it in **Workspace settings → Plugins → git-mcp** with the server's base URL, a read-scope personal access token and project-to-repository mappings. It polls about once a minute and only reads; no webhook.
+
+The redesign:
 
 - **Light theme:** white pages and sidebar, sunken grey board lanes, raised white cards without outlines, blue-grey text (`#172B4D`), filled neutral default buttons and a blue primary button, following the Atlassian Design System.
 - **Dark theme:** near-black layers (`#08090A` sidebar, `#0F1011` page, `#1C1C1F` cards and menus) with faint white borders, in the manner of Linear.
@@ -38,7 +59,7 @@ Chart/application 0.55.0 redesigns the web app: a light theme in the manner of t
 - The project owner line no longer has a crown icon.
 - Fonts are still the bundled, self-hosted Inter and JetBrains Mono, so `font-src 'self'` keeps working.
 
-No database migration, API, chart-template or operator-value changes are required; schema remains **41** and stored data is unchanged. Back up the full stopped-writer data directory and matching key/Helm state, then select the verified release image explicitly. The 0.54.0 application runs against the same schema, so recovery can return to chart 0.54.0 and its image. Open browser tabs keep the previous web app until reloaded. Threadline for macOS gets the blue icon with its next release; CLI and macOS releases remain independent.
+Migration **42** is additive, and no chart-template or operator-value changes are required. Back up the full stopped-writer data directory and matching key/Helm state, rehearse **41 → 42** on a private copy, select the verified release image explicitly, never use `--atomic`, and compare rows/files after rollout. An older application starts against schema 42 and ignores annotations; for a full rollback, restore the backup taken before upgrading with its chart and image. Open browser tabs keep the previous web app until reloaded, and browsers may show a cached favicon for a while. The CLI's annotation and git-mcp commands come with the next `@ricsam/threadline` release (0.9.1 predates them), and Threadline for macOS gets the blue icon with its next release; CLI and macOS releases remain independent.
 
 ## Threadline brand (0.54.0)
 
@@ -289,21 +310,21 @@ These settings initialize migration 22 only. Changing them after migration 22 ha
 4. Wait for release CI to pass and the intended image to be published. Resolve and record its immutable registry digest. Chart `appVersion` does not select an image and publishing a chart does not deploy it. Do not use `main`, invent a digest, or retain the old image while merely upgrading the chart.
 5. Merge the migration settings into the **existing production values**, keeping PVC, Secret, UID/GID, ingress, storage and other environment settings unchanged. Render and review the manifests before applying them.
 6. Upgrade with the explicitly pinned chart and image. Do **not** use `--atomic`: automatic old-image rollback is unsafe after database migration. Start exactly one instance and wait for readiness.
-7. Verify migration version **41** with `workspace_plugin_settings.memberScope` (`all` for every existing configuration), an empty `workspace_plugin_members`, `projects.ownerId`, `project_editors` and `project_access_requests` as 0.51.0 left them (when upgrading from earlier: the creators who had Full permissions as owners, and no editors or requests), the four project-role triggers, the rebuilt `notifications` (same rows, `kind` `issue`), `issues.rank`, the `content_revision` row and seven content-revision triggers, the three notification tables, the plugin settings of each workspace (expected workspaces, enabled settings, mappings and saved credentials) and preserved plugin state, as well as preserved board/canvas content through legacy aliases, existing membership/invitation all/write view grants and unchanged project grants. Compare unaffected rows, project revisions, deadlines, owners, content, history, files, placements and sync provenance to the rehearsed snapshot. Check private-view isolation, shared reader/writer access, independently enforced issue permissions, a creator-only draft, attachment download, local login and OIDC. Inspect logs without exposing secrets. Only then resume writes/automation.
+7. Verify migration version **42** with an empty `issue_annotations` table, `workspace_plugin_settings.memberScope` (`all` for every existing configuration), an empty `workspace_plugin_members`, `projects.ownerId`, `project_editors` and `project_access_requests` as 0.51.0 left them (when upgrading from earlier: the creators who had Full permissions as owners, and no editors or requests), the four project-role triggers, the rebuilt `notifications` (same rows, `kind` `issue`), `issues.rank`, the `content_revision` row and seven content-revision triggers, the three notification tables, the plugin settings of each workspace (expected workspaces, enabled settings, mappings and saved credentials) and preserved plugin state, as well as preserved board/canvas content through legacy aliases, existing membership/invitation all/write view grants and unchanged project grants. Compare unaffected rows, project revisions, deadlines, owners, content, history, files, placements and sync provenance to the rehearsed snapshot. Check private-view isolation, shared reader/writer access, independently enforced issue permissions, a creator-only draft, attachment download, local login and OIDC. Inspect logs without exposing secrets. Only then resume writes/automation.
 
 Example (replace every placeholder; `production-values.yaml` is the reviewed existing configuration):
 
 ```sh
 helm repo add issue-tracker https://threadline-charts.r5d.app
 helm repo update
-helm show chart issue-tracker/issue-tracker --version 0.55.0
+helm show chart issue-tracker/issue-tracker --version 0.55.1
 # Confirm the published release image/digest after CI; tag@digest pins its bytes.
 export IMAGE_TAG='sha-<published-commit>@sha256:<verified-registry-digest>'
 helm template issue-tracker issue-tracker/issue-tracker \
-  --version 0.55.0 --namespace issue-tracker -f production-values.yaml \
+  --version 0.55.1 --namespace issue-tracker -f production-values.yaml \
   --set-string image.tag="$IMAGE_TAG"
 helm upgrade issue-tracker issue-tracker/issue-tracker \
-  --version 0.55.0 --namespace issue-tracker -f production-values.yaml \
+  --version 0.55.1 --namespace issue-tracker -f production-values.yaml \
   --set-string image.tag="$IMAGE_TAG" --wait --timeout 5m
 ```
 
