@@ -1,9 +1,10 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { Crown, PencilLine, UserRoundCheck } from "lucide-react";
+import { UserRoundCheck } from "lucide-react";
 import type { Project, ProjectAccessRequest } from "../../shared/types";
 import { api, message } from "../lib/api";
 import { useWorkspace, workspacePath } from "../lib/workspace";
+import { Avatar } from "./ui/avatar";
 import { Button, ErrorNotice, Modal } from "./ui/primitives";
 import { useNotification } from "./ui/snackbar";
 import "./project-roles.css";
@@ -19,9 +20,9 @@ const date = (at: string) => new Date(at).toLocaleDateString(undefined, { month:
 /** "Owner: Alice · Editors: Bob, Carol", or that the project has no owner. */
 export function ProjectOwnership({ project, compact = false }: { project: Project; compact?: boolean }) {
   return <span className={`project-ownership${compact ? " is-compact" : ""}`}>
-    <span><Crown size={14} aria-hidden="true" /> {project.owner ? <>Owner: <strong>{project.owner.name}</strong></> : "No owner"}</span>
+    <span>{project.owner ? <>Owner: <strong>{project.owner.name}</strong></> : "No owner"}</span>
     {project.editors.length > 0 && <span title={compact ? names(project.editors) : undefined}>
-      <PencilLine size={14} aria-hidden="true" /> {compact ? `${project.editors.length} ${project.editors.length === 1 ? "editor" : "editors"}` : <>Editors: {names(project.editors)}</>}
+      {compact ? `${project.editors.length} ${project.editors.length === 1 ? "editor" : "editors"}` : <>Editors: {names(project.editors)}</>}
     </span>}
   </span>;
 }
@@ -152,12 +153,12 @@ export function ProjectRolesSettings({ project, onChange }: { project: Project; 
       {" "}The owner, and the workspace's owners and administrators, decide requests for edit access, add and remove editors and can hand ownership to another member.</p>
     <ErrorNotice error={error} />
     <dl className="project-roles-summary">
-      <dt>Owner</dt><dd>{project.owner ? <>{project.owner.name}{project.owner.id === user.id ? " (you)" : ""}</> : <span className="muted">No owner. Requests for edit access go to the workspace's owners and administrators.</span>}</dd>
+      <dt>Owner</dt><dd>{project.owner ? <><Avatar name={project.owner.name} id={project.owner.id} />{project.owner.name}{project.owner.id === user.id ? " (you)" : ""}</> : <span className="muted">No owner. Requests for edit access go to the workspace's owners and administrators.</span>}</dd>
     </dl>
     <div className="form-stack">
       <h3>Editors</h3>
       {project.editors.length ? <ul className="project-roles-list">{project.editors.map((editor) => <li key={editor.id}>
-        <span>{editor.name}{editor.id === user.id ? " (you)" : ""}</span>
+        <span className="project-roles-person"><Avatar name={editor.name} id={editor.id} />{editor.name}{editor.id === user.id ? " (you)" : ""}</span>
         {(canManage || editor.id === user.id) && <Button variant="secondary" disabled={!!busy}
           onClick={() => void run(`remove:${editor.id}`, () => api(projectApi(project, `/editors/${enc(editor.id)}`), { method: "DELETE" }),
             editor.id === user.id ? `You are no longer an editor of ${project.name}.` : `${editor.name} is no longer an editor.`)}>
@@ -182,7 +183,7 @@ export function ProjectRolesSettings({ project, onChange }: { project: Project; 
       <ErrorNotice error={requestsError} />
       {requestsError && <Button variant="secondary" onClick={() => setAttempt((value) => value + 1)}>Retry requests</Button>}
       {requests && (requests.length ? <ul className="project-roles-list">{requests.map((request) => <li key={request.id}>
-        <span className="project-roles-request"><strong>{request.user.name}</strong> <span className="muted">asked {date(request.createdAt)}</span>
+        <span className="project-roles-request"><Avatar name={request.user.name} id={request.user.id} /><strong>{request.user.name}</strong> <span className="muted">asked {date(request.createdAt)}</span>
           {request.message && <span className="project-roles-message">“{request.message}”</span>}</span>
         <span className="project-roles-actions">
           <Button variant="secondary" disabled={!!busy} onClick={() => void run(`decline:${request.id}`, () => decideAccessRequest(project, request.id, "decline"), `Declined ${request.user.name}'s request.`)}>

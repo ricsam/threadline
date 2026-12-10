@@ -136,7 +136,7 @@ function ViewManagementDialog({ view, slug, initialStep, locked, onClose, onClos
       <div className="form-actions">
         {/* The safe choice is focused; deleting takes a deliberate second step. */}
         <Button autoFocus variant="secondary" disabled={busy} onClick={() => initialStep === "delete" ? onClose() : setStep("settings")}>Cancel</Button>
-        <Button disabled={busy || locked || !!error} onClick={() => void submit(true)}>{busy ? "Deleting…" : "Delete view"}</Button>
+        <Button variant="danger" disabled={busy || locked || !!error} onClick={() => void submit(true)}>{busy ? "Deleting…" : "Delete view"}</Button>
       </div>
     : <form onSubmit={event => { event.preventDefault(); void submit(false); }}>
       <label>View name<input autoFocus maxLength={100} value={name} disabled={busy} onChange={event => setName(event.target.value)} /></label>

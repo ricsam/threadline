@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type DragEvent, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { Link } from "react-router-dom";
-import { GripVertical, Plus, Zap } from "lucide-react";
+import { GripVertical, MessageSquare, Plus, Zap } from "lucide-react";
 import type { Issue, Lane, BoardSettings, BoardLane, DependencyProgress } from "../../shared/types";
 import { orderedLanes } from "../../shared/board";
 import { issuePath, useWorkspace } from "../lib/workspace";
@@ -24,6 +24,7 @@ import { FilterTag } from "./filter-tag";
 import { tagClickMode, type TagFilterControls, type TagFilterMode } from "../lib/tag-filters";
 import { Button } from "./ui/primitives";
 import { Tooltip } from "./ui/tooltip";
+import { AvatarStack } from "./ui/avatar";
 import { ActionMenu } from "./ui/action-menu";
 import { useIssueClipboard } from "../lib/use-issue-clipboard";
 import { useScrollMemory } from "../lib/use-scroll-memory";
@@ -187,6 +188,8 @@ const BoardCardItem = memo(function BoardCardItem({
   handlersRef,
 }: BoardCardItemProps) {
   const deadlineAt = effectiveDeadlineAt(i);
+  const { users } = useWorkspace();
+  const tagged = i.taggedUserIds.map((id) => users.find((user) => user.id === id) ?? { id, name: "" });
   const dropClass = dropPosition === "after" ? " card-drop-after" : dropPosition === "before" ? " card-drop-before" : "";
   return (
     <article
@@ -222,33 +225,6 @@ const BoardCardItem = memo(function BoardCardItem({
         if (!(event.target as Element).closest(".board-card-handle")) event.preventDefault();
       }}
     >
-      <div className="board-card-toolbar">
-        <input type="checkbox" className="board-card-select" aria-label={`Select issue !${i.number}`} checked={checked} disabled={saving || !selectable}
-          onClick={(event) => {
-            if (event.shiftKey) handlersRef.current.selectBoardIssue(i.id, !checked, true);
-          }}
-          onChange={(event) => {
-            if (!(event.nativeEvent as globalThis.MouseEvent).shiftKey) handlersRef.current.selectBoardIssue(i.id, event.target.checked);
-          }} />
-        <Tooltip content="Drag to reorder or move issue; use Board actions for keyboard controls"><span
-          className="board-card-handle"
-          aria-label={`Drag issue !${i.number}`}
-          draggable={!saving && !cardReadOnly}
-          onDragStart={(event) => handlersRef.current.startCardDrag(event, i, checked, cardReadOnly)}
-          onDragEnd={() => handlersRef.current.endCardDrag()}
-        ><GripVertical size={13} className="drag-hint" /></span></Tooltip>
-        <BoardActionsMenu label={`Board actions for issue !${i.number}`} lanes={lanes} currentLane={currentLane}
-          count={targetCount} disabled={saving || cardReadOnly}
-          getReorder={() => handlersRef.current.getCardReorder(i.id, checked)}
-          issueState={i.state === "draft" ? undefined : i.state} issueStateDisabled={actionsBusy}
-          onChangeIssueState={canChangeState ? () => handlersRef.current.onChangeIssueState(i) : undefined}
-          pluginActions={showPluginActions && pluginConfig
-            ? (menu) => <PluginMenuItems issue={i} config={pluginConfig} {...menu} onLinkWork={() => handlersRef.current.onLinkWork(i)} />
-            : undefined}
-          onMove={(destination) => handlersRef.current.onMoveCard(i.id, checked, destination)}
-          onRemove={hasRemove ? () => handlersRef.current.onRemoveCard(i.id, checked) : undefined} />
-        <IssueVote issue={i} className="board-card-vote" archived={archived} />
-      </div>
       <Link
         className="issue-link"
         aria-label={i.title}
@@ -260,7 +236,6 @@ const BoardCardItem = memo(function BoardCardItem({
         aria-current={selected ? "true" : undefined}
         aria-controls={controls}
       >
-        <span className="issue-number">!{i.number}</span>
         <strong>{i.title}</strong>
         <div className="issue-meta">
           {cardContext?.(i)}
@@ -274,6 +249,41 @@ const BoardCardItem = memo(function BoardCardItem({
         <BoardDependencyProgress issueNumber={i.number} progress={progress} />
       </Link>
       <ExternalLinks issue={i} compact onLinksChange={handlersRef.current.onExternalLinksChange} />
+      {/* Footer: key and counts on the left; hover controls, rank and the tagged people on the right. */}
+      <div className="board-card-toolbar">
+        <input type="checkbox" className="board-card-select" aria-label={`Select issue !${i.number}`} checked={checked} disabled={saving || !selectable}
+          onClick={(event) => {
+            if (event.shiftKey) handlersRef.current.selectBoardIssue(i.id, !checked, true);
+          }}
+          onChange={(event) => {
+            if (!(event.nativeEvent as globalThis.MouseEvent).shiftKey) handlersRef.current.selectBoardIssue(i.id, event.target.checked);
+          }} />
+        <span className="issue-number">!{i.number}</span>
+        {!!i.commentCount && <span className="board-card-comments" title={`${i.commentCount} ${i.commentCount === 1 ? "comment" : "comments"}`}>
+          <MessageSquare size={12} strokeWidth={1.9} aria-hidden="true" />{i.commentCount}
+          <span className="sr-only"> {i.commentCount === 1 ? "comment" : "comments"}</span>
+        </span>}
+        <span className="board-card-toolbar-spacer" />
+        <Tooltip content="Drag to reorder or move issue; use Board actions for keyboard controls"><span
+          className="board-card-handle"
+          aria-label={`Drag issue !${i.number}`}
+          draggable={!saving && !cardReadOnly}
+          onDragStart={(event) => handlersRef.current.startCardDrag(event, i, checked, cardReadOnly)}
+          onDragEnd={() => handlersRef.current.endCardDrag()}
+        ><GripVertical size={14} className="drag-hint" /></span></Tooltip>
+        <BoardActionsMenu label={`Board actions for issue !${i.number}`} lanes={lanes} currentLane={currentLane}
+          count={targetCount} disabled={saving || cardReadOnly}
+          getReorder={() => handlersRef.current.getCardReorder(i.id, checked)}
+          issueState={i.state === "draft" ? undefined : i.state} issueStateDisabled={actionsBusy}
+          onChangeIssueState={canChangeState ? () => handlersRef.current.onChangeIssueState(i) : undefined}
+          pluginActions={showPluginActions && pluginConfig
+            ? (menu) => <PluginMenuItems issue={i} config={pluginConfig} {...menu} onLinkWork={() => handlersRef.current.onLinkWork(i)} />
+            : undefined}
+          onMove={(destination) => handlersRef.current.onMoveCard(i.id, checked, destination)}
+          onRemove={hasRemove ? () => handlersRef.current.onRemoveCard(i.id, checked) : undefined} />
+        <IssueVote issue={i} className="board-card-vote" archived={archived} />
+        <AvatarStack people={tagged} label="Tagged" className="board-card-people" />
+      </div>
     </article>
   );
 });

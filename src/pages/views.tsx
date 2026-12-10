@@ -102,7 +102,7 @@ function ViewsList({ slug }: { slug: string }) {
       {!visible.length && !error && <div className="views-empty"><h2>No {filter === "all" ? "" : filter === "private" ? "private " : "shared "}views yet</h2><p>Create a table, board, or canvas to organize work. Shared views only show issues each member can access.</p></div>}
     </div>}
     <Modal title="Create view" open={creating} onOpenChange={open => { if (!busy) setCreating(open); }}>
-      <form onSubmit={event => { event.preventDefault(); void create(); }}>
+      <form className="form-stack" onSubmit={event => { event.preventDefault(); void create(); }}>
         <label>View name<input autoFocus maxLength={100} value={name} disabled={busy} onChange={event => setName(event.target.value)} /></label>
         <label>View type<select aria-label="View type" value={kind} disabled={busy} onChange={event => setKind(event.target.value as ViewSummary["kind"])}><option value="table">Table</option><option value="board">Board</option><option value="canvas">Dependency canvas</option></select></label>
         <label>Visibility<select aria-label="Visibility" value={visibility} disabled={busy} onChange={event => setVisibility(event.target.value as ViewSummary["visibility"])}><option value="private">Private — only you</option><option value="workspace" disabled={!canCreateShared}>Shared — workspace</option></select></label>
@@ -132,7 +132,7 @@ function ResolvedView({ slug, id }: { slug: string; id: string }) {
       .then(data => { if (active) setView(data.view); }).catch(cause => { if (active) setError(message(cause)); });
     return () => { active = false; };
   }, [slug, id, attempt]);
-  if (!view) return error ? <section><h1>View unavailable</h1><ErrorNotice error={error} /><Button onClick={() => setAttempt(value => value + 1)}>Retry</Button> <Link to={workspacePath(slug, "/views")}>Back to views</Link></section> : <Loading />;
+  if (!view) return error ? <section><h1>View unavailable</h1><ErrorNotice error={error} /><Button onClick={() => setAttempt(value => value + 1)}>Retry</Button> <Link className="link" to={workspacePath(slug, "/views")}>Back to views</Link></section> : <Loading />;
   // A metadata write changes the content revision; remount a clean adapter so a
   // stale autosave queue cannot rename the view or overwrite its new revision.
   const changed = (next: ViewSummary) => { setView(next); setVersion(value => value + 1); };

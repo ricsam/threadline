@@ -1,26 +1,27 @@
-.project-ownership { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--text-muted); font-size: 12px; min-width: 0; }
-.project-ownership > span { display: inline-flex; align-items: center; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
-.project-ownership > span > svg { flex: none; opacity: 0.7; }
+.project-ownership { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; color: var(--text-muted); font: var(--font-body-small); min-width: 0; }
+.project-ownership > span { min-width: 0; overflow-wrap: anywhere; }
+.project-ownership > span + span::before { content: "·"; margin-right: 6px; }
 .project-ownership strong { color: var(--text-secondary); font-weight: 500; }
-.project-ownership.is-compact { font-size: 12px; }
-.project-heading-meta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 0; }
+.project-heading-meta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 0; }
 
-.project-roles h3 { margin: 0; font-size: 15px; }
-.project-roles .muted { font-size: 13px; line-height: 1.5; }
-.project-roles .form-stack { margin-top: 8px; gap: 12px; }
-.project-roles-summary { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; }
-.project-roles-summary dt { font-weight: 600; }
-.project-roles-summary dd { margin: 0; overflow-wrap: anywhere; }
-.project-roles-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.project-roles .form-stack { gap: 12px; }
+.project-roles > .form-stack + .form-stack, .project-roles-transfer { border-top: 1px solid var(--border); padding-top: 16px; }
+/* "Owner" and the person, as a field label beside its value. */
+.project-roles-summary { display: grid; grid-template-columns: 120px minmax(0, 1fr); align-items: center; gap: 4px 16px; margin: 0; }
+.project-roles-summary dt { font: var(--font-body); color: var(--text-secondary); }
+.project-roles-summary dd { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font: var(--font-body); color: var(--text-primary); overflow-wrap: anywhere; }
+.project-roles-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .project-roles-list > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
-  padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; min-width: 0; }
+  padding: 8px 0; border-top: 1px solid var(--border-subtle); min-width: 0; }
+.project-roles-list > li:first-child { border-top: 0; padding-top: 0; }
 .project-roles-list > li > span:first-child { min-width: 0; overflow-wrap: anywhere; }
-.project-roles-request { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
-.project-roles-message { flex-basis: 100%; white-space: pre-wrap; }
+.project-roles-person { display: inline-flex; align-items: center; gap: 8px; font: var(--font-body); color: var(--text-primary); }
+.project-roles-request { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font: var(--font-body); }
+.project-roles-request strong { font-weight: 500; color: var(--text-primary); }
+.project-roles-message { flex-basis: 100%; white-space: pre-wrap; color: var(--text-secondary); }
 .project-roles-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .project-roles-add { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; }
 .project-roles-add label { flex: 1 1 260px; min-width: 0; }
-.project-roles-transfer { border-top: 1px solid var(--border); padding-top: 16px; }
 @media (max-width: 600px) {
   .project-roles-list > li { flex-direction: column; align-items: stretch; }
   .project-roles-actions { justify-content: stretch; }

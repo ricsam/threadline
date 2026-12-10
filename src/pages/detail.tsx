@@ -23,6 +23,7 @@ import { api, message } from "../lib/api";
 import { useWorkspace, issuePath, projectPath, workspacePath, useWorkspaceDraftGuard, canCreateInWorkspace } from "../lib/workspace";
 import { useNotifications } from "../lib/notifications";
 import { Button, ErrorNotice, Loading } from "../components/ui/primitives";
+import { Avatar } from "../components/ui/avatar";
 import { useNotification } from "../components/ui/snackbar";
 import { IssuePlacementControls } from "../components/issue-placement-controls";
 import { ExternalLinks, PluginIssueActions } from "../components/plugin-issue";
@@ -443,6 +444,7 @@ function IssueDetailForm({
   const closed = issue.state === "closed";
   const inEditMode = !archived && (editing || dirty || draft);
   const closer = users.find((u) => u.id === issue.closedById)?.name;
+  const authorName = users.find((u) => u.id === issue.authorId)?.name || "a teammate";
   const statusShortcutDisabled = busy || posting || changingState || moving || pendingComments.size > 0;
   function goBack() {
     if (!confirmUnsavedChanges()) return;
@@ -463,6 +465,14 @@ function IssueDetailForm({
       <div className="issue-window-actions">{panelActions}</div>
     </header>
   </div>;
+  const stateControl = !archived && !draft && !closed ? <CloseIssueButton issueId={id} variant="badge" hasComment={false}
+    disabled={statusShortcutDisabled} closing={changingState}
+    onClose={(reason, duplicateOfId) => {
+      if (statusShortcutDisabled || form.current?.closest("[inert]")) return Promise.resolve(false);
+      // Header actions never submit or clear the discussion draft.
+      return closeIssue(reason, duplicateOfId, false);
+    }} /> : <IssueStateBadge state={issue.state} closeReason={issue.closeReason}
+    onReopen={archived ? undefined : reopenHeaderState} disabled={statusShortcutDisabled} />;
   return (
     <div className={`detail-container${!embedded ? " has-integrated-nav-trigger is-standalone-detail" : ""}`}>
       {archived && (
@@ -487,16 +497,15 @@ function IssueDetailForm({
                 <ArrowLeft size={16} strokeWidth={1.9} aria-hidden="true" />
               </button>
             )}
+            {!embedded && <nav className="breadcrumbs" aria-label="Breadcrumb">
+              <Link to={workspacePath(issue.workspaceSlug, "/projects")}>Projects</Link>
+              <span className="breadcrumb-separator" aria-hidden="true">/</span>
+              {project ? <Link to={projectPath(project)}>{project.name}</Link> : <span>No project</span>}
+              <span className="breadcrumb-separator" aria-hidden="true">/</span>
+            </nav>}
             <h2><Link className="issue-permalink" data-issue-hover-card="off" to={issuePath(issue)} aria-label={`Issue !${issue.number}`}>!{issue.number}</Link></h2>
-            {!archived && !draft && !closed ? <CloseIssueButton issueId={id} variant="badge" hasComment={false}
-              disabled={statusShortcutDisabled} closing={changingState}
-              onClose={(reason, duplicateOfId) => {
-                if (statusShortcutDisabled || form.current?.closest("[inert]")) return Promise.resolve(false);
-                // Header actions never submit or clear the discussion draft.
-                return closeIssue(reason, duplicateOfId, false);
-              }} /> : <IssueStateBadge state={issue.state} closeReason={issue.closeReason}
-              onReopen={archived ? undefined : reopenHeaderState} disabled={statusShortcutDisabled} />}
-            <IssueVote issue={issue} />
+            {embedded && stateControl}
+            {embedded && <IssueVote issue={issue} />}
           </div>
           <div className="issue-window-actions">
             {!archived && !inEditMode && (
@@ -521,6 +530,12 @@ function IssueDetailForm({
           </div>
         </header>
         <div className="issue-properties-strip">
+          {/* The full page shows this as the Details panel beside the issue; the board's side panel as a strip. */}
+          <div className="issue-details">
+          {!embedded && <div className="issue-details-status">{stateControl}</div>}
+          <div className="issue-details-card">
+          {!embedded && <h2 className="issue-details-heading">Details</h2>}
+          <div className="issue-fields">
           <IssuePlacementControls issue={persisted} board={issue.projectId ? boards?.[issue.projectId] : undefined}
             disabled={archived || busy || changingState || posting} onBusyChange={setMoving}
             onMoved={(updated) => {
@@ -532,6 +547,7 @@ function IssueDetailForm({
               notify("Issue moved");
             }}
             onBoardChanged={(projectId, board) => { void refreshActivity(); onBoardChanged?.(projectId, board); notify("Board placement updated"); }} />
+          <div className="issue-field"><span className="issue-field-label">Deadline</span>
           <IssueDeadlineControl issue={persisted} readOnly={archived}
             disabled={busy || changingState || posting || placementMoving || busyRelationships.length > 0}
             onStateChange={setDeadlineState} onSaved={(updated) => {
@@ -540,14 +556,31 @@ function IssueDetailForm({
               refreshHistory();
               onSaved?.(updated);
               notify("Deadline updated");
-            }} />
-          <small className="issue-created-meta muted" title={`Created ${new Date(issue.createdAt).toLocaleString()} by ${users.find((u) => u.id === issue.authorId)?.name || "a teammate"}`}>
+            }} /></div>
+          {!embedded && <>
+            <div className="issue-field"><span className="issue-field-label">Rank</span><IssueVote issue={issue} /></div>
+            {persisted.labels.length > 0 && <div className="issue-field issue-field-extra"><span className="issue-field-label">Tags</span>
+              <span className="issue-meta">{persisted.labels.map((label) => <span key={label} className="tag">{label}</span>)}</span></div>}
+            <div className="issue-field issue-field-extra"><span className="issue-field-label">Created by</span>
+              <span className="issue-field-person"><Avatar name={authorName} id={issue.authorId} size="small" />{authorName}</span></div>
+            <div className="issue-field issue-field-extra"><span className="issue-field-label">Created</span>
+              <time dateTime={issue.createdAt} title={new Date(issue.createdAt).toLocaleString()}>{new Date(issue.createdAt).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}</time></div>
+            <div className="issue-field issue-field-extra"><span className="issue-field-label">Updated</span>
+              <time dateTime={issue.updatedAt} title={new Date(issue.updatedAt).toLocaleString()}>{new Date(issue.updatedAt).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}</time></div>
+            {issue.closedAt && <div className="issue-field issue-field-extra"><span className="issue-field-label">Closed</span>
+              <span>{new Date(issue.closedAt).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}{closer && ` by ${closer}`}
+                {issue.duplicateOfId && <> · Duplicate of <DuplicateIssueLink id={issue.duplicateOfId} /></>}</span></div>}
+          </>}
+          </div>
+          </div>
+          <small className="issue-created-meta muted" title={`Created ${new Date(issue.createdAt).toLocaleString()} by ${authorName}`}>
             <time dateTime={issue.createdAt}>{new Date(issue.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</time>
-            {" · "}{users.find((u) => u.id === issue.authorId)?.name || "a teammate"}
+            {" · "}{authorName}
             {issue.closedAt && <> · Closed {new Date(issue.closedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}{closer && ` by ${closer}`}
               {issue.duplicateOfId && <> · Duplicate of <DuplicateIssueLink id={issue.duplicateOfId} /></>}
             </>}
           </small>
+          </div>
         </div>
         {/* Whisper-quiet linked status pills only when external links exist (0px when empty) */}
         <div className="issue-quick-links">

@@ -2,8 +2,7 @@
 .canvas-sides-presets { display: grid; gap: 8px; }
 .canvas-sides-presets .field-label { margin: 0; }
 .canvas-sides-presets > div { display: flex; flex-wrap: wrap; gap: 8px; }
-.canvas-sides-presets .btn { min-height: 34px; padding: 7px 12px; }
-.canvas-sides-presets .btn[aria-pressed="true"] { border-color: var(--accent-solid); background: var(--surface-selected); color: var(--text-primary); }
+.canvas-sides-presets .btn[aria-pressed="true"] { background: var(--surface-selected); color: var(--text-selected); }
 /* The four sides surround a preview of the card, matching where they are on the canvas. */
 .canvas-sides-editor {
   display: grid; align-items: center; gap: 14px 16px;
@@ -16,13 +15,13 @@
 .canvas-sides-field.is-left { grid-area: left; }
 .canvas-sides-preview {
   grid-area: card; position: relative; display: grid; place-items: center; min-height: 92px; margin: 10px 0; padding: 14px;
-  border: 1px solid var(--border-strong); border-radius: .55rem;
-  background: var(--surface-panel); box-shadow: 0 3px 10px var(--shadow-soft);
+  border-radius: var(--radius-md);
+  background: var(--surface-panel); box-shadow: var(--elevation-raised);
   font-weight: 600; text-align: center; overflow-wrap: anywhere;
 }
 .canvas-sides-marker {
   position: absolute; display: grid; place-items: center; width: 22px; height: 22px; box-sizing: border-box;
-  border-radius: 50%; font-size: 12px; font-weight: 700; line-height: 1;
+  border-radius: 50%; font-size: 12px; font-weight: 600; line-height: 1;
 }
 .canvas-sides-marker.is-top { top: 0; left: 50%; transform: translate(-50%, -50%); }
 .canvas-sides-marker.is-right { top: 50%; right: 0; transform: translate(50%, -50%); }

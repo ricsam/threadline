@@ -6,20 +6,18 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 36px;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--surface-panel);
+  min-height: var(--control-height);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
   color: var(--text-secondary);
-  font-size: 12px;
+  font: var(--font-ui);
 }
 .theme-picker-trigger:hover,
 .theme-picker-trigger[data-state="open"] {
-  background: var(--surface-hover);
-}
-.auth-card > .theme-picker {
-  margin-top: 24px;
+  background: var(--fill-neutral);
+  color: var(--text-primary);
 }
 .standalone-create-header .theme-picker {
   justify-content: flex-start;

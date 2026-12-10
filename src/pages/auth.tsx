@@ -1,9 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { useLocation } from "react-router-dom";
-import { ArrowRight, ShieldCheck } from "lucide-react";
 import type { AuthStatus } from "../../shared/types";
 import { api, message } from "../lib/api";
-import { ThreadlineLogo, ThreadlineStoryMotif } from "../components/brand";
+import { ThreadlineLogo } from "../components/brand";
 import { Button, ErrorNotice } from "../components/ui/primitives";
 import { ThemePicker } from "../components/theme-picker";
 export function AuthPage({
@@ -40,112 +39,86 @@ export function AuthPage({
       setBusy(false);
     }
   }
+  const title = status.setupRequired ? "Make this workspace yours" : "Welcome back";
   return (
     <main className="auth-layout">
-      <section className="auth-story">
-        <div className="brand">
-          <ThreadlineLogo height={26} />
+      <section className="auth-card" aria-labelledby="auth-title">
+        <div className="auth-brand">
+          <ThreadlineLogo height={28} />
         </div>
-        <div>
-          <span className="eyebrow">LESS FRICTION. MORE FORWARD.</span>
-          <h1>
-            Great work starts
-            <br />
-            with a clear thread.
-          </h1>
-          <p>
-            A thoughtful space for your projects, issues, and the conversations
-            that move them forward.
-          </p>
-          <ThreadlineStoryMotif className="story-motif" />
-        </div>
-        <small>Built for teams that build together.</small>
-      </section>
-      <section className="auth-main">
-        <div className="auth-card">
-          <div className="brand mobile-brand">
-            <ThreadlineLogo height={24} />
-          </div>
-          <div className="auth-icon">
-            <ShieldCheck />
-          </div>
-          <h2>
-            {status.setupRequired
-              ? "Make this workspace yours"
-              : "Welcome back"}
-          </h2>
-          <p className="muted">
-            {status.setupRequired
-              ? "Create the first administrator account to get started."
-              : "Sign in to pick up where you left off."}
-          </p>
-          <form onSubmit={submit} className="form-stack">
-            {status.setupRequired && (
-              <label>
-                Full name
-                <input
-                  name="name"
-                  autoComplete="name"
-                  required
-                  maxLength={100}
-                />
-              </label>
-            )}
+        <h1 id="auth-title">{title}</h1>
+        <p className="auth-lead">
+          {status.setupRequired
+            ? "Create the first administrator account to get started."
+            : "Sign in to pick up where you left off."}
+        </p>
+        <form onSubmit={submit} className="form-stack">
+          {status.setupRequired && (
             <label>
-              Email address
+              Full name
               <input
-                name="email"
-                type="email"
-                maxLength={254}
-                autoComplete="username"
+                name="name"
+                autoComplete="name"
                 required
+                maxLength={100}
               />
             </label>
-            <label>
-              Password
-              <input
-                name="password"
-                type="password"
-                autoComplete={
-                  status.setupRequired ? "new-password" : "current-password"
-                }
-                required
-                minLength={status.setupRequired ? 12 : 1}
-                maxLength={1024}
-              />
-            </label>
-            {status.setupRequired && (
-              <small className="muted">
-                Use at least 12 characters. Keep this local administrator
-                account as your recovery access if single sign-on is
-                unavailable.
-              </small>
-            )}
-            <ErrorNotice error={error} />
-            <Button disabled={busy}>
-              {busy
-                ? "Please wait…"
-                : status.setupRequired
-                  ? "Create workspace"
-                  : "Sign in"}
-              <ArrowRight size={16} />
-            </Button>
-          </form>
-          {!status.setupRequired && status.oidc.enabled && (
-            <>
-              <div className="divider">or continue with</div>
-              <a
-                className="btn btn-secondary full-width"
-                href={oidcHref}
-              >
-                Sign in with {status.oidc.name || "single sign-on"}
-              </a>
-            </>
           )}
-          <p className="auth-footnote">Your team’s work, all in one place.</p>
-          <ThemePicker />
-        </div>
+          <label>
+            Email address
+            <input
+              name="email"
+              type="email"
+              maxLength={254}
+              autoComplete="username"
+              required
+            />
+          </label>
+          <label>
+            Password
+            <input
+              name="password"
+              type="password"
+              autoComplete={
+                status.setupRequired ? "new-password" : "current-password"
+              }
+              required
+              minLength={status.setupRequired ? 12 : 1}
+              maxLength={1024}
+            />
+          </label>
+          {status.setupRequired && (
+            <small className="muted">
+              Use at least 12 characters. Keep this local administrator
+              account as your recovery access if single sign-on is
+              unavailable.
+            </small>
+          )}
+          <ErrorNotice error={error} />
+          <Button disabled={busy}>
+            {busy
+              ? "Please wait…"
+              : status.setupRequired
+                ? "Create workspace"
+                : "Sign in"}
+          </Button>
+        </form>
+        {!status.setupRequired && status.oidc.enabled && (
+          <>
+            <div className="divider">or continue with</div>
+            <a
+              className="btn btn-secondary full-width"
+              href={oidcHref}
+            >
+              Sign in with {status.oidc.name || "single sign-on"}
+            </a>
+          </>
+        )}
       </section>
+      <footer className="auth-footer">
+        <p className="auth-footnote">Your team’s work, all in one place.</p>
+        <ThemePicker />
+      </footer>
     </main>
   );
 }

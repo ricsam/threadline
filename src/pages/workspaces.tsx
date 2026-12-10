@@ -64,7 +64,7 @@ export function WorkspacesPage() {
       {(user.role === "admin" || allowUserWorkspaceCreation) && <Button onClick={() => setCreating(true)}>Create workspace</Button>}
     </header>
     <ErrorNotice error={error} />
-    {created && <p role="status">Workspace created. <Link to={workspacePath(created.slug)}>Open {created.name}</Link></p>}
+    {created && <p className="workspace-notice" role="status">Workspace created. <Link className="link" to={workspacePath(created.slug)}>Open {created.name}</Link></p>}
     {!accessible.length && <section className="empty-state compact"><h2>No workspace memberships yet</h2><p>Create a workspace if allowed, or ask a workspace administrator to invite your email address.</p><Button variant="secondary" onClick={() => void refreshWorkspaces().catch(cause => setError(message(cause)))}>Check invitations</Button></section>}
     <div className="project-grid">{workspaces.map(workspace => <article className="workspace-card" key={workspace.id}>
       <h2>{workspace.name}</h2><p className="muted">{workspace.slug} · {workspace.visibility === "public" ? "Discoverable" : "Hidden"}</p>
@@ -111,9 +111,9 @@ function WorkspaceMemberLoader({ slug, userId }: { slug: string; userId?: string
     }).catch(cause => { if (active) setError(message(cause)); });
     return () => { active = false; };
   }, [slug, userId, attempt]);
-  if (error) return <section className="workspace-card"><h1>Could not load member</h1><ErrorNotice error={error} /><Button onClick={() => setAttempt(value => value + 1)}>Retry</Button> <Link to={workspacePath(slug, "/settings")}>Back to workspace settings</Link></section>;
+  if (error) return <section className="workspace-card"><h1>Could not load member</h1><ErrorNotice error={error} /><Button onClick={() => setAttempt(value => value + 1)}>Retry</Button> <Link className="link" to={workspacePath(slug, "/settings")}>Back to workspace settings</Link></section>;
   if (!loaded) return <Loading />;
-  if (userId && !member) return <section className="empty-state"><h1>Member not found</h1><p>This person is no longer a member of this workspace.</p><Link to={workspacePath(slug, "/settings")}>Back to workspace settings</Link></section>;
+  if (userId && !member) return <section className="empty-state"><h1>Member not found</h1><p>This person is no longer a member of this workspace.</p><Link className="link" to={workspacePath(slug, "/settings")}>Back to workspace settings</Link></section>;
   return <WorkspaceMemberForm slug={slug} member={member} projects={projects} views={views} />;
 }
 function WorkspaceMemberForm({ slug, member, projects, views }: { slug: string; member: Member | null; projects: Project[]; views: AccessView[] }) {
@@ -161,7 +161,10 @@ function WorkspaceMemberForm({ slug, member, projects, views }: { slug: string; 
     await refreshSaved();
   }
   return <div className="workspace-member-page">
-    <header className="page-heading"><div><span className="eyebrow">WORKSPACE PEOPLE</span><h1>{member ? `Permissions for ${member.name}` : "Invite member"}</h1><p className="muted">{member ? member.email : "Choose project permissions and shared-view access."}</p></div><Link to={workspacePath(slug, "/settings")}>Back to workspace settings</Link></header>
+    <header className="page-heading"><div>
+      <nav className="breadcrumbs" aria-label="Breadcrumb"><Link to={workspacePath(slug, "/settings")}>Workspace settings</Link></nav>
+      <h1>{member ? `Permissions for ${member.name}` : "Invite member"}</h1><p className="muted">{member ? member.email : "Choose project permissions and shared-view access."}</p>
+    </div></header>
     {committed && <section className="workspace-card" role="status"><h2>{member ? "Permissions updated" : "Invitation created"}</h2><p>Your changes have been saved.</p><ErrorNotice error={refreshError} />{refreshError && <Button disabled={busy} variant="secondary" onClick={() => void refreshSaved()}>Retry refresh</Button>}</section>}
     <form onSubmit={save} className="form-stack workspace-card"><fieldset disabled={busy || committed || readOnly} className="form-stack">
       {member && !canAdminister && <p>Workspace role: {member.role === "admin" ? "Administrator" : "Member"} — only administrators can change roles.</p>}
@@ -172,7 +175,7 @@ function WorkspaceMemberForm({ slug, member, projects, views }: { slug: string; 
       <Permissions permissions={permissions} setPermissions={setPermissions} grants={grants} setGrants={setGrants} projects={projects} />
       <ViewPermissionFields value={viewPermissions} onChange={setViewPermissions} views={views} />
       {!member && <p className="muted">No email is sent. The invitation is applied when this email address next signs in or checks workspace invitations.</p>}
-      <ErrorNotice error={error} /><div className="form-actions">{!committed && <Link className="btn btn-secondary" to={workspacePath(slug, "/settings")}>Cancel</Link>}{!readOnly && <Button>{committed ? "Saved" : busy ? "Saving…" : member ? "Save permissions" : "Create invitation"}</Button>}</div>
+      <ErrorNotice error={error} /><div className="form-actions">{!readOnly && <Button>{committed ? "Saved" : busy ? "Saving…" : member ? "Save permissions" : "Create invitation"}</Button>}{!committed && <Link className="btn btn-secondary" to={workspacePath(slug, "/settings")}>Cancel</Link>}</div>
     </fieldset></form>
   </div>;
 }
@@ -242,7 +245,7 @@ function WorkspaceSettingsForm({ workspace }: { workspace: Workspace }) {
   }
   return <div className="workspace-settings">
     <header className="page-heading"><div><h1>Workspace settings</h1><p className="muted">{workspace.name} · {workspace.slug}</p></div></header>
-    <ErrorNotice error={error} />{notice && <p role="status">{notice}</p>}
+    <ErrorNotice error={error} />{notice && <p className="workspace-notice" role="status">{notice}</p>}
     <form className="form-stack workspace-card" onSubmit={save}><fieldset disabled={busy || !workspace.canAdminister || !!refreshError} className="form-stack"><legend>Workspace details and ownership</legend>
       <label>Workspace name<input required maxLength={100} value={name} onChange={event => setName(event.target.value)} /></label><Visibility value={visibility} onChange={setVisibility} />
       <label>Workspace owner<select aria-label="Workspace owner" value={ownerId} disabled={!loaded} onChange={event => setOwnerId(event.target.value)}><option value="">No owner assigned</option>{ownerId && !members.some(member => member.userId === ownerId) && <option value={ownerId}>Current owner (loading member details)</option>}{members.map(member => <option key={member.userId} value={member.userId}>{member.name} ({member.email})</option>)}</select></label>
@@ -250,7 +253,7 @@ function WorkspaceSettingsForm({ workspace }: { workspace: Workspace }) {
       {workspace.canAdminister ? <Button disabled={!loaded}>Save workspace</Button> : <p className="read-only-note">Only workspace or instance administrators can change these settings.</p>}
     </fieldset></form>
     <ErrorNotice error={refreshError} />{refreshError && <Button disabled={busy} variant="secondary" onClick={() => void refreshSavedDetails()}>Retry refresh</Button>}
-    <section className="workspace-card"><header className="page-heading"><h2>Members</h2><Link className="btn" to={workspacePath(workspace.slug, "/settings/invitations/new")}>Invite member</Link></header>
+    <section className="workspace-card"><header className="page-heading"><h2>Members</h2><Link className="btn btn-secondary" to={workspacePath(workspace.slug, "/settings/invitations/new")}>Invite member</Link></header>
       {!loaded && !error && <Loading />}
       {loaded && <PeopleSelection users={members} selected={selectedMembers} onChange={setSelectedMembers} isSelectable={id => workspace.canAdminister || members.find(member => member.id === id)?.role !== "admin"} profileBase={workspacePath(workspace.slug, "/settings/members")} profileLabel="Edit permissions"
         renderDetails={id => { const member = members.find(item => item.id === id)!; return `${member.isOwner ? "Workspace owner (Full access) · " : ""}${member.role} role · ${permissionLabel(member.defaultAccess)} default · ${member.projectAccess.length} project overrides · ${viewPermissionsLabel(member)}${member.systemRole === "admin" ? " · System administrator (Full access)" : ""}`; }} />}
@@ -280,9 +283,12 @@ export function AdminWorkspacesPage() {
     catch (cause) { setError(message(cause)); } finally { setBusy(false); }
   }
   return <>
-    <header className="page-heading"><div><h1>All workspaces</h1><Link to="/admin">Back to administration</Link></div></header>
+    <header className="page-heading"><div>
+      <nav className="breadcrumbs" aria-label="Breadcrumb"><Link to="/admin">Administration</Link></nav>
+      <h1>All workspaces</h1>
+    </div></header>
     <section className="workspace-card form-stack"><h2>Workspace creation</h2><label className="checkbox-label"><input type="checkbox" checked={allow} disabled={busy || !workspaces} onChange={event => setAllow(event.target.checked)} />Allow users to create workspaces</label><p className="muted">{allow ? "Every signed-in user can create a workspace and becomes its administrator." : "Only application administrators can create workspaces."}</p><Button disabled={busy || !workspaces} onClick={() => void save()}>Save creation policy</Button></section>
-    <ErrorNotice error={error} />{notice && <p role="status">{notice}</p>}{!workspaces && !error && <Loading />}
-    <div className="project-grid">{workspaces?.map(workspace => <article key={workspace.id} className="workspace-card"><h2>{workspace.name}</h2><p>{workspace.slug} · {workspace.visibility}</p><Link to={workspacePath(workspace.slug)}>Open workspace</Link>{" · "}<Link to={workspacePath(workspace.slug, "/settings")}>Manage workspace</Link></article>)}</div>
+    <ErrorNotice error={error} />{notice && <p className="workspace-notice" role="status">{notice}</p>}{!workspaces && !error && <Loading />}
+    <div className="project-grid">{workspaces?.map(workspace => <article key={workspace.id} className="workspace-card"><h2>{workspace.name}</h2><p>{workspace.slug} · {workspace.visibility}</p><div className="workspace-card-links"><Link className="link" to={workspacePath(workspace.slug)}>Open workspace</Link><Link className="link" to={workspacePath(workspace.slug, "/settings")}>Manage workspace</Link></div></article>)}</div>
   </>;
 }

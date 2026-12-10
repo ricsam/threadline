@@ -1,12 +1,16 @@
+/* Issue page.
+ * Full page: a breadcrumb header, the issue and its activity in the main column, and a
+ * Details panel on the right. The board's side panel shows the same markup stacked,
+ * with the fields as a strip of compact pickers under the header. */
 .issue-detail-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 44px;
-  padding: 6px 14px;
+  min-height: 48px;
+  padding: 8px 16px;
   border-bottom: 1px solid var(--border);
-  background: var(--surface-panel);
+  background: var(--surface-page);
 }
 .is-standalone-detail > .detail-form > .issue-detail-header {
   position: sticky;
@@ -18,51 +22,36 @@
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   flex-wrap: nowrap;
 }
-.issue-back-button.icon-button {
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border-radius: 6px;
-  color: var(--text-secondary);
-  flex-shrink: 0;
+.issue-detail-header .breadcrumbs {
+  flex-wrap: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
 }
-.issue-back-button.icon-button:hover {
-  background: var(--surface-hover);
-  color: var(--text-primary);
+.issue-detail-header .breadcrumbs a {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.issue-back-button.icon-button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  flex-shrink: 0;
 }
 .issue-detail-header h2 {
   margin: 0;
-  font-size: 12.5px;
-  font-weight: 500;
+  font: var(--font-body);
+  letter-spacing: 0;
   white-space: nowrap;
 }
-.issue-detail-header .state-badge-action {
-  font-family: inherit;
-  cursor: pointer;
-}
-.issue-detail-header .state-badge-action:hover:not(:disabled) {
-  border-color: var(--border-strong);
-  filter: brightness(0.97);
-}
-.issue-detail-header .state-badge-action:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-.issue-detail-header .state-badge-action:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
 .issue-permalink {
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-  font-weight: 500;
+  font: var(--font-ui);
   font-variant-numeric: tabular-nums;
   color: var(--text-secondary);
   text-decoration: none;
-  letter-spacing: -0.01em;
 }
 .issue-permalink:hover {
   color: var(--accent);
@@ -71,66 +60,87 @@
 .issue-permalink:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
-  border-radius: 3px;
+  border-radius: var(--radius-xs);
+}
+/* A lozenge that opens a menu or reopens the issue. */
+.state-badge-action {
+  font-family: inherit;
+  cursor: pointer;
+}
+.state-badge-action:hover:not(:disabled) {
+  background-image: linear-gradient(var(--fill-neutral), var(--fill-neutral));
+}
+.state-badge-action:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.state-badge-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 .issue-window-actions {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   flex-shrink: 0;
   margin-left: auto;
 }
 .issue-window-actions .btn,
 .issue-window-actions .icon-button {
-  min-height: 28px;
-  height: 28px;
-  padding: 0 6px;
-  border-radius: 6px;
+  min-height: var(--control-height);
+  height: var(--control-height);
+  padding: 0 8px;
   color: var(--text-secondary);
 }
 .issue-window-actions .icon-button {
-  width: 28px;
+  width: var(--control-height);
   padding: 0;
 }
 .issue-window-actions .issue-share-button,
 .issue-window-actions .issue-edit-inline {
-  gap: 5px;
-  font-size: 12px;
-  font-weight: 500;
-  padding: 0 8px;
-}
-.issue-window-actions .issue-edit-inline:hover:not(:disabled),
-.issue-window-actions .issue-share-button:hover:not(:disabled) {
-  color: var(--text-primary);
-  background: var(--surface-hover);
+  gap: 6px;
+  padding: 0 10px;
 }
 
-/* Compact Linear metadata strip right below sticky header */
+/* Fields. Stacked layouts: a strip of compact pickers; labels appear in the Details panel only. */
 .issue-properties-strip {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 5px 6px;
+  gap: 4px 8px;
   padding: 8px 16px;
-  border-bottom: 1px solid var(--border-subtle);
-  background: var(--surface-panel);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-page);
+}
+.issue-details,
+.issue-details-card,
+.issue-fields,
+.issue-field {
+  display: contents;
+}
+.issue-field-label,
+.issue-details-heading,
+.issue-field-extra {
+  display: none;
+}
+.issue-details-status {
+  display: inline-flex;
+  align-items: center;
 }
 .issue-created-meta {
   margin-left: auto;
-  font-size: 11.5px;
-  font-weight: 400;
+  font: var(--font-body-small);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   color: var(--text-muted);
 }
 
-/* Whisper-quiet inline linked status pills above prose — 0px when empty */
+/* Linked status pills above the prose; nothing when empty. */
 .issue-quick-links {
   display: flex;
   align-items: center;
-  padding: 6px 16px;
-  border-bottom: 1px solid var(--border-subtle);
-  background: var(--surface-panel);
+  padding: 8px 16px 0;
+  background: var(--surface-page);
 }
 .issue-quick-links:not(:has(.external-links)) {
   display: none;
@@ -140,18 +150,18 @@
 }
 
 .issue-draft-note {
-  margin: 12px 18px 0;
+  margin: 12px 16px 0;
 }
 
-/* Read-first hero issue surface: borderless, crisp typography, zero editor chrome until editing */
+/* Read-first issue surface: no editor chrome until editing. */
 .issue-detail-body {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
 }
 .issue-detail-body.is-reading {
-  padding: 18px 20px 14px;
+  padding: 16px 16px 8px;
 }
 .issue-detail-body.is-editing {
   padding: 12px 16px 8px;
@@ -161,26 +171,21 @@
   min-height: 80px;
 }
 .issue-read-surface .markdown-content > h1:first-child {
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -0.022em;
-  margin: 0 0 14px;
+  font: var(--font-heading-medium);
+  letter-spacing: -0.008em;
+  margin: 0 0 16px;
 }
 .issue-detail-body > .settings-help {
   margin: 0;
-  font-size: 12px;
+  font: var(--font-body-small);
 }
 
-/* Unified Linked Work & Relations block BELOW the description */
+/* Linked work and relations, below the description. */
 .issue-relations-block {
   display: flex;
   flex-direction: column;
-  margin: 8px 18px 0;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface-subtle);
-  overflow: hidden;
+  gap: 24px;
+  margin: 16px 16px 0;
 }
 .issue-relations-block:empty {
   display: none;
@@ -189,8 +194,6 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--border-subtle);
 }
 .issue-linked-work:not(:has(.plugin-issue-actions > *, .external-links, .annotation-buttons, .annotation-links, .annotation-metadata)) {
   display: none;
@@ -213,56 +216,207 @@
 }
 .issue-relations-subheading {
   margin: 0;
-  font-size: 12.5px;
-  font-weight: 600;
+  font: var(--font-heading-xsmall);
+  letter-spacing: 0;
   color: var(--text-primary);
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
-
 .detail-container .issue-relations-block .issue-dependencies,
 .detail-container .issue-relations-block .issue-backlinks {
   margin: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
-  padding: 12px 14px;
-}
-.detail-container .issue-relations-block .issue-dependencies + .issue-backlinks {
-  border-top: 1px solid var(--border-subtle);
-}
-
-.detail-container .detail-heading {
-  flex-direction: row;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-}
-.detail-container .detail-heading .save-actions {
-  margin-left: auto;
-  gap: 6px;
-  width: auto;
-}
-.detail-container .detail-heading .btn {
-  padding: 5px 9px;
-  font-size: 12px;
+  padding: 0;
 }
 
 .detail-container .comments {
-  margin-top: 16px;
-  padding: 18px 20px 24px;
+  margin-top: 32px;
+  padding: 0 16px 24px;
   max-width: none;
 }
 .detail-container .issue-history {
-  margin: 14px 18px 24px;
+  margin: 16px 16px 24px;
 }
 
-/* Standalone full-page detail layout keeps generous centered padding on desktop */
-.main-content > .detail-container {
-  background: var(--surface-panel);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  overflow: clip;
+/* Full page */
+.main-content:has(.is-standalone-detail) {
+  padding: 0;
+  max-width: none;
+}
+.detail-container.is-standalone-detail {
+  max-width: none;
+  margin: 0;
+  background: var(--surface-page);
+}
+.is-standalone-detail > .detail-form > .issue-detail-header {
+  padding: 8px 24px;
+}
+.is-standalone-detail .issue-read-surface .markdown-content > h1:first-child {
+  font: var(--font-heading-large);
+  letter-spacing: -0.012em;
+}
+@media (min-width: 1100px) {
+  /* Two columns: the form's parts and the sections after it flow in the main column;
+     the fields leave the flow and stay in view on the right. */
+  .is-standalone-detail {
+    --issue-details-width: 320px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    padding: 0 calc(var(--issue-details-width) + 64px) 48px 24px;
+  }
+  .is-standalone-detail > .detail-form {
+    display: contents;
+  }
+  .is-standalone-detail > .detail-form > .issue-detail-header {
+    order: -1;
+    margin: 0 calc(-1 * (var(--issue-details-width) + 64px)) 0 -24px;
+  }
+  .is-standalone-detail > .read-only-note,
+  .is-standalone-detail > .error {
+    margin: 16px 0 0;
+  }
+  .is-standalone-detail > .detail-form > .issue-properties-strip {
+    position: absolute;
+    top: 49px;
+    right: 24px;
+    bottom: 0;
+    width: var(--issue-details-width);
+    display: block;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .is-standalone-detail .issue-details {
+    position: sticky;
+    top: 73px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 24px;
+  }
+  .is-standalone-detail .issue-details-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .is-standalone-detail .issue-details-status .state-badge {
+    height: var(--control-height);
+    gap: 6px;
+    padding: 0 12px;
+    font: 600 14px/20px var(--font-sans);
+  }
+  .is-standalone-detail .issue-details-card {
+    display: block;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+  .is-standalone-detail .issue-details-heading {
+    display: block;
+    margin: 0;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    font: var(--font-heading-xsmall);
+    letter-spacing: 0;
+  }
+  .is-standalone-detail .issue-fields {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    align-items: center;
+    gap: 4px 8px;
+    padding: 12px 16px;
+    font: var(--font-body);
+  }
+  .is-standalone-detail .issue-fields > .issue-placement-controls,
+  .is-standalone-detail .issue-fields .issue-placement-pickers {
+    display: contents;
+  }
+  .is-standalone-detail .issue-fields .error,
+  .is-standalone-detail .issue-fields .issue-placement-warning {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  .is-standalone-detail .issue-field-extra {
+    display: contents;
+  }
+  .is-standalone-detail .issue-field-label {
+    display: flex;
+    align-items: center;
+    align-self: start;
+    min-height: var(--control-height);
+    color: var(--text-secondary);
+  }
+  .is-standalone-detail .issue-field > :not(.issue-field-label) {
+    min-width: 0;
+    justify-self: start;
+    max-width: 100%;
+  }
+  .is-standalone-detail .issue-field > .issue-meta {
+    padding: 6px 0;
+  }
+  .is-standalone-detail .issue-field-person {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .is-standalone-detail .issue-fields time {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Pickers read as values that can be edited: no chrome until hover. */
+  .is-standalone-detail .issue-fields .issue-placement-trigger,
+  .is-standalone-detail .issue-fields .issue-deadline-trigger,
+  .is-standalone-detail .issue-fields .deadline-edit-button {
+    height: var(--control-height);
+    max-width: calc(100% + 8px);
+    margin-left: -8px;
+    padding: 0 8px;
+    gap: 6px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    font: var(--font-body);
+    color: var(--text-primary);
+  }
+  .is-standalone-detail .issue-fields .issue-deadline-trigger {
+    color: var(--text-muted);
+  }
+  .is-standalone-detail .issue-fields .issue-placement-trigger:hover:not(:disabled),
+  .is-standalone-detail .issue-fields .issue-placement-trigger[data-state="open"],
+  .is-standalone-detail .issue-fields .issue-deadline-trigger:hover:not(:disabled),
+  .is-standalone-detail .issue-fields .deadline-edit-button:hover:not(:disabled) {
+    background: var(--fill-neutral);
+  }
+  .is-standalone-detail .issue-fields .issue-vote {
+    margin-left: -4px;
+  }
+  .is-standalone-detail .issue-created-meta {
+    display: none;
+  }
+  .is-standalone-detail .issue-quick-links {
+    padding: 24px 0 0;
+  }
+  .is-standalone-detail .issue-draft-note {
+    margin: 16px 0 0;
+  }
+  .is-standalone-detail .issue-detail-body.is-reading {
+    padding: 24px 0 8px;
+  }
+  .is-standalone-detail .issue-detail-body.is-editing {
+    padding: 24px 0 8px;
+  }
+  .is-standalone-detail .issue-relations-block {
+    margin: 24px 0 0;
+  }
+  .is-standalone-detail.detail-container .comments {
+    padding: 0 0 24px;
+  }
+  .is-standalone-detail.detail-container .issue-history {
+    margin: 16px 0 24px;
+  }
 }
 
 /* One persistent panel/scroll container for sidebar and fullscreen presentations. */
@@ -285,11 +439,11 @@
   position: sticky;
   top: 0;
   z-index: 6;
-  background: var(--surface-panel);
+  background: var(--surface-page);
 }
 .issue-detail-sidebar .read-only-note,
 .issue-detail-sidebar .detail-container > .error {
-  margin: 10px 16px 0;
+  margin: 12px 16px 0;
 }
 .issue-detail-sidebar.is-expanded {
   position: fixed;
@@ -315,38 +469,34 @@
 .issue-share-popover {
   z-index: 100;
   width: min(360px, calc(100vw - 32px));
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface-panel);
-  box-shadow: 0 12px 32px var(--shadow-raised);
-  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-overlay);
+  box-shadow: var(--elevation-overlay);
+  padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  font-size: 12px;
+  gap: 12px;
+  font: var(--font-body);
 }
 .issue-share-popover label {
   display: grid;
-  gap: 6px;
-  font-weight: 500;
+  gap: 4px;
 }
 .issue-share-popover input {
   width: 100%;
   min-width: 0;
-  font-size: 12px;
 }
 .issue-share-popover p {
   margin: 0;
 }
 
-/* Mobile Issue Detail (<= 767px): edge-to-edge native screen, sticky 48px bar, safe-area padding */
+/* Mobile issue page (<= 767px): edge to edge, sticky 48px bar, safe-area padding. */
 @media (max-width: 767px) {
-  .main-content > .detail-container {
-    border: 0;
-    border-radius: 0;
+  .detail-container.is-standalone-detail {
     min-height: 100dvh;
   }
-  .issue-detail-header {
+  .issue-detail-header,
+  .is-standalone-detail > .detail-form > .issue-detail-header {
     min-height: 48px;
     height: 48px;
     flex-wrap: nowrap;
@@ -354,56 +504,51 @@
     gap: 4px;
   }
   .issue-detail-header .detail-title {
-    gap: 5px;
+    gap: 4px;
+  }
+  .issue-detail-header .breadcrumbs {
+    display: none;
   }
   .issue-back-button.icon-button {
-    width: 34px;
-    height: 34px;
-  }
-  .issue-window-actions .icon-button {
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
   }
   .issue-window-actions .issue-share-button {
-    width: 32px;
+    width: var(--control-height);
     padding: 0;
     justify-content: center;
   }
   .issue-window-actions .issue-share-button span {
     display: none;
   }
-  .issue-window-actions .issue-edit-inline {
-    height: 30px;
-    min-height: 30px;
-    padding: 0 8px;
-  }
   .issue-properties-strip {
-    padding: 8px 14px;
-    gap: 6px;
+    padding: 8px 12px;
   }
   .issue-created-meta {
     margin-left: 0;
     flex-basis: 100%;
   }
   .issue-quick-links {
-    padding: 7px 14px;
+    padding: 8px 12px 0;
   }
   .issue-detail-body.is-reading {
-    padding: 16px 14px 12px;
+    padding: 16px 12px 8px;
   }
   .issue-detail-body.is-editing {
-    padding: 10px 12px 8px;
+    padding: 12px 12px 8px;
   }
-  .issue-read-surface .markdown-content > h1:first-child {
-    font-size: 19px;
+  .issue-read-surface .markdown-content > h1:first-child,
+  .is-standalone-detail .issue-read-surface .markdown-content > h1:first-child {
+    font: var(--font-heading-medium);
+  letter-spacing: -0.008em;
   }
   .issue-relations-block {
-    margin: 8px 14px 0;
+    margin: 16px 12px 0;
   }
   .detail-container .comments {
-    padding: 16px 14px max(28px, env(safe-area-inset-bottom));
+    padding: 0 12px max(24px, env(safe-area-inset-bottom));
   }
   .detail-container .issue-history {
-    margin: 12px 14px max(24px, env(safe-area-inset-bottom));
+    margin: 16px 12px max(24px, env(safe-area-inset-bottom));
   }
 }

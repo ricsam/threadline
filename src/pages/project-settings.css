@@ -1,12 +1,9 @@
-.project-settings { width: 100%; max-width: 1100px; margin: 0 auto; }
+.project-settings { width: 100%; max-width: 960px; }
 .project-settings .page-heading { flex-wrap: wrap; }
-.project-settings .settings-card { min-width: 0; padding: 24px; margin-bottom: 24px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-panel); }
-.project-settings h2, .project-settings p { margin: 0; }
-.project-settings .page-heading p { margin-top: 8px; overflow-wrap: anywhere; }
 .project-settings fieldset { min-width: 0; }
 .project-settings input, .project-settings select, .project-settings textarea { max-width: 100%; min-width: 0; }
 .project-settings .form-actions { flex-wrap: wrap; }
 @media (max-width: 600px) {
-  .project-settings .settings-card { padding: 16px; }
+  .project-settings :is(.settings-card, .workspace-card) { padding: 16px; }
   .project-settings .form-actions { align-items: stretch; flex-direction: column; }
 }

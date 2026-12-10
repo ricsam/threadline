@@ -1,10 +1,9 @@
 .display-menu-trigger {
   position: relative;
 }
-
 .display-trigger-chevron {
-  color: var(--text-muted);
-  margin-left: -1px;
+  color: currentColor;
+  margin-left: -2px;
 }
 
 .display-indicator-dot {
@@ -14,18 +13,17 @@
   background: var(--accent);
   flex-shrink: 0;
 }
-
 .display-popover {
   z-index: 100;
   width: 288px;
   max-width: calc(100vw - 24px);
   max-height: var(--radix-popover-content-available-height);
   overflow-y: auto;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface-panel);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--surface-overlay);
   color: var(--text-primary);
-  box-shadow: 0 12px 32px var(--shadow-raised), 0 2px 6px var(--shadow-soft);
+  box-shadow: var(--elevation-overlay);
   box-sizing: border-box;
   outline: none;
 }
@@ -47,10 +45,8 @@
 }
 
 .display-section-title {
-  padding: 2px 8px 5px;
-  font-size: 11px;
-  font-weight: 550;
-  letter-spacing: 0.01em;
+  padding: 4px 8px;
+  font: var(--font-heading-xxsmall);
   color: var(--text-muted);
 }
 
@@ -59,14 +55,13 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  min-height: 30px;
-  padding: 5px 8px;
+  min-height: 32px;
+  padding: 6px 8px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-primary);
-  font-size: 12.5px;
-  font-weight: 450;
+  font: var(--font-body);
   text-align: left;
   cursor: pointer;
   transition: background-color 100ms ease, color 100ms ease;
@@ -84,7 +79,7 @@
 }
 
 .display-item:focus-visible {
-  box-shadow: inset 0 0 0 1.5px var(--focus-ring);
+  box-shadow: inset 0 0 0 2px var(--focus-ring);
 }
 
 .display-item:hover:not(:disabled) > svg {
@@ -92,17 +87,22 @@
 }
 
 .display-item.is-active {
-  background: var(--accent-surface);
-  color: var(--accent);
+  background: var(--surface-selected);
+  color: var(--text-selected);
 }
 
 .display-item.is-active > svg {
-  color: var(--accent);
+  color: var(--text-selected);
 }
 
 .display-item:disabled {
-  opacity: 0.45;
+  opacity: 1;
+  color: var(--text-disabled);
   cursor: not-allowed;
+}
+
+.display-item:disabled > svg {
+  color: var(--text-disabled);
 }
 
 .display-item-label {
@@ -115,29 +115,28 @@
 
 .display-item-badge {
   flex-shrink: 0;
-  font-family: var(--font-mono);
-  font-size: 11px;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-full);
+  background: var(--fill-neutral);
+  font: var(--font-body-small);
   font-variant-numeric: tabular-nums;
-  color: var(--text-muted);
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: var(--surface-subtle);
-  border: 1px solid var(--border-subtle);
+  text-align: center;
+  color: var(--text-secondary);
 }
 
 .display-defaults-status {
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 3px 8px 6px;
-  font-size: 12px;
-  font-weight: 500;
+  gap: 8px;
+  padding: 4px 8px;
+  font: 500 12px/16px var(--font-sans);
   color: var(--text-secondary);
 }
 
 .display-defaults-dot {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--status-success-dot);
   flex-shrink: 0;
@@ -150,28 +149,26 @@
 .display-defaults-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
-  padding: 0 8px 6px;
+  gap: 4px;
+  padding: 0 8px 4px;
 }
 
 .display-mini-btn.btn {
-  min-height: 26px;
-  height: 26px;
+  min-height: var(--control-height-compact);
+  height: var(--control-height-compact);
   padding: 0 8px;
-  gap: 5px;
-  border-radius: 5px;
-  font-size: 11.5px;
-  font-weight: 500;
+  gap: 4px;
+  font: 500 12px/16px var(--font-sans);
 }
 
 .display-defaults-note {
   margin: 0;
-  padding: 0 8px 2px;
-  font-size: 11px;
-  line-height: 1.45;
+  padding: 0 8px 4px;
+  font: var(--font-body-small);
   color: var(--text-muted);
 }
 
+/* Columns per row: the segmented control at compact height. */
 .display-segmented {
   display: grid;
   grid-auto-flow: column;
@@ -179,20 +176,17 @@
   gap: 2px;
   margin: 2px 8px 4px;
   padding: 2px;
-  border-radius: 7px;
-  border: 1px solid var(--border);
-  background: var(--surface-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--fill-neutral);
 }
 
 .display-segmented button {
-  height: 26px;
+  height: 24px;
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-secondary);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 500;
+  font: 500 12px/16px var(--font-sans);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
   transition: background-color 110ms ease, color 110ms ease, box-shadow 110ms ease;
@@ -203,37 +197,32 @@
 }
 
 .display-segmented button.is-active {
-  background: var(--surface-panel);
+  background: var(--segment-selected-bg);
   color: var(--text-primary);
-  box-shadow: 0 1px 2px var(--shadow-soft);
+  box-shadow: var(--segment-selected-shadow);
 }
 
 .display-footer {
   padding: 8px 16px;
   border-top: 1px solid var(--border-subtle);
-  background: var(--surface-subtle);
-  border-radius: 0 0 10px 10px;
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font: var(--font-body-small);
   font-variant-numeric: tabular-nums;
   color: var(--text-muted);
 }
 
 /* Mobile sheet sizing: thumb-friendly 44px touch targets */
 .display-menu-body.is-sheet .display-section {
-  padding: 10px 0;
+  padding: 8px 0;
 }
 
 .display-menu-body.is-sheet .display-section-title {
-  padding: 2px 4px 6px;
-  font-size: 11.5px;
+  padding: 4px;
 }
 
 .display-menu-body.is-sheet .display-item {
   min-height: 44px;
-  padding: 8px 10px;
-  font-size: 14px;
-  border-radius: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
 }
 
 .display-menu-body.is-sheet .display-segmented {
@@ -242,7 +231,7 @@
 
 .display-menu-body.is-sheet .display-segmented button {
   height: 36px;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .display-menu-body.is-sheet .display-defaults-status,
@@ -255,12 +244,10 @@
   min-height: 36px;
   height: 36px;
   padding: 0 12px;
-  font-size: 12.5px;
+  font-size: 14px;
 }
 
 .display-menu-body.is-sheet .display-footer {
   margin: 8px -16px -8px;
   padding: 12px 16px;
-  border-radius: 0;
-  font-size: 12px;
 }

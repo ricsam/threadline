@@ -158,7 +158,7 @@ helm lint charts/issue-tracker --set image.tag=ci --set baseUrl=https://issues.e
 helm template issue-tracker charts/issue-tracker --set image.tag=ci --set baseUrl=https://issues.example.com --set existingSecret=issue-tracker-settings >/dev/null
 ```
 
-Additional references: [brand guidelines](brand/README.md), [API contract](docs/api-contract.md), [development reference](docs/development/reference.mdx), [Helm publishing](docs/development/helm-publishing.md), and [npm CLI publishing](docs/development/npm-publishing.md).
+Additional references: [brand guidelines](brand/README.md), [design system](docs/development/design-system.md), [API contract](docs/api-contract.md), [development reference](docs/development/reference.mdx), [Helm publishing](docs/development/helm-publishing.md), and [npm CLI publishing](docs/development/npm-publishing.md).
 
 ## Contributing, security, and license
 

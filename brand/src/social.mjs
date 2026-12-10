@@ -1,71 +1,96 @@
 // Social cards (Open Graph, GitHub social preview), rendered from HTML by brand/build.mjs.
 
-import { brand, ink, night, status, violet } from "./tokens.mjs";
+import { blue, brand, ink, night, status } from "./tokens.mjs";
 import { logoSvg } from "./logo.mjs";
 
 /**
- * The thread illustration: an issue, a reply and a resolution joined by threads that end in knots.
- * It uses only the mark's vocabulary: straight runs, quarter-circle turns, round caps, a disc.
+ * The board illustration: two lanes of issue cards, drawn the way the app draws them.
+ * A sunken lane, raised cards, neutral tags, a muted key and an avatar; one card is selected,
+ * which is where the brand blue appears.
  */
-export function threadIllustration({ theme = "dark" } = {}) {
+export function boardIllustration({ theme = "dark" } = {}) {
   const dark = theme === "dark";
+  const lane = dark ? night.subtle : ink[100];
   const card = dark ? night.panel : "#FFFFFF";
-  const border = dark ? "rgba(255,255,255,0.10)" : ink[200];
-  const title = dark ? "#F3F4F6" : ink[950];
-  const muted = dark ? ink[400] : ink[600];
-  const faint = dark ? "#8B8B96" : "#64646D";
-  const thread = dark ? violet[400] : violet[600];
-  const shadow = dark ? "" : ` filter="drop-shadow(0 6px 16px rgba(9,9,11,0.07))"`;
-  const rows = [
-    { x: 0, y: 0, ref: "!128", text: "Lanes forget their order", meta: "Open · board", dot: status.warning.dot },
-    { x: 64, y: 124, name: "Mira", text: "Reproduced: the sort key resets", meta: "Comment · 2 h ago", dot: null },
-    { x: 128, y: 248, ref: "!131", text: "Keep lane order across reloads", meta: "Closed · fixes !128", dot: status.success.dot },
+  const ring = dark ? "rgba(255,255,255,0.07)" : "rgba(9,30,66,0.14)";
+  const title = dark ? "#F7F8F8" : ink[1000];
+  const secondary = dark ? "#C2C7D0" : ink[800];
+  const muted = dark ? "#8A8F98" : ink[700];
+  const tagFill = dark ? "rgba(255,255,255,0.08)" : "rgba(9,30,66,0.06)";
+  const selected = dark ? brand.sky : brand.blue;
+  const shadow = dark ? "" : ` filter="drop-shadow(0 1px 1px rgba(9,30,66,0.2))"`;
+  const avatars = {
+    teal: dark ? ["#164555", "#C6EDFB"] : ["#C6EDFB", "#164555"],
+    green: dark ? ["#164B35", "#BAF3DB"] : ["#BAF3DB", "#164B35"],
+    orange: dark ? ["#702E00", "#FEDEC8"] : ["#FEDEC8", "#702E00"],
+  };
+  const laneWidth = 220;
+  const cardWidth = laneWidth - 16;
+  const lanes = [
+    { name: "In progress", dot: status.info.dot, cards: [
+      { lines: ["Lanes forget their order", "after a reload"], tags: ["board", "bug"], key: "!128", avatar: ["M", "teal"], selected: true },
+      { lines: ["Export a view as CSV"], tags: ["list"], key: "!135", avatar: ["A", "orange"] },
+    ] },
+    { name: "Done", dot: status.success.dot, cards: [
+      { lines: ["Keep lane order across", "reloads"], tags: ["board"], key: "!131", avatar: ["J", "green"] },
+    ] },
   ];
-  const width = 332;
-  const height = 88;
-  const cards = rows.map((row) => `
-    <g transform="translate(${row.x} ${row.y})">
-      <rect width="${width}" height="${height}" rx="12" fill="${card}" stroke="${border}"${shadow}/>
-      ${row.ref
-        ? `<text x="22" y="37" font-family="'JetBrains Mono', 'JetBrains Mono Variable', ui-monospace, monospace" font-size="13" fill="${faint}">${row.ref}</text><text x="62" y="37" font-size="16" font-weight="600" letter-spacing="-0.2" fill="${title}">${row.text}</text>`
-        : `<text x="22" y="37" font-size="16" letter-spacing="-0.2" fill="${muted}"><tspan font-weight="600" fill="${title}">${row.name}</tspan>  ${row.text}</text>`}
-      ${row.dot ? `<circle cx="27" cy="59" r="4" fill="${row.dot}"/>` : `<circle cx="27" cy="59" r="4" fill="none" stroke="${faint}" stroke-width="1.5"/>`}
-      <text x="40" y="64" font-size="13" fill="${muted}">${row.meta}</text>
-    </g>`).join("");
-  // A thread leaves the bottom of a card, turns, and ends in a knot beside the next one.
-  const threads = [0, 1].map((index) => {
-    const from = rows[index];
-    const to = rows[index + 1];
-    const x = from.x + 34;
-    const knotY = to.y + height / 2;
-    const radius = 18;
-    const knotX = to.x - 12;
-    return `<path d="M${x} ${from.y + height + 1}V${knotY - radius}A${radius} ${radius} 0 0 0 ${x + radius} ${knotY}H${knotX}" fill="none" stroke="${thread}" stroke-width="5" stroke-linecap="round"/><circle cx="${knotX}" cy="${knotY}" r="7.5" fill="${thread}"/>`;
+  const text = (x, y, content, { size = 12, weight = 400, fill = muted, anchor = "start" } = {}) =>
+    `<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}">${content}</text>`;
+  const drawCard = (item, y) => {
+    const height = 44 + item.lines.length * 20 + 28;
+    let x = 12;
+    const tags = item.tags.map((tag) => {
+      const width = Math.round(tag.length * 6.4 + 12);
+      const chip = `<rect x="${x}" y="${12 + item.lines.length * 20 + 6}" width="${width}" height="20" rx="4" fill="${tagFill}"/>${text(x + 6, 12 + item.lines.length * 20 + 20, tag, { fill: secondary })}`;
+      x += width + 4;
+      return chip;
+    }).join("");
+    const [initial, tone] = item.avatar;
+    const [avatarBg, avatarFg] = avatars[tone];
+    return { height, svg: `<g transform="translate(8 ${y})">
+      <rect width="${cardWidth}" height="${height}" rx="6" fill="${card}" stroke="${item.selected ? selected : ring}" stroke-width="${item.selected ? 2 : 1}"${shadow}/>
+      ${item.lines.map((line, index) => text(12, 26 + index * 20, line, { size: 14, fill: title })).join("")}
+      ${tags}
+      ${text(12, height - 13, item.key)}
+      <circle cx="${cardWidth - 22}" cy="${height - 18}" r="10" fill="${avatarBg}"/>${text(cardWidth - 22, height - 14, initial, { size: 11, weight: 600, fill: avatarFg, anchor: "middle" })}
+    </g>` };
+  };
+  const laneHeight = 336;
+  const drawn = lanes.map((item, index) => {
+    let y = 40;
+    const cards = item.cards.map((entry) => { const result = drawCard(entry, y); y += result.height + 8; return result.svg; }).join("");
+    return `<g transform="translate(${index * (laneWidth + 12)} 0)">
+      <rect width="${laneWidth}" height="${laneHeight}" rx="8" fill="${lane}"/>
+      <circle cx="20" cy="20" r="4" fill="${item.dot}"/><text x="32" y="24" font-size="12"><tspan font-weight="600" fill="${secondary}">${item.name}</tspan><tspan dx="6" fill="${muted}">${item.cards.length}</tspan></text>
+      ${cards}
+    </g>`;
   }).join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 ${128 + width + 4} ${248 + height + 4}" width="${128 + width + 4}" height="${248 + height + 4}" font-family="Inter, 'Inter Variable', system-ui, sans-serif" aria-hidden="true">${threads}${cards}</svg>`;
+  const width = lanes.length * laneWidth + (lanes.length - 1) * 12;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 ${width + 4} ${laneHeight + 4}" width="${width + 4}" height="${laneHeight + 4}" font-family="Inter, 'Inter Variable', system-ui, sans-serif" aria-hidden="true">${drawn}</svg>`;
 }
 
 export function socialCardHtml({ width, height, fontData, monoData, theme = "dark" }) {
   const dark = theme === "dark";
-  const logo = logoSvg(dark ? { mark: brand.lilac, word: "#FAFAFA" } : {}).replace(/ width="[^"]*" height="[^"]*"/, ' height="46"');
+  const logo = logoSvg(dark ? { mark: brand.sky, word: "#F7F8F8" } : {}).replace(/ width="[^"]*" height="[^"]*"/, ' height="46"');
   return `<!doctype html><meta charset="utf-8"><style>
 @font-face { font-family: Inter; src: url(data:font/woff2;base64,${fontData}) format("woff2"); font-weight: 100 900; }
 @font-face { font-family: "JetBrains Mono"; src: url(data:font/woff2;base64,${monoData}) format("woff2"); font-weight: 100 800; }
 * { box-sizing: border-box; margin: 0; }
 html, body { width: ${width}px; height: ${height}px; }
-body { font-family: Inter, system-ui, sans-serif; background: ${dark ? night.page : "#FFFFFF"}; color: ${dark ? "#F3F4F6" : ink[950]}; display: flex; align-items: stretch; padding: 68px 0 64px 76px; overflow: hidden; -webkit-font-smoothing: antialiased; position: relative; }
-.copy { display: flex; flex-direction: column; justify-content: space-between; width: 600px; flex: none; position: relative; z-index: 1; }
-h1 { font-size: 62px; line-height: 1.06; letter-spacing: -0.038em; font-weight: 650; font-variation-settings: "opsz" 32; margin-bottom: 22px; }
-p { font-size: 23px; line-height: 1.42; letter-spacing: -0.012em; color: ${dark ? ink[400] : ink[600]}; max-width: 520px; }
-small { font-size: 16px; color: ${dark ? "#8B8B96" : "#64646D"}; letter-spacing: 0.01em; }
-.art { position: absolute; right: 56px; top: 50%; transform: translateY(-50%); }
-.glow { position: absolute; right: -180px; top: -220px; width: 900px; height: 900px; background: radial-gradient(closest-side, ${dark ? "rgba(112,80,217,0.20)" : "rgba(112,80,217,0.10)"}, transparent); }
+body { font-family: Inter, system-ui, sans-serif; background: ${dark ? night.page : "#FFFFFF"}; color: ${dark ? "#F7F8F8" : ink[1000]}; display: flex; align-items: stretch; padding: 68px 0 64px 76px; overflow: hidden; -webkit-font-smoothing: antialiased; position: relative; }
+.copy { display: flex; flex-direction: column; justify-content: space-between; width: 560px; flex: none; position: relative; z-index: 1; }
+h1 { font-size: 60px; line-height: 1.06; letter-spacing: -0.035em; font-weight: 650; font-variation-settings: "opsz" 32; margin-bottom: 22px; }
+p { font-size: 23px; line-height: 1.42; letter-spacing: -0.012em; color: ${dark ? "#C2C7D0" : ink[800]}; max-width: 500px; }
+small { font-size: 16px; color: ${dark ? "#8A8F98" : ink[700]}; letter-spacing: 0.01em; }
+.art { position: absolute; right: 60px; top: 50%; transform: translateY(-50%); }
+.rule { position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: ${blue[700]}; }
 </style>
-<div class="glow"></div>
+<div class="rule"></div>
 <div class="copy">
   <div>${logo}</div>
   <div><h1>Great work starts with a clear thread.</h1><p>The small, self-hosted issue tracker for projects, conversations and progress.</p></div>
   <small>github.com/ricsam/threadline</small>
 </div>
-<div class="art">${threadIllustration({ theme })}</div>`;
+<div class="art">${boardIllustration({ theme })}</div>`;
 }

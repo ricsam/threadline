@@ -1,20 +1,39 @@
 .people-selection { display: grid; gap: 12px; min-width: 0; }
-.people-selection > label { display: grid; gap: 6px; }
-.people-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--border); }
-.people-row > label { flex: 1; min-width: 0; align-items: flex-start; }
-.people-row small { display: block; margin-top: 4px; color: var(--text-muted); }
+.people-selection > label { display: grid; gap: 4px; }
+.people-selection > label > input { margin-top: 0; }
+/* A person: checkbox, avatar, name over email and details, then the link to their page. */.people-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 0; border-top: 1px solid var(--border-subtle); }
+.people-row > label { flex: 1; min-width: 0; gap: 12px; }
+.people-row > label > span { min-width: 0; }
+.people-row strong { display: block; font: var(--font-ui); color: var(--text-primary); }
+.people-row small { display: block; font: var(--font-body-small); color: var(--text-muted); }
 .people-row span, .people-row a, .access-profile, .access-choices label { overflow-wrap: anywhere; }
-.people-row a { flex-shrink: 0; }
-.access-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.people-row a { flex-shrink: 0; font: var(--font-ui); }
+.access-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.access-toolbar > span { margin-left: 4px; font: var(--font-body-small); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+/* The administration page's shortcuts sit between the heading and the panels. */
+.page-heading + .access-toolbar { margin-bottom: 24px; }
 .access-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.access-fields label { display: grid; gap: 8px; }
+.access-fields label { display: grid; gap: 4px; }
+.access-fields label > select { margin-top: 0; }
 .bulk-access fieldset, .access-choices { min-width: 0; }
-.access-choices { display: grid; gap: 12px; max-height: 350px; overflow: auto; padding: 12px 0; }
-.access-choices legend { font-weight: 600; }
-.bulk-access select, .bulk-access input, .people-selection input[type=search] { width: 100%; min-width: 0; }
-.bulk-access input[type=checkbox], .people-selection input[type=checkbox] { width: auto; flex-shrink: 0; }
-.access-profile-projects { display: grid; gap: 8px; padding-left: 20px; }
-.access-profile summary { cursor: pointer; font-weight: 600; }
+/* A scrolling list of checkboxes under its legend. */
+.access-choices { display: grid; grid-auto-rows: max-content; gap: 8px; max-height: 350px; overflow: auto; padding: 0 0 4px; }
+.access-choices > label:not(.checkbox-label) { display: grid; gap: 4px; }
+.access-choices > label:not(.checkbox-label) > input { margin-top: 0; }
+.bulk-access select, .bulk-access input:not([type=checkbox]), .people-selection input[type=search] { width: 100%; min-width: 0; }
+/* A user's profile: account facts, then one disclosure for each workspace. */
+.access-profile > dl { display: grid; grid-template-columns: minmax(100px, 200px) minmax(0, 1fr); gap: 8px 16px; margin: 16px 0 0; font: var(--font-body); }
+.access-profile > dl dt { color: var(--text-secondary); }
+.access-profile > dl dd { margin: 0; color: var(--text-primary); }
+.access-profile > dl + p { margin-top: 16px; }
+details.access-profile { padding: 12px 0; border-top: 1px solid var(--border-subtle); }
+h2 + details.access-profile, p + details.access-profile { margin-top: 16px; }
+.access-profile summary { cursor: pointer; font: var(--font-ui); color: var(--text-primary); }
+details.access-profile > p { margin-top: 8px; }
+.access-profile-projects { display: grid; gap: 8px; margin: 12px 0 0; padding: 0 0 0 16px; list-style: none; }
+.access-profile-projects li { font: var(--font-body); color: var(--text-secondary); }
+.access-profile-projects strong { margin-right: 8px; font-weight: 500; color: var(--text-primary); }
+.access-profile-projects small { display: block; color: var(--text-muted); }
 @media (max-width: 640px) {
   .access-fields { grid-template-columns: minmax(0, 1fr); }
   .people-row { align-items: flex-start; flex-wrap: wrap; }

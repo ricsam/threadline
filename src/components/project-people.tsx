@@ -28,7 +28,7 @@ export function ProjectPeople({ project }: { project: Project }) {
   }
   return <>
     <section className="workspace-card"><h2>Project people</h2><p className="muted">Select workspace members to grant, change, or remove access to {project.name}. Members with no access are included so you can add them to this project. The project's owner and editors keep Full access whatever their permissions here say; change their roles under Owner and editors.</p>
-      <p><Link to={workspacePath(workspace!.slug, "/settings")}>Add or invite users to the workspace</Link></p>
+      <p><Link className="link" to={workspacePath(workspace!.slug, "/settings")}>Add or invite users to the workspace</Link></p>
       <ErrorNotice error={error} />{!members && (error ? <Button onClick={() => setAttempt(value => value + 1)}>Retry members</Button> : <Loading />)}
       {members && <PeopleSelection users={members} selected={selected} onChange={setSelected} isSelectable={id => !!workspace?.canAdminister || members.find(member => member.id === id)?.role !== "admin"} renderDetails={id => {
         const member = members.find(item => item.id === id)!;

@@ -7,6 +7,7 @@ import { ViewPermissionFields, emptyViewPermissions, viewPermissionsLabel } from
 import { permissionLabel } from "../../shared/access";
 import { api, message } from "../lib/api";
 import { useSettingsNavigationGuard } from "../lib/use-settings-navigation-guard";
+import { Avatar } from "./ui/avatar";
 import { Button, ErrorNotice } from "./ui/primitives";
 import "./bulk-access.css";
 
@@ -44,8 +45,9 @@ export function PeopleSelection({ users, selected, onChange, profileBase, profil
     {visible.map(user => <div className="people-row" key={user.id}>
       <label className="checkbox-label"><input type="checkbox" aria-label={itemLabel(user)} checked={selected.includes(user.id)} disabled={!isSelectable(user.id) || (selected.length >= limit && !selected.includes(user.id))}
         onChange={event => onChange(event.target.checked ? [...selected, user.id] : selected.filter(id => id !== user.id))} />
+        <Avatar name={user.name} id={user.id} />
         <span><strong>{user.name}</strong><small>{user.email}</small>{renderDetails && <small>{renderDetails(user.id)}</small>}</span></label>
-      {profileBase && <Link to={`${profileBase}/${encodeURIComponent(user.id)}`}>{profileLabel}<span className="sr-only"> for {user.name}</span></Link>}
+      {profileBase && <Link className="link" to={`${profileBase}/${encodeURIComponent(user.id)}`}>{profileLabel}<span className="sr-only"> for {user.name}</span></Link>}
     </div>)}
     {!visible.length && <p className="muted">No matching people.</p>}
   </div>;
@@ -150,7 +152,7 @@ export function BulkAccessEditor({ userIds, workspaces, endpoint, allowAdd = fal
         <p className="muted">Choose None to remove project access; inheritance can grant access again. Project overrides replace the workspace default. Owner and administrator access cannot be restricted by overrides. Archived projects remain read-only.</p>
       </>}
       <p className="muted">Limit: 100 people, 100 workspaces, 1,000 membership pairs per change. Update/remove requires every selected membership to exist.</p>
-      <div className="form-actions"><Button type="button" variant="secondary" onClick={reset} disabled={!dirty}>Discard changes</Button><Button disabled={!valid}>{busy ? "Saving…" : "Review and apply changes"}</Button></div>
+      <div className="form-actions"><Button disabled={!valid}>{busy ? "Saving…" : "Review and apply changes"}</Button><Button type="button" variant="secondary" onClick={reset} disabled={!dirty}>Discard changes</Button></div>
     </fieldset></form>
   </section>;
 }

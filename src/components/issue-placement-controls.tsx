@@ -164,11 +164,12 @@ export function IssuePlacementControls({ issue, board: knownBoard, disabled = fa
 
   return <div className="issue-placement-controls" aria-busy={busy}>
     <div className="issue-placement-pickers">
+      <div className="issue-field"><span className="issue-field-label">Project</span>
       <Popover.Root open={projectOpen} onOpenChange={(open) => !submitting.current && setProjectOpen(open)}>
         <Popover.Trigger asChild>
           <button type="button" className="issue-placement-trigger" aria-label="Change project" disabled={locked} title={readOnly ? "This project is read-only" : project?.name || "No project"}>
-            <FolderKanban size={12} strokeWidth={1.85} className="placement-icon" aria-hidden="true" />
-            <span>{project?.name || (issue.projectId ? "Project unavailable" : "No project")}</span><ChevronDown size={11} className="placement-chevron" aria-hidden="true" />
+            <FolderKanban size={14} strokeWidth={1.85} className="placement-icon" aria-hidden="true" />
+            <span>{project?.name || (issue.projectId ? "Project unavailable" : "No project")}</span><ChevronDown size={14} className="placement-chevron" aria-hidden="true" />
           </button>
         </Popover.Trigger>
         <Popover.Portal><Popover.Content className="issue-placement-popover" align="start" sideOffset={6} collisionPadding={12} aria-label="Choose project">
@@ -181,12 +182,13 @@ export function IssuePlacementControls({ issue, board: knownBoard, disabled = fa
             ]} />
           <p>Choosing a project immediately removes placement on the previous project’s board. It does not add the issue to the new board. Unsaved drafts are preserved.</p>
         </Popover.Content></Popover.Portal>
-      </Popover.Root>
+      </Popover.Root></div>
+      <div className="issue-field"><span className="issue-field-label">Board lane</span>
       {issue.state === "draft" ? <span className="muted">Publish before adding to a board.</span> : <Popover.Root open={laneOpen} onOpenChange={(open) => !submitting.current && setLaneOpen(open)}>
         <Popover.Trigger asChild>
           <button type="button" className="issue-placement-trigger" aria-label="Change project board lane" disabled={locked || !project} title={!project ? "Choose a project first" : readOnly ? "This project is read-only" : `Lane: ${laneLabel}`}>
-            <Columns3 size={12} strokeWidth={1.85} className="placement-icon" aria-hidden="true" />
-            <span>{loading ? "Loading…" : loadError ? "Unavailable" : card ? laneLabel : "No lane"}</span><ChevronDown size={11} className="placement-chevron" aria-hidden="true" />
+            <Columns3 size={14} strokeWidth={1.85} className="placement-icon" aria-hidden="true" />
+            <span>{loading ? "Loading…" : loadError ? "Unavailable" : card ? laneLabel : "No lane"}</span><ChevronDown size={14} className="placement-chevron" aria-hidden="true" />
           </button>
         </Popover.Trigger>
         <Popover.Portal><Popover.Content className="issue-placement-popover" align="start" sideOffset={6} collisionPadding={12} aria-label="Choose project board lane">
@@ -205,7 +207,7 @@ export function IssuePlacementControls({ issue, board: knownBoard, disabled = fa
           </>}
           {(loadError || error || (board && !lanes.length)) && <Button type="button" variant="secondary" disabled={locked || loading} onClick={() => { forceReload.current = true; setRetry((value) => value + 1); }}>Retry loading project board lanes</Button>}
         </Popover.Content></Popover.Portal>
-      </Popover.Root>}
+      </Popover.Root>}</div>
     </div>
     <ErrorNotice error={error} />
     {warning && <p className="issue-placement-warning" role="status">{warning}</p>}

@@ -32,7 +32,7 @@ export function Markdown({ children, mentionUsers = noUsers }: { children: strin
       typeof src === "string" && safeImageUrl(src) ? (
         <img src={src} alt={alt || "Attachment"} loading="lazy" />
       ) : (
-        <span className="text-muted-foreground">
+        <span className="muted">
           [External image omitted: {alt || "image"}]
         </span>
       ),

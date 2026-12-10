@@ -1,4 +1,4 @@
-// Threadline brand marks, lockups and thread motif.
+// Threadline brand marks and lockups.
 // Geometry and outlined wordmark come from brand/src/logo.mjs and brand/src/wordmark.json
 // (duplicated here so the app builds without brand/, which is excluded from Docker builds).
 
@@ -26,7 +26,7 @@ export function ThreadlineMark({ size = 20, className }: { size?: number; classN
 }
 
 /**
- * The Threadline app icon: Thread Violet tile with white line/thread and lilac knot.
+ * The Threadline app icon: a brand-blue tile with a white line and thread and a light-blue knot.
  * Below 48 px, enlarges the mark by 1.125× (matching favicon.svg) to stay crisp at small sizes.
  */
 export function ThreadlineIcon({ size = 22, className }: { size?: number; className?: string }) {
@@ -40,7 +40,7 @@ export function ThreadlineIcon({ size = 22, className }: { size?: number; classN
       className={className}
       aria-hidden="true"
     >
-      <rect width={64} height={64} rx={14} fill="var(--accent-solid)" />
+      <rect width={64} height={64} rx={14} fill="var(--brand-mark)" />
       <g transform={transform}>
         <path d={LINE_PATH} stroke="#FFFFFF" strokeWidth={6} strokeLinecap="round" />
         <path d={THREAD_PATH} stroke="#FFFFFF" strokeWidth={6} strokeLinecap="round" />
@@ -52,7 +52,7 @@ export function ThreadlineIcon({ size = 22, className }: { size?: number; classN
 
 /**
  * Full horizontal logo lockup (mark + outlined Inter Display wordmark).
- * Adapts to light and dark themes via --accent and --brand-wordmark.
+ * Adapts to light and dark themes via --brand-line and --brand-wordmark.
  */
 export function ThreadlineLogo({ height = 26, className }: { height?: number; className?: string }) {
   const width = Math.round(((231 / 36) * height) * 10) / 10;
@@ -66,9 +66,9 @@ export function ThreadlineLogo({ height = 26, className }: { height?: number; cl
         aria-hidden="true"
       >
         <g transform="translate(-6 -6)">
-          <path d={LINE_PATH} stroke="var(--accent)" strokeWidth={6} strokeLinecap="round" />
-          <path d={THREAD_PATH} stroke="var(--accent)" strokeWidth={6} strokeLinecap="round" />
-          <circle cx={36} cy={36} r={6} fill="var(--accent)" />
+          <path d={LINE_PATH} stroke="var(--brand-line)" strokeWidth={6} strokeLinecap="round" />
+          <path d={THREAD_PATH} stroke="var(--brand-line)" strokeWidth={6} strokeLinecap="round" />
+          <circle cx={36} cy={36} r={6} fill="var(--brand-line)" />
         </g>
         <path
           transform="translate(47.13 32.4) scale(0.039585)"
@@ -78,32 +78,5 @@ export function ThreadlineLogo({ height = 26, className }: { height?: number; cl
       </svg>
       <span className="sr-only">Threadline</span>
     </span>
-  );
-}
-
-/**
- * Sign-in thread motif: straight runs, quarter-circle turns, round caps, solid knots for settled
- * threads and a dotted run with an open knot for planned work.
- */
-export function ThreadlineStoryMotif({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 280 96"
-      width={280}
-      height={96}
-      fill="none"
-      className={className}
-      aria-hidden="true"
-    >
-      <g stroke="var(--accent)" strokeWidth={4} strokeLinecap="round">
-        <path d="M6 14H172" />
-        <path d="M42 14V36A14 14 0 0 0 56 50H154" />
-        <path d="M42 36V68A14 14 0 0 0 56 82H112" />
-        <path d="M188 14H240" strokeDasharray="0.1 11" strokeOpacity={0.42} />
-      </g>
-      <circle cx={158} cy={50} r={6} fill="var(--accent)" />
-      <circle cx={116} cy={82} r={6} fill="var(--accent)" />
-      <circle cx={254} cy={14} r={6} stroke="var(--accent)" strokeWidth={3.5} strokeOpacity={0.42} />
-    </svg>
   );
 }

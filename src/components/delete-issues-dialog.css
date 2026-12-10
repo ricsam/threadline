@@ -1,13 +1,12 @@
-.delete-issues-dialog .form-stack { margin-top: 18px; gap: 14px; }
-.delete-issues-title { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+.delete-issues-dialog .form-stack { gap: 12px; }
+.delete-issues-title { margin: 0; font: var(--font-ui); overflow-wrap: anywhere; }
 .delete-issues-list {
-  margin: 0; padding: 8px 12px; list-style: none; max-height: min(280px, 40dvh); overflow: auto;
-  border: 1px solid var(--border); border-radius: 8px; font-size: 13px;
+  margin: 0; padding: 0; list-style: none; max-height: min(280px, 40dvh); overflow: auto; font: var(--font-body);
 }
-.delete-issues-list li { padding: 5px 0; overflow-wrap: anywhere; }
-.delete-issues-list li + li { border-top: 1px solid var(--border); }
+.delete-issues-list li { padding: 6px 0; overflow-wrap: anywhere; }
+.delete-issues-list li + li { border-top: 1px solid var(--border-subtle); }
 .delete-issues-warning {
-  margin: 0; padding: 10px 12px; border-radius: 6px; font-size: 12px;
+  margin: 0; padding: 8px 12px; border-radius: var(--radius-sm); font: var(--font-body-small);
   color: var(--status-warning); background: var(--status-warning-surface);
 }
 .delete-issues-dialog .form-actions { flex-wrap: wrap; }

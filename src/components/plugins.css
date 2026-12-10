@@ -1,14 +1,19 @@
-.plugin-settings { margin-top: 2rem; }
-.plugin-settings > .settings-card { margin-top: 1rem; }
-.github-pull-requests { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); }
-.github-pull-requests h3 { margin-top: 1rem; }
-.github-pull-requests p { overflow-wrap: anywhere; }
-.plugin-project-table { border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
-.plugin-members { display: grid; gap: .75rem; min-width: 0; margin-bottom: 16px; border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
-.plugin-members legend { font-weight: 600; }
+.plugin-settings { margin-top: 32px; }
+.plugin-settings > h2 { font: var(--font-heading-medium); letter-spacing: -0.008em; }
+.plugin-settings > p { margin-top: 4px; font: var(--font-body); color: var(--text-secondary); }
+.plugin-settings > .settings-card { margin-top: 16px; }
+/* How a plugin links and closes issues: a short explanation under its settings. */
+.github-pull-requests { display: grid; gap: 8px; justify-items: start; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); }
+.github-pull-requests p { max-width: 76ch; overflow-wrap: anywhere; }
+.github-pull-requests code { padding: 2px 4px; border-radius: var(--radius-sm); background: var(--fill-neutral); font: 12px/16px var(--font-mono); color: var(--text-primary); }
+.github-pull-requests .btn { margin-top: 8px; }
+/* Groups inside a plugin's panel: a legend and its rows, without a box of their own. */
+.plugin-project-table { display: grid; gap: 12px; justify-items: start; min-width: 0; margin: 16px 0; }
+.plugin-project-table > .plugin-project-row { justify-self: stretch; }
+.plugin-members { display: grid; gap: 8px; min-width: 0; margin-bottom: 16px; }
 .plugin-members > label, .plugin-members > small { margin-bottom: 0; }
 .plugin-members > p { margin: 0; overflow-wrap: anywhere; }
-.plugin-project-row { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-bottom: 1rem; }
+.plugin-project-row { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
 .plugin-project-row label { flex: 1 1 180px; min-width: 0; }
 .plugin-project-row input, .plugin-project-row select { width: 100%; }
 
@@ -23,24 +28,23 @@
 .plugin-issue-actions .btn {
   min-height: 24px;
   height: 24px;
-  padding: 0 7px;
-  gap: 5px;
-  border-radius: 5px;
-  font-size: 11.5px;
-  font-weight: 500;
+  padding: 0 8px;
+  gap: 4px;
+  border-radius: var(--radius-sm);
+  font: 500 12px/16px var(--font-sans);
   color: var(--text-secondary);
 }
 .plugin-issue-actions .btn:hover:not(:disabled) {
   color: var(--text-primary);
-  background: var(--surface-hover);
+  background: var(--fill-neutral);
 }
 
-/* Calm Linear + shadcn external links: subtle neutral surface + hairline border.
- * Semantic tone is carried strictly by icons and quiet status text — never neon boxes. */
+/* External links are neutral chips, like tags. Tone is carried by the icon and by quiet
+ * status text, never by a coloured box. */
 .external-links {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
   min-width: 0;
   margin: 0;
 }
@@ -50,24 +54,21 @@
   gap: 6px;
   min-width: 0;
   max-width: 100%;
-  padding: 5px 9px;
-  border-radius: 6px;
-  font-size: 12px;
-  line-height: 1.4;
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  font: var(--font-body-small);
+  background: var(--fill-neutral);
   color: var(--text-secondary);
   text-decoration: none;
-  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  transition: background-color 120ms ease, color 120ms ease;
 }
 .external-link:hover {
-  background: var(--surface-hover);
-  border-color: var(--border-strong);
+  background: var(--fill-neutral-hover);
   color: var(--text-primary);
   text-decoration: none;
 }
 
-/* Tones apply cleanly ONLY to semantic indicators (icons / status labels), not loud box borders! */
+/* Tones colour only the indicators: icons and status labels. */
 .external-link.tone-neutral > svg,
 .r5d-activity.tone-neutral .r5d-activity-link > svg { color: var(--status-neutral-dot); }
 .external-link.tone-info > svg,
@@ -79,7 +80,7 @@
 .external-link.tone-danger > svg,
 .r5d-activity.tone-danger .r5d-activity-link > svg { color: var(--status-danger-dot); }
 
-/* Dropdown status pills still get subtle tinted badge surfaces */
+/* Status in a menu row is a lozenge. */
 .r5d-session-status.tone-neutral, .pull-request-menu-status.tone-neutral { color: var(--status-neutral); background: var(--status-neutral-surface); }
 .r5d-session-status.tone-info, .pull-request-menu-status.tone-info { color: var(--status-info); background: var(--status-info-surface); }
 .r5d-session-status.tone-success, .pull-request-menu-status.tone-success { color: var(--status-success); background: var(--status-success-surface); }
@@ -91,20 +92,15 @@
   flex-direction: row;
   flex-wrap: wrap;
   align-items: center;
-  gap: 5px;
-  margin: 6px 0 0;
+  gap: 4px;
+  margin: 8px 0 0;
 }
 .external-links-compact .external-link {
   padding: 2px 6px;
-  border-radius: 5px;
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 1.4;
   gap: 4px;
 }
 /* Badge links stay siblings of the card link, with the same content inset. */
-.board-card:has(> .external-links) > .issue-link { padding-bottom: 6px; }
-.board-card > .external-links { margin: 2px 12px 10px; }
+.board-card > .external-links { position: relative; z-index: 1; margin: 8px 12px 0; }
 /* Keep badges clickable above the table row's stretched issue link. */
 .issue-row .external-link, .issue-row .r5d-activity { position: relative; z-index: 2; }
 
@@ -113,22 +109,18 @@
   align-items: stretch;
   min-width: 0;
   max-width: 100%;
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  font-size: 12px;
+  background: var(--fill-neutral);
+  border-radius: var(--radius-sm);
+  font: var(--font-body-small);
   color: var(--text-secondary);
-  transition: background-color 120ms ease, border-color 120ms ease;
-}
-.r5d-activity:hover {
-  border-color: var(--border-strong);
+  transition: background-color 120ms ease;
 }
 .r5d-activity .external-link {
   flex: 1;
   border: 0;
   background: transparent;
   color: inherit;
-  border-radius: 5px 0 0 5px;
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
 }
 .r5d-activity-link {
   display: inline-flex;
@@ -152,14 +144,12 @@
 .r5d-activity-status {
   flex: none;
   white-space: nowrap;
-  color: var(--text-muted);
 }
 .r5d-activity-detail-status {
   margin-left: auto;
   flex: none;
   white-space: nowrap;
-  font-size: 11px;
-  font-weight: 500;
+  font: 500 12px/16px var(--font-sans);
 }
 .r5d-activity.tone-success .r5d-activity-detail-status { color: var(--status-success); }
 .r5d-activity.tone-warning .r5d-activity-detail-status { color: var(--status-warning); }
@@ -173,29 +163,23 @@
   gap: 2px;
   flex: none;
   padding: 0 6px;
-  color: var(--text-muted);
+  color: inherit;
   background: transparent;
   border: 0;
   border-left: 1px solid var(--border);
-  border-radius: 0 5px 5px 0;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font: var(--font-body-small);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
 .r5d-sessions-trigger:hover, .r5d-sessions-trigger[data-state="open"] {
-  background: var(--surface-hover);
+  background: var(--fill-neutral-hover);
   color: var(--text-primary);
 }
 .r5d-sessions-trigger:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
-.external-links-compact .r5d-activity {
-  border-radius: 5px;
-  font-size: 11px;
-  line-height: 1.4;
-}
 .external-links-compact .r5d-activity .external-link {
-  padding: 2px 5px 2px 6px;
+  padding: 2px 4px 2px 6px;
   gap: 4px;
 }
 .external-links-compact .r5d-sessions-trigger {
@@ -205,10 +189,10 @@
 .r5d-sessions-menu { width: 380px; }
 .r5d-session-item { justify-content: space-between; color: inherit; text-decoration: none; }
 .r5d-session-title { min-width: 0; overflow-wrap: anywhere; }
-.r5d-session-title small, .r5d-manual-links small { display: block; color: var(--text-muted); margin-top: .2rem; }
-.r5d-session-status { padding: .15rem .35rem; border-radius: 4px; font-size: 11px; flex: none; font-weight: 500; }
+.r5d-session-title small, .r5d-manual-links small { display: block; color: var(--text-muted); margin-top: 2px; }
+.r5d-session-status { flex: none; padding: 2px 6px; border-radius: var(--radius-sm); font: 600 12px/16px var(--font-sans); }
 
-/* Pull requests: a semantic state icon + crisp mono #number + truncated title in detail rows */
+/* Pull requests: a state icon, the #number and the truncated title in detail rows */
 .pull-request-link, .pull-request-group {
   display: inline-flex;
   align-items: center;
@@ -217,9 +201,7 @@
 .pull-request-link > svg, .pull-request-group > svg { flex: none; }
 .pull-request-label {
   white-space: nowrap;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
+  font: 500 12px/16px var(--font-sans);
   font-variant-numeric: tabular-nums;
   color: var(--text-primary);
 }
@@ -233,13 +215,12 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--text-primary);
-  font-weight: 450;
+  font-weight: 400;
 }
 .pull-request-status-label {
   flex: none;
   margin-left: auto;
-  font-size: 11px;
-  font-weight: 500;
+  font: 500 12px/16px var(--font-sans);
   color: var(--text-muted);
 }
 .pull-request-link.tone-info .pull-request-status-label { color: var(--status-info); }
@@ -248,8 +229,7 @@
 
 .pull-request-group:hover, .pull-request-group[data-state="open"] {
   text-decoration: none;
-  background: var(--surface-hover);
-  border-color: var(--border-strong);
+  background: var(--fill-neutral-hover);
 }
 .pull-request-group:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .pull-request-menu { width: 380px; }
@@ -257,16 +237,16 @@
 .pull-request-menu-item { color: inherit; text-decoration: none; }
 .pull-request-menu-title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .pull-request-menu-title .pull-request-label { font-weight: 600; color: var(--text-primary); }
-.pull-request-menu-status { flex: none; padding: .15rem .35rem; border-radius: 4px; font-size: 11px; font-weight: 500; }
+.pull-request-menu-status { flex: none; padding: 2px 6px; border-radius: var(--radius-sm); font: 600 12px/16px var(--font-sans); }
 
-.r5d-link-form { display: grid; gap: .5rem; margin-top: 1rem; }
+.r5d-link-form { display: grid; gap: 8px; margin-top: 16px; }
 .r5d-link-form input { width: 100%; min-width: 0; }
-.r5d-link-form p { margin: 0; font-size: .85rem; }
+.r5d-link-form p { margin: 0; font: var(--font-body-small); }
 .r5d-link-form .btn { justify-self: start; }
 .r5d-manual-links { padding: 0; list-style: none; max-height: 35vh; overflow-y: auto; }
-.r5d-manual-links li { display: flex; align-items: start; gap: .5rem; border-top: 1px solid var(--border); padding: .75rem 0; }
+.r5d-manual-links li { display: flex; align-items: start; gap: 8px; border-top: 1px solid var(--border-subtle); padding: 12px 0; }
 .r5d-manual-links li > div { min-width: 0; flex: 1; overflow-wrap: anywhere; }
-.r5d-manual-url { display: block; font-size: .75rem; overflow-wrap: anywhere; color: var(--text-muted); margin-top: .25rem; }
+.r5d-manual-url { display: block; font: var(--font-body-small); overflow-wrap: anywhere; color: var(--text-muted); margin-top: 4px; }
 
 @media (max-width: 600px) {
   .r5d-activity-title, .pull-request-title { max-width: 48vw; }

@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Archive, ArrowDown, ArrowUp, ArrowUpDown, ArrowUpRight, FolderKanban, LayoutGrid, Plus, Search, SearchX, Table2 } from "lucide-react";
+import { Archive, ArrowDown, ArrowUp, ArrowUpDown, FolderKanban, LayoutGrid, Plus, Search, SearchX, Table2 } from "lucide-react";
 import type { Project } from "../../shared/types";
 import { permissionLabel } from "../../shared/access";
 import { api, message } from "../lib/api";
@@ -11,6 +11,7 @@ import {
   defaultProjectSort, filterAndSortProjects, formatProjectSort, nextProjectSort, parseProjectShow, parseProjectSort,
   projectOwners, projectSortOptions, type ProjectShowFilter, type ProjectSort, type ProjectSortKey, type ProjectsLayout,
 } from "../lib/project-list";
+import { avatarTone } from "../components/ui/avatar";
 import { Button, ErrorNotice, Modal } from "../components/ui/primitives";
 import { PinProjectButton } from "../components/pinned-projects";
 import { ProjectAccessSummary } from "../components/project-access";
@@ -29,14 +30,14 @@ function ProjectDate({ value }: { value: string | null }) {
   return <time dateTime={value} title={date.toLocaleString()}>{date.toLocaleDateString()}</time>;
 }
 
-function ProjectCard({ project, tone }: { project: Project; tone: number }) {
+function ProjectCard({ project }: { project: Project }) {
   return <div className="project-card-wrapper">
     <Link to={projectPath(project)} className={`project-card${project.archivedAt ? " is-archived" : ""}`}>
       <div className="card-top">
-        <span className={`project-icon tone-${tone}`}>
-          {project.archivedAt ? <Archive size={21} /> : <FolderKanban size={21} />}
+        <span className="project-icon" data-tone={avatarTone(project.id)}>
+          {project.archivedAt ? <Archive size={18} /> : <FolderKanban size={18} />}
         </span>
-        {project.archivedAt ? <span className="tag">Archived</span> : <ArrowUpRight size={18} className="muted" />}
+        {project.archivedAt && <span className="tag">Archived</span>}
       </div>
       <h2>{project.name}</h2>
       <p className="project-description">{project.description || "A fresh space for your team’s next idea."}</p>
@@ -50,8 +51,8 @@ function ProjectCard({ project, tone }: { project: Project; tone: number }) {
   </div>;
 }
 
-function ProjectTable({ projects, tones, sort, archivedView, onSort }: {
-  projects: Project[]; tones: Map<string, number>; sort: ProjectSort; archivedView: boolean; onSort: (key: ProjectSortKey) => void;
+function ProjectTable({ projects, sort, archivedView, onSort }: {
+  projects: Project[]; sort: ProjectSort; archivedView: boolean; onSort: (key: ProjectSortKey) => void;
 }) {
   const heading = (key: ProjectSortKey, label: string, className?: string) => <th scope="col" className={className}
     aria-sort={sort.key === key ? (sort.direction === "asc" ? "ascending" : "descending") : "none"}>
@@ -81,7 +82,7 @@ function ProjectTable({ projects, tones, sort, archivedView, onSort }: {
       <tbody>{projects.map(project => <tr key={project.id} className={`project-row${project.archivedAt ? " is-archived" : ""}`}>
         <td>
           <div className="project-row-name">
-            <span className={`project-icon tone-${tones.get(project.id) ?? 0}`} aria-hidden="true">
+            <span className="project-icon" data-tone={avatarTone(project.id)} aria-hidden="true">
               {project.archivedAt ? <Archive size={15} /> : <FolderKanban size={15} />}
             </span>
             <div>
@@ -130,8 +131,6 @@ export function ProjectsPage() {
   const archived = projects.filter((p) => p.archivedAt);
   const shown = archivedView ? archived : active;
   const visible = useMemo(() => filterAndSortProjects(shown, { search, owner, show, sort }, pinnedIds), [shown, search, owner, show, sort, pinnedIds]);
-  // Icon colours follow a project's place in the workspace, not its place in the filtered list.
-  const tones = useMemo(() => new Map(projects.map((p, i) => [p.id, i % 3])), [projects]);
   const owners = projectOwners(projects, user.id);
   if (owner && owner !== "none" && !owners.some(o => o.id === owner)) owners.push({ id: owner, name: "Unknown owner" });
   const filtering = !!search.trim() || !!owner || show !== "all";
@@ -250,8 +249,8 @@ export function ProjectsPage() {
       )}
       {visible.length ? (
         layout === "table"
-          ? <ProjectTable projects={visible} tones={tones} sort={sort} archivedView={archivedView} onSort={(key) => changeSort(nextProjectSort(sort, key))} />
-          : <div className="project-grid">{visible.map((p) => <ProjectCard key={p.id} project={p} tone={tones.get(p.id) ?? 0} />)}</div>
+          ? <ProjectTable projects={visible} sort={sort} archivedView={archivedView} onSort={(key) => changeSort(nextProjectSort(sort, key))} />
+          : <div className="project-grid">{visible.map((p) => <ProjectCard key={p.id} project={p} />)}</div>
       ) : shown.length ? (
         <section className="empty-state compact">
           <SearchX size={32} />

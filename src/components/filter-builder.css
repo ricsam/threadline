@@ -2,7 +2,7 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px 8px;
+  gap: 8px;
   min-width: 0;
   padding: 0;
 }
@@ -12,19 +12,17 @@
   flex-wrap: wrap;
   gap: 8px;
   margin-left: auto;
-  font-size: 11.5px;
+  font: var(--font-body-small);
 }
 .filter-extra-actions .btn {
-  min-height: 24px;
-  height: 24px;
+  min-height: var(--control-height-compact);
+  height: var(--control-height-compact);
   padding: 0 8px;
-  font-size: 11.5px;
-  border-radius: 5px;
+  font: 500 12px/16px var(--font-sans);
 }
 .table-filters {
   min-width: 0;
-  padding: 6px 16px;
-  border-bottom: 1px solid var(--border);
+  padding: 8px 24px;
   background: var(--surface-page);
 }
 .board-filters {
@@ -35,7 +33,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
 }
 .table-filters .filter-builder {
@@ -46,12 +44,11 @@
   align-items: stretch;
   max-width: 100%;
   min-width: 0;
-  height: 24px;
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  background: var(--surface-panel);
+  height: var(--control-height-compact);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--fill-neutral);
   color: var(--text-primary);
-  box-shadow: 0 1px 1px var(--shadow-soft);
 }
 .filter-chip button {
   border: 0;
@@ -61,29 +58,26 @@
 }
 .filter-chip-edit {
   min-width: 0;
-  padding: 0 8px;
+  padding: 0 4px 0 8px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   max-width: 300px;
   text-align: left;
-  font-size: 11.5px;
-  font-weight: 500;
-  line-height: 22px;
-  border-radius: 4px 0 0 4px;
+  font: 500 12px/24px var(--font-sans);
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
 }
 .filter-chip-remove {
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 22px;
-  color: var(--text-muted);
-  border-left: 1px solid var(--border-subtle);
-  border-radius: 0 4px 4px 0;
+  width: 24px;
+  color: var(--text-secondary);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
 .filter-chip button:hover {
-  background: var(--surface-hover);
+  background: var(--fill-neutral-hover);
   color: var(--text-primary);
 }
 .filter-chip button:disabled {
@@ -92,12 +86,10 @@
 }
 /* Tag chips mirror highlighted tags: included in the accent color, excluded in the danger color. */
 .filter-chip.filter-chip-include {
-  border-color: var(--accent-border);
   background: var(--accent-surface);
   color: var(--accent);
 }
 .filter-chip.filter-chip-exclude {
-  border-color: var(--status-danger-border);
   background: var(--status-danger-surface);
   color: var(--status-danger);
 }
@@ -107,46 +99,37 @@
 }
 .filter-join {
   color: var(--text-muted);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
+  font: var(--font-heading-xxsmall);
 }
 .filter-add.btn,
 .filter-clear.btn {
-  font-size: 11.5px;
-  font-weight: 500;
-  padding: 0 7px;
-  min-height: 24px;
-  height: 24px;
+  font: 500 12px/16px var(--font-sans);
+  padding: 0 8px;
+  min-height: var(--control-height-compact);
+  height: var(--control-height-compact);
   gap: 4px;
-  border-radius: 5px;
   white-space: nowrap;
 }
 .filter-add.btn {
-  border: 1px dashed var(--border-strong);
   color: var(--text-secondary);
 }
 .filter-add.btn:hover:not(:disabled) {
-  border-style: solid;
-  border-color: var(--border-strong);
-  background: var(--surface-hover);
+  background: var(--fill-neutral);
   color: var(--text-primary);
 }
 .filter-clear.btn {
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 .filter-clear.btn:hover:not(:disabled) {
   color: var(--text-primary);
-  background: var(--surface-hover);
+  background: var(--fill-neutral);
 }
 .filter-reset-default.btn {
-  font-size: 11.5px;
-  font-weight: 500;
-  padding: 0 7px;
-  min-height: 24px;
-  height: 24px;
+  font: 500 12px/16px var(--font-sans);
+  padding: 0 8px;
+  min-height: var(--control-height-compact);
+  height: var(--control-height-compact);
   gap: 4px;
-  border-radius: 5px;
   white-space: nowrap;
   color: var(--accent);
 }
@@ -165,10 +148,10 @@
 }
 .sheet-body .filter-chip {
   height: 34px;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
 }
 .sheet-body .filter-chip-edit {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 32px;
   padding: 0 10px;
   max-width: calc(100vw - 84px);
@@ -182,8 +165,8 @@
   min-height: 34px;
   height: 34px;
   padding: 0 11px;
-  font-size: 13px;
-  border-radius: 7px;
+  font-size: 14px;
+  border-radius: var(--radius-sm);
 }
 .sheet-body .filter-bar-controls {
   padding-top: 8px;
@@ -193,35 +176,34 @@
 .sheet-body .filter-conjunction {
   border-left: 0;
   padding-left: 0;
-  font-size: 11px;
+  font-size: 12px;
 }
 .sheet-body .filter-conjunction-switch {
-  width: 34px;
+  width: 36px;
   height: 20px;
 }
 .sheet-body .filter-conjunction-switch > span {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
 }
 .sheet-body .filter-conjunction-switch[aria-checked="true"] > span {
-  transform: translateX(14px);
+  transform: translateX(16px);
 }
 .filter-bar-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
+/* ALL / ANY: a two-position switch between its two labels; neither side is "on". */
 .filter-conjunction {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   border-left: 1px solid var(--border);
   padding-left: 8px;
   color: var(--text-muted);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font: var(--font-heading-xxsmall);
 }
 .filter-conjunction .filter-mode-active {
   color: var(--text-primary);
@@ -229,44 +211,42 @@
 .filter-conjunction-switch {
   display: flex;
   align-items: center;
-  width: 26px;
+  width: 28px;
   height: 16px;
   padding: 2px;
-  border: 1px solid var(--border-strong);
-  border-radius: 999px;
-  background: var(--surface-subtle);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--border-strong);
   cursor: pointer;
 }
 .filter-conjunction-switch > span {
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
-  background: var(--text-secondary);
-  transition: transform 0.15s ease, background-color 0.15s ease;
+  background: var(--surface-page);
+  transition: transform 0.15s ease;
 }
 .filter-conjunction-switch[aria-checked="true"] > span {
-  transform: translateX(10px);
-  background: var(--accent);
+  transform: translateX(12px);
 }
 .filter-conjunction-switch:disabled {
   opacity: 0.5;
-  cursor: default;
+  cursor: not-allowed;
 }
 /* Portaled to <body>: must sit above dialogs (.dialog-content z-index: 90), such as a board's Unassigned issues table. */
 .filter-editor {
   z-index: 100;
   display: grid;
-  gap: 14px;
+  gap: 16px;
   width: 340px;
   max-width: calc(100vw - 24px);
   max-height: var(--radix-popover-content-available-height);
   overflow: auto;
-  padding: 14px 16px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface-panel);
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-overlay);
   color: var(--text-primary);
-  box-shadow: 0 12px 32px var(--shadow-raised);
+  box-shadow: var(--elevation-overlay);
   box-sizing: border-box;
 }
 .filter-editor-fields {
@@ -276,18 +256,15 @@
 }
 .filter-editor label {
   display: grid;
-  gap: 5px;
+  gap: 4px;
   min-width: 0;
   margin: 0;
-  font-size: 12px;
-  font-weight: 500;
 }
-.filter-editor input,
+.filter-editor input:not([type="checkbox"]):not([type="radio"]),
 .filter-editor select {
   width: 100%;
   min-width: 0;
   margin: 0;
-  font-weight: 400;
 }
 .filter-date-range {
   display: grid;
@@ -296,28 +273,32 @@
 }
 .filter-values {
   display: grid;
-  gap: 6px;
+  gap: 4px;
   min-width: 0;
 }
 .filter-values-caption {
-  font-size: 12px;
-  font-weight: 500;
+  font: var(--font-heading-xxsmall);
+  color: var(--text-secondary);
 }
 .filter-value-options {
   display: grid;
+  grid-auto-rows: max-content;
   gap: 2px;
   max-height: 240px;
   overflow-y: auto;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   padding: 4px;
 }
 .filter-value-options label {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 7px;
-  border-radius: 5px;
+  min-height: 32px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  font: var(--font-body);
+  color: var(--text-primary);
   overflow-wrap: anywhere;
   cursor: pointer;
 }
@@ -329,22 +310,9 @@
 .filter-value-options .filter-value-first {
   background: var(--surface-hover);
 }
-.filter-value-options input {
-  flex-shrink: 0;
-  width: 15px;
-  height: 15px;
-  accent-color: var(--accent);
-}
 .filter-value-options kbd {
   margin-left: auto;
   flex-shrink: 0;
-  padding: 0 5px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  color: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  line-height: 16px;
 }
 .filter-editor-help {
   display: flex;
@@ -356,28 +324,28 @@
 .filter-editor-help p,
 .filter-value-options p {
   margin: 0;
-  font-size: 12px;
+  font: var(--font-body-small);
+  color: var(--text-muted);
 }
 .filter-value-options p {
-  padding: 7px;
+  padding: 8px;
 }
 .filter-values-clear {
   padding: 2px 4px;
   margin: -2px -4px;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--accent);
-  font-size: 12px;
-  font-weight: 500;
+  font: 500 12px/16px var(--font-sans);
   cursor: pointer;
 }
 .filter-values-clear:hover:not(:disabled) {
   text-decoration: underline;
 }
 .filter-values-clear:disabled {
-  opacity: 0.5;
-  cursor: default;
+  color: var(--text-disabled);
+  cursor: not-allowed;
 }
 .filter-editor-actions {
   display: flex;

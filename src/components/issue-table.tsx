@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowDown, ArrowUp, ArrowUpDown, CircleCheck, CircleDot, CircleSlash, LockKeyhole } from "lucide-react";
 import type { BoardSettings, Issue, Project, User } from "../../shared/types";
 import { nextIssueSort, type IssueColumn, type IssueTableState } from "../lib/issue-table";
+import { Avatar, AvatarStack } from "./ui/avatar";
 import { Button } from "./ui/primitives";
 import type { DependencyAction } from "./bulk-dependency-dialog";
 import { IssueSelectionActions } from "./issue-selection-actions";
@@ -261,6 +262,10 @@ export function IssueTable({
     });
   };
   const empty = (label: string) => <span className="muted empty-cell" aria-label={label}>—</span>;
+  // A person on one line. A long name is cut short, so the title carries it in full, with the email.
+  const person = (member: User | undefined) => <span className={`issue-person${member ? "" : " muted"}`} title={member ? `${member.name} (${member.email})` : undefined}>
+    <Avatar name={member?.name} id={member?.id ?? null} size="small" /><span>{member?.name || "Unknown user"}</span>
+  </span>;
   const visibleColumns = columnPreferences.filter(({ visible }) => visible).map(({ key }) => issueTableColumns.find((column) => column.key === key)!);
   const cellContent = (issue: Issue, key: IssueColumn) => {
     switch (key) {
@@ -284,11 +289,15 @@ export function IssueTable({
       }
       case "labels": return <div className="issue-meta">{issue.labels.length ? issue.labels.map((label) => <FilterTag key={label} tag={label} mode={tagModes.get(label)}
         onToggle={filtersReadOnly ? undefined : (mode, button) => toggleTag(label, mode, button)} />) : empty("No tags")}</div>;
-      case "tagged": return <div className="issue-meta">{issue.taggedUserIds.length ? issue.taggedUserIds.map((id) => { const member = users.find((candidate) => candidate.id === id); return <span className="tag user-tag" key={id} title={member?.email}>{member?.name || "Unknown user"}</span>; }) : empty("No tagged users")}</div>;
-      case "creator": {
-        const creator = users.find((member) => member.id === issue.authorId);
-        return <span className={creator ? undefined : "muted"} title={creator?.email}>{creator?.name || "Unknown user"}</span>;
+      case "tagged": {
+        // One person by name; several as the same stack the board cards show, so every row keeps one height.
+        const tagged = issue.taggedUserIds.map((id) => ({ id, name: users.find((candidate) => candidate.id === id)?.name ?? "" }));
+        if (!tagged.length) return empty("No tagged users");
+        return tagged.length === 1
+          ? person(users.find((candidate) => candidate.id === tagged[0].id))
+          : <AvatarStack people={tagged} label="Tagged" max={4} />;
       }
+      case "creator": return person(users.find((member) => member.id === issue.authorId));
       case "created": return <time dateTime={issue.createdAt} title={new Date(issue.createdAt).toLocaleString()}>{new Date(issue.createdAt).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}</time>;
     }
   };

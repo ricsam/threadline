@@ -21,7 +21,7 @@ export function useNavigationWidth(enabled: boolean) {
   const drag = useRef<{ pointerId: number; x: number; width: number } | null>(null);
   // Keep these breakpoints aligned with the navigation styles.
   const desktop = viewportWidth >= 768;
-  const defaultWidth = viewportWidth <= 1150 ? 208 : 232;
+  const defaultWidth = viewportWidth <= 1150 ? 208 : 240;
   // At the issue split-view breakpoint, reserve room for both its panes.
   const contentMinWidth = viewportWidth >= 1024 ? 740 : 520;
   const maximum = Math.max(minWidth, Math.min(maxWidth, viewportWidth - contentMinWidth));

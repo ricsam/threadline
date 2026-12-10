@@ -46,29 +46,31 @@ PNG versions of the logos and marks are in [`logo/png/`](logo/png). Prefer the S
 - Keep clear space of at least the knot's diameter (a third of the mark's height) on every side.
 - Minimum size: the logo 16 px high, the mark 12 px, the app icon 16 px (below 48 px use `favicon/favicon.svg`, which draws the mark larger).
 - Don't stretch, rotate or recolour it, don't retype the wordmark, don't drop or move the knot, and don't place it on busy or low-contrast backgrounds.
-- The knot is lilac only inside the app icon. Everywhere else the mark is a single colour.
+- The knot is light blue only inside the app icon. Everywhere else the mark is a single colour.
 
 ## Colour
 
-One violet and a lot of quiet. Threadline is a neutral workspace with a single hue: violet marks the brand, the current selection, a link and focus. It is a thread through the interface, never a fill.
+Blue for action, blue-grey for everything else. The light theme follows the Atlassian Design System: white work surfaces, blue-grey ink and one brand blue. Blue is what you can act on or where you are: the primary button, a link, the selected item, focus. Semantic colours (green, orange, red, blue) say what state something is in, and nothing else is coloured.
 
 | Name | Hex | Role |
 | --- | --- | --- |
-| Thread Violet | `#7050D9` | Brand, accent, focus (5.5:1 on white) |
-| Lilac | `#A796FA` | Violet on dark surfaces (7.8:1 on Night) |
-| Knot | `#DDD5FE` | The knot inside the app icon |
-| Ink | `#09090B` | Text, primary buttons |
+| Blue | `#0C66E4` | Brand, primary buttons, links, selection (5.2:1 on white) |
+| Blue 400 | `#579DFF` | Blue on dark surfaces: links, focus, the logo (6.9:1 on Night) |
+| Knot | `#CCE0FF` | The knot inside the app icon |
+| Ink | `#172B4D` | Text (14.1:1 on white) |
 | Paper | `#FFFFFF` | Light surfaces |
-| Night | `#0B0C0E` | Dark surfaces |
+| Night | `#0F1011` | The dark page; the sidebar is darker, cards and menus lighter |
 
-The full violet and ink scales, the status colours and the contrast of every recommended pairing are in the brand sheet and in `tokens/`.
+Dark mode is composed, not inverted: near-black neutral layers in the manner of Linear, borders in low-alpha white, and Blue 400 where the light theme uses Blue. The primary button stays `#0C66E4` with a white label in both themes.
+
+The full blue and ink scales, the status colours and the contrast of every recommended pairing are in the brand sheet and in `tokens/`. The app reads its own copy of these values from `src/theme.css`; [`docs/development/design-system.md`](../docs/development/design-system.md) describes every token and component.
 
 ![Colour palette, scales and accessible pairings](preview/color.png)
 
 ## Type
 
-- **Inter Variable** for everything people read. Headlines use the Display optical size (`opsz 32`) at weight 650 with tight tracking; body text is 400 at 14 px.
-- **JetBrains Mono Variable** for everything machines read: issue references, IDs, code, commands.
+- **Inter Variable** for the whole interface: 14 px body, 12 px metadata, headings at 16, 20 and 24 px in weight 600. Issue keys such as `!128` are set in Inter, in the muted text colour. The Display optical size (`opsz 32`) at weight 650 is kept for the logo, this kit and social cards.
+- **JetBrains Mono Variable** for code only: code blocks, inline code and the Markdown source editor.
 
 Both are open source (SIL Open Font License) and already ship with the app, so a self-hosted instance looks the same as the docs.
 
@@ -76,11 +78,17 @@ Both are open source (SIL Open Font License) and already ship with the app, so a
 
 ## Design language
 
-Calm surfaces, crisp edges, one thread: neutral surfaces, 1 px hairline borders, small radii (6 px controls, 8 to 12 px cards), depth only for things that float.
+Clean surfaces, familiar controls. The interface follows the Atlassian Design System in light mode and Linear's near-black layering in dark mode, and it is built from standard parts used the same way everywhere.
 
-The brand shows up as a motif rather than as decoration. Illustrations, reply connectors, empty states and diagrams reuse the mark's vocabulary: straight runs, quarter-circle turns, round ends, and a knot where something is settled. A dotted run with an open knot means planned or pending.
+- **Surfaces.** The page is white. Board lanes are a sunken grey, and the cards on them are raised with a soft two-part shadow instead of an outline. Menus, popovers and dialogs float on the overlay shadow. Static sections use one hairline; tables use rules between rows.
+- **Shape.** Controls, tags and lozenges are 4 px, cards 6 px, panels and menus 8 px, dialogs 12 px. Spacing follows an 8 px grid. Controls are 32 px high, 24 px in dense rows.
+- **Buttons.** One primary button a view, in blue. The default button is a neutral fill, the subtle button has no fill until hovered, and red is kept for confirming something irreversible.
+- **State, tags and people.** An issue's state is a lozenge in sentence case (Open is green, Closed is neutral grey), tags are neutral chips, and people are round avatars with initials. A lane is marked by a small dot, never by a coloured column.
+- **Blue means act or here.** Primary buttons, links, the selected item and focus. Hierarchy comes from weight, colour and space, not from boxes.
 
-![Thread motif, shape, depth and interface samples](preview/language.png)
+The mark's line, thread and knot belong to the logo. They are not drawn into the interface as connectors, dividers or decoration.
+
+![Surfaces, shape, controls and interface samples](preview/language.png)
 
 ## Voice
 
@@ -100,7 +108,7 @@ Favicon and app icons (copy the files from `favicon/` to the site root):
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="theme-color" content="#7050D9">
+<meta name="theme-color" content="#0C66E4">
 ```
 
 Web app manifest icons:
@@ -148,11 +156,11 @@ Where the kit is applied across the product:
 
 | Surface | Files | Assets used |
 | --- | --- | --- |
-| App sidebar and sign-in | `src/components/brand.tsx`, `src/App.tsx`, `src/pages/auth.tsx` | App icon tile (sidebar), horizontal logo lockup and thread motif (sign-in) |
+| App sidebar and sign-in | `src/components/brand.tsx`, `src/App.tsx`, `src/pages/auth.tsx` | App icon tile (sidebar), horizontal logo lockup (sign-in) |
 | App favicon, manifest and link previews | `index.html`, `public/` | `favicon/` (`favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, PWA icons), `social/og-card.png` |
-| App theme tokens | `src/theme.css` | Thread Violet `#7050D9`, Lilac `#A796FA` on dark (`tokens/tokens.css`) |
-| Docs | `docs/logo/`, `docs/favicon.svg`, `docs/docs.json` | `logo/threadline-logo.svg`, `-dark.svg`, `favicon/favicon.svg`, `#7050D9` / `#A796FA` / `#5838B4` |
-| macOS app | `macos/scripts/generate-icons.swift`, `macos/Sources/Threadline/BrandMark.swift` | The mark's three shapes on `#7050D9` with `#DDD5FE` knot, monochrome menu-bar template and toolbar mark |
+| App theme tokens | `src/theme.css` | Blue `#0C66E4`, Blue 400 `#579DFF` on dark, the blue-grey neutrals and the dark surfaces (`tokens/tokens.css`) |
+| Docs | `docs/logo/`, `docs/favicon.svg`, `docs/docs.json` | `logo/threadline-logo.svg`, `-dark.svg`, `favicon/favicon.svg`, `#0C66E4` / `#579DFF` / `#0055CC` |
+| macOS app | `macos/scripts/generate-icons.swift`, `macos/Sources/Threadline/BrandMark.swift` | The mark's three shapes on `#0C66E4` with `#CCE0FF` knot, monochrome menu-bar template and toolbar mark |
 | Repository README | `README.md` | `logo/threadline-logo.svg`, `-dark.svg` |
 
 ## Changing the kit
@@ -160,7 +168,7 @@ Where the kit is applied across the product:
 Everything here is generated from [`src/`](src), so the files cannot drift apart:
 
 - [`src/logo.mjs`](src/logo.mjs): the mark's geometry and the lockups.
-- [`src/tokens.mjs`](src/tokens.mjs): colours, type, radii, shadows, motion.
+- [`src/tokens.mjs`](src/tokens.mjs): colours, type, radii, shadows, motion. Keep them equal to `src/theme.css`, which the app reads.
 - [`src/sheet.mjs`](src/sheet.mjs), [`src/social.mjs`](src/social.mjs): the brand sheet and the social cards.
 - [`src/wordmark.json`](src/wordmark.json): the wordmark's outline, written by [`tools/outline-wordmark.py`](tools/outline-wordmark.py).
 

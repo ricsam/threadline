@@ -63,7 +63,7 @@ export function ApiAccessPage() {
     <section aria-labelledby="your-keys-title"><h2 id="your-keys-title">Your keys</h2>
       {!keys ? error ? <Button onClick={() => void load()}>Retry loading keys</Button> : <Loading /> : !keys.length ? <p className="muted">No API keys yet.</p> : <ul className="access-key-list">{keys.map(key => {
         const state = key.revokedAt ? "Revoked" : new Date(key.expiresAt).getTime() <= Date.now() ? "Expired" : "Active";
-        return <li className="access-panel" key={key.id}><div className="access-key-heading"><h3>{key.name}</h3><span>{state}</span></div>
+        return <li className="access-panel" key={key.id}><div className="access-key-heading"><h3>{key.name}</h3><span className={`state-badge ${state === "Active" ? "open" : "closed"}`}>{state}</span></div>
           <code>{key.prefix}…</code>
           <dl className="access-metadata"><dt>Permissions</dt><dd>{key.scopes.includes("write") ? "Read and write" : "Read only"}</dd><dt>Source</dt><dd>{key.source === "cli" ? "CLI" : "Manual"}</dd><dt>Created</dt><dd>{date(key.createdAt)}</dd><dt>Expires</dt><dd>{date(key.expiresAt)}</dd><dt>Last used</dt><dd>{key.lastUsedAt ? date(key.lastUsedAt) : "Never"}</dd>{key.revokedAt && <><dt>Revoked</dt><dd>{date(key.revokedAt)}</dd></>}</dl>
           {!key.revokedAt && <Button variant="secondary" disabled={busy} onClick={() => { setError(""); setRevoke(key); }}>Revoke {key.name}</Button>}
@@ -76,7 +76,7 @@ export function ApiAccessPage() {
       <div className="access-actions"><Button onClick={() => void copyToken()}>{copied ? "Copied" : "Copy token"}</Button><Button variant="secondary" onClick={() => setToken("")}>I saved it — dismiss</Button></div>
     </Modal>
     <Modal title="Revoke API key?" description={`Revoke “${revoke?.name || ""}”? Applications using this key will immediately lose access. This cannot be undone.`} open={!!revoke} onOpenChange={open => { if (!open && !busy) setRevoke(null); }}>
-      <ErrorNotice error={error} /><div className="access-actions"><Button disabled={busy} onClick={() => void confirmRevoke()}>Confirm revocation</Button><Button variant="secondary" disabled={busy} onClick={() => setRevoke(null)}>Cancel</Button></div>
+      <ErrorNotice error={error} /><div className="access-actions"><Button variant="danger" disabled={busy} onClick={() => void confirmRevoke()}>Confirm revocation</Button><Button variant="secondary" disabled={busy} onClick={() => setRevoke(null)}>Cancel</Button></div>
     </Modal>
   </section>;
 }

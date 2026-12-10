@@ -5,10 +5,10 @@
   height: 24px;
   min-height: 24px;
   padding: 0;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   color: var(--text-muted);
 }
 .copy-issue-icon.btn:hover:not(:disabled) {
-  background: var(--surface-hover);
+  background: var(--fill-neutral);
   color: var(--text-primary);
 }
