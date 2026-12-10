@@ -1,16 +1,16 @@
 .issue-relationship-list { display: grid; gap: 10px; min-width: 0; }
 .relationship-select-all { display: flex; align-items: center; gap: 8px; font-size: 12px; width: fit-content; }
 .relationship-rows { margin: 0; padding: 0; list-style: none; }
-.relationship-rows > li { display: flex; align-items: flex-start; gap: 10px; min-width: 0; padding: 9px 4px; border-top: 1px solid var(--border); }
-.relationship-rows > li.is-bulk-selected { background: var(--surface-subtle); }
-.relationship-rows input, .relationship-rows .state-badge { flex-shrink: 0; }
-.relationship-rows input { margin-top: 3px; }
+.relationship-rows > li { display: flex; align-items: flex-start; gap: 8px; min-width: 0; padding: 8px 4px; border-top: 1px solid var(--border-subtle); }
+.relationship-rows > li.is-bulk-selected { background: var(--surface-selected); }
+.relationship-rows input, .relationship-rows .state-badge, .relationship-rows .issue-state-icon { flex-shrink: 0; }
+.relationship-rows input, .relationship-rows .issue-state-icon { margin-top: 2px; }
 .relationship-source { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
 .relationship-source a:hover { text-decoration: underline; }
 .relationship-source a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-xs); }
 /* Fit the project label to its name so the hover title stays on the label, not the whole row. */
 .relationship-source .issue-project-label { justify-self: start; }
-.relationship-selection-actions .btn { min-height: 32px; font-size: 12px; padding: 6px 9px; }
+.relationship-selection-actions .btn { min-height: var(--control-height-compact); height: var(--control-height-compact); font-size: 12px; padding: 0 8px; }
 @media (max-width: 600px) {
   .relationship-rows > li { gap: 6px; font-size: 12px; }
 }

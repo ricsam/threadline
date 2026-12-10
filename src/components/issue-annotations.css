@@ -3,7 +3,7 @@
  * A badge's dot and status inherit its tone; menu dots carry their own. */
 .annotation-badge, .annotation-button, .annotation-menu-status {
   --annotation-tone: var(--status-neutral-dot);
-  --annotation-text: var(--text-secondary);
+  --annotation-text: var(--text-muted);
   --annotation-surface: var(--status-neutral-surface);
 }
 :is(.annotation-badge, .annotation-dot, .annotation-button, .annotation-menu-status).tone-info {
@@ -39,7 +39,7 @@ span.annotation-badge { cursor: default; }
 }
 .annotation-badge-separator { flex: none; color: var(--text-muted); }
 .annotation-badge-status { max-width: 60%; color: var(--annotation-text); font-weight: 500; }
-.external-links-compact .annotation-badge-label { color: var(--text-secondary); }
+.external-links-compact .annotation-badge-label { color: var(--text-primary); }
 /* Issue details: label, description and status, like a plugin link row. */
 .annotation-badge-detailed .annotation-badge-label { flex: none; max-width: 45%; color: var(--text-primary); font-weight: 500; }
 .annotation-badge-description { flex: 1; color: var(--text-muted); }
@@ -50,7 +50,7 @@ span.annotation-badge { cursor: default; }
 }
 .annotation-badge-more:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .annotation-badge-more[data-state="open"] {
-  background: var(--fill-neutral-hover);
+  background: var(--surface-hover);
   color: var(--text-primary);
 }
 
@@ -63,9 +63,9 @@ span.annotation-badge { cursor: default; }
 .annotation-menu-status {
   flex: none;
   max-width: 40%;
-  padding: 2px 6px;
-  border-radius: var(--radius-sm);
-  font: 600 12px/16px var(--font-sans);
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+  font: 500 12px/18px var(--font-sans);
   overflow-wrap: anywhere;
   color: var(--annotation-text);
   background: var(--annotation-surface);
@@ -80,16 +80,14 @@ span.annotation-badge { cursor: default; }
   min-width: 0;
 }
 .annotation-buttons .btn {
-  min-height: 24px;
-  height: 24px;
+  min-height: var(--control-height-compact);
+  height: var(--control-height-compact);
   max-width: 100%;
   padding: 0 8px;
   gap: 4px;
   border-radius: var(--radius-sm);
-  font: 500 12px/16px var(--font-sans);
-  color: var(--text-secondary);
+  font: 500 12px/18px var(--font-sans);
 }
-.annotation-buttons .btn:hover { color: var(--text-primary); background: var(--fill-neutral); }
 .annotation-button { overflow: hidden; text-overflow: ellipsis; }
 .annotation-button > svg { flex: none; color: var(--annotation-tone); }
 
@@ -124,7 +122,7 @@ span.annotation-badge { cursor: default; }
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: 12px;
   font-weight: 600;
   list-style: none;
@@ -150,7 +148,7 @@ span.annotation-badge { cursor: default; }
   margin: 0;
 }
 .annotation-metadata-entry { display: contents; }
-.annotation-metadata-entry dt { color: var(--text-secondary); font-weight: 500; overflow-wrap: anywhere; }
+.annotation-metadata-entry dt { color: var(--text-muted); font-weight: 500; overflow-wrap: anywhere; }
 .annotation-metadata-entry dd { display: grid; gap: 2px; min-width: 0; margin: 0; }
 .annotation-metadata-entry small { color: var(--text-muted); font-size: 12px; overflow-wrap: anywhere; }
 .annotation-metadata-text { color: var(--text-primary); white-space: pre-wrap; overflow-wrap: anywhere; }

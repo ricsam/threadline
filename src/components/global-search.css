@@ -1,3 +1,4 @@
+/* GitHub's search button: drawn as a field, with its shortcut on the right. */
 .sidebar-search {
   flex-shrink: 0;
   width: 100%;
@@ -6,13 +7,14 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--surface-input);
+  box-shadow: var(--input-shadow);
   color: var(--text-muted);
   font: var(--font-body);
   text-align: left;
   margin: 0;
 }
 .sidebar-search:hover {
-  background: var(--surface-subtle);
+  border-color: var(--border-strong);
   color: var(--text-muted);
 }
 .sidebar-search kbd {
@@ -32,7 +34,7 @@
   overflow: hidden;
   background: var(--surface-overlay);
   border-radius: var(--radius-xl);
-  box-shadow: var(--elevation-overlay);
+  box-shadow: var(--elevation-dialog);
 }
 .global-search:focus { outline: none; }
 .global-search-field {
@@ -40,7 +42,7 @@
   align-items: center;
   gap: 12px;
   padding: 0 16px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-subtle);
   color: var(--text-muted);
 }
 /* Outranks the global form-field styles: the field row is the visible box. */
@@ -66,11 +68,11 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 4px;
+  padding: 8px;
 }
 .global-search-group + .global-search-group { margin-top: 4px; }
 .global-search-group-label {
-  padding: 8px 12px 4px;
+  padding: 6px 8px 4px;
   font: var(--font-heading-xxsmall);
   color: var(--text-muted);
 }
@@ -78,9 +80,9 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 8px 12px;
+  padding: 8px;
   border-radius: var(--radius-sm);
-  color: var(--text-secondary);
+  color: var(--text-muted);
   cursor: pointer;
   text-decoration: none;
 }
@@ -89,10 +91,6 @@
   background: var(--surface-hover);
   color: var(--text-primary);
 }
-.global-search-option > .global-search-state.open { color: var(--status-success-dot); }
-.global-search-option > .global-search-state.closed,
-.global-search-option > .global-search-state.close-not_planned,
-.global-search-option > .global-search-state.close-duplicate { color: var(--status-neutral-dot); }
 .global-search-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 .global-search-title { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .global-search-title strong {
@@ -118,7 +116,7 @@
   overflow: hidden;
   font: var(--font-body-small);
   overflow-wrap: anywhere;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 .global-search-source {
   margin-right: 6px;
@@ -143,7 +141,7 @@
   display: flex;
   gap: 16px;
   padding: 8px 16px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--border-subtle);
   font: var(--font-body-small);
   color: var(--text-muted);
 }

@@ -6,7 +6,7 @@
 .delete-issues-list li { padding: 6px 0; overflow-wrap: anywhere; }
 .delete-issues-list li + li { border-top: 1px solid var(--border-subtle); }
 .delete-issues-warning {
-  margin: 0; padding: 8px 12px; border-radius: var(--radius-sm); font: var(--font-body-small);
-  color: var(--status-warning); background: var(--status-warning-surface);
+  margin: 0; padding: 8px 12px; border: 1px solid var(--status-warning-border); border-radius: var(--radius-sm); font: var(--font-body-small);
+  color: var(--text-primary); background: var(--status-warning-surface);
 }
 .delete-issues-dialog .form-actions { flex-wrap: wrap; }

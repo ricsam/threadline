@@ -1,268 +1,353 @@
 /* Threadline design tokens.
  *
- * Light: Atlassian Design System roles (elevation surfaces, blue-grey neutrals,
- * semantic colours, the brand blue).
- * Dark: near-black neutral layers in the manner of Linear; borders are low-alpha
- * white, elevation is a hairline ring rather than a shadow.
+ * Both themes take their values from GitHub's Primer design system
+ * (@primer/primitives, functional tokens): Primer light and Primer dark ("dark
+ * default"). Each role below names the Primer token it comes from where there is one.
  * The theme bootstrap (public/theme.js) resolves System/Light/Dark to data-theme
  * before paint. docs/development/design-system.md describes the role of every token.
  */
 :root {
   color-scheme: light;
 
-  /* Typography */
-  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --font-heading-large: 600 24px/28px var(--font-sans);
-  --font-heading-medium: 600 20px/24px var(--font-sans);
-  --font-heading-small: 600 16px/20px var(--font-sans);
+  /* Typography: GitHub's system stacks */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-title-large: 400 32px/40px var(--font-sans);
+  --font-heading-large: 600 20px/28px var(--font-sans);
+  --font-heading-medium: 600 16px/24px var(--font-sans);
+  --font-heading-small: 600 16px/24px var(--font-sans);
   --font-heading-xsmall: 600 14px/20px var(--font-sans);
-  --font-heading-xxsmall: 600 12px/16px var(--font-sans);
+  --font-heading-xxsmall: 600 12px/18px var(--font-sans);
   --font-body: 400 14px/20px var(--font-sans);
-  --font-body-small: 400 12px/16px var(--font-sans);
+  --font-body-small: 400 12px/18px var(--font-sans);
   --font-ui: 500 14px/20px var(--font-sans);
 
-  /* Shape */
-  --radius-xs: 2px;
-  --radius-sm: 4px;
+  /* Shape (Primer borderRadius small, medium, large, full) */
+  --radius-xs: 3px;
+  --radius-sm: 6px;
   --radius-md: 6px;
-  --radius-lg: 8px;
+  --radius-lg: 6px;
   --radius-xl: 12px;
   --radius-full: 999px;
   --control-height: 32px;
-  --control-height-compact: 24px;
+  --control-height-compact: 28px;
+  --control-height-xsmall: 24px;
 
-  /* Surfaces (ADS elevation.surface.*) */
-  --surface-page: #ffffff;
-  --surface-sidebar: #ffffff;
-  --surface-subtle: #f7f8f9;
-  --surface-panel: #ffffff;
-  --surface-panel-hover: #f1f2f4;
-  --surface-overlay: #ffffff;
-  --surface-input: #ffffff;
-  --surface-hover: #f1f2f4;
-  --surface-active: #dcdfe4;
-  --surface-selected: #e9f2ff;
-  --surface-selected-hover: #cce0ff;
+  /* Surfaces */
+  --surface-page: #ffffff;            /* bgColor-default */
+  --surface-sidebar: #ffffff;         /* bgColor-default */
+  --surface-subtle: #f6f8fa;          /* bgColor-muted: code, box headers, quiet panels */
+  --surface-inset: #f6f8fa;           /* bgColor-inset: board lanes, the canvas */
+  --surface-panel: #ffffff;           /* bgColor-default: static boxes */
+  --surface-card: #ffffff;            /* card-bgColor: board, project and view cards */
+  --surface-card-hover: #f6f8fa;
+  --surface-overlay: #ffffff;         /* overlay-bgColor */
+  --surface-input: #ffffff;           /* bgColor-default */
+  --surface-hover: #818b981a;         /* control-transparent-bgColor-hover */
+  --surface-active: #818b9826;        /* control-transparent-bgColor-active */
+  --surface-current: #818b9826;       /* control-transparent-bgColor-selected: the current nav item */
+  --surface-selected: #ddf4ff;        /* bgColor-accent-muted: a selected row or card */
+  --surface-selected-hover: #caecff;
 
-  /* Neutral fills (ADS color.background.neutral.*); alpha, so they sit on any surface */
-  --fill-neutral: #091e420f;
-  --fill-neutral-hover: #091e4224;
-  --fill-neutral-pressed: #091e424f;
-  --fill-disabled: #091e4208;
-  --segment-selected-bg: #ffffff;
-  --segment-selected-shadow: 0 1px 1px #091e4240, 0 0 1px #091e424f;
-  --card-title-weight: 400;
+  /* Neutral fills; alpha, so they sit on any surface */
+  --fill-neutral: #818b981f;          /* bgColor-neutral-muted: counters, chips, quiet buttons on hover */
+  --fill-neutral-hover: #818b982e;
+  --fill-neutral-pressed: #818b983d;
+  --fill-disabled: #eff2f5;           /* bgColor-disabled */
+  --segment-track: #e6eaef;           /* controlTrack-bgColor-rest */
+  --segment-selected-bg: #ffffff;     /* controlKnob-bgColor-rest */
+  --segment-selected-border: #d1d9e0; /* controlKnob-borderColor-rest */
+  --segment-selected-shadow: 0 1px 0 0 #1f23280a;
+  --card-title-weight: 500;
 
-  /* Ink (ADS color.text.*) */
-  --text-primary: #172b4d;
-  --text-prose: #172b4d;
-  --text-secondary: #44546f;
-  --text-muted: #626f86;
-  --text-disabled: #091e424f;
+  /* Controls: default buttons and other bordered controls */
+  --control-bg: #f6f8fa;              /* control-bgColor-rest */
+  --control-bg-hover: #eff2f5;        /* control-bgColor-hover */
+  --control-bg-active: #e6eaef;       /* control-bgColor-active */
+  --control-border: #d1d9e0;          /* control-borderColor-rest */
+  --control-fg: #25292e;              /* control-fgColor-rest */
+  --control-icon: #59636e;            /* control-iconColor-rest */
+  --control-shadow: 0 1px 0 0 #1f23280a; /* button-default-shadow-resting */
+  --input-shadow: inset 0 1px 0 0 #1f23280a; /* shadow-inset */
 
-  /* Borders (ADS color.border.*) */
-  --border: #091e4224;
-  --border-subtle: #091e4214;
-  --border-strong: #758195;
-  --border-input: #8590a2;
+  /* Primary button: the brand blue (the owner kept blue over GitHub's green), with Primer's translucent edge */
+  --button-primary-bg: #0c66e4;
+  --button-primary-bg-hover: #0055cc;
+  --button-primary-bg-active: #09326c;
+  --button-primary-bg-disabled: #85b2f1;
+  --button-primary-border: #1f232826; /* borderColor-translucent */
+  --button-primary-fg: #ffffff;
+  --button-primary-fg-disabled: #ffffffcc;
 
-  /* Brand: Atlassian blue in the ADS brand roles */
+  /* Ink */
+  --text-primary: #1f2328;            /* fgColor-default */
+  --text-prose: #1f2328;
+  --text-secondary: #59636e;          /* fgColor-muted */
+  --text-muted: #59636e;              /* fgColor-muted */
+  --text-disabled: #818b98;           /* fgColor-disabled */
+  --text-selected: #1f2328;           /* a selected item is default ink, set in 600 */
+
+  /* Borders */
+  --border: #d1d9e0;                  /* borderColor-default */
+  --border-subtle: #d1d9e0b3;         /* borderColor-muted */
+  --border-strong: #818b98;           /* borderColor-emphasis: checkboxes */
+  --border-input: #818b98;            /* borderColor-emphasis: text fields keep a 3:1 boundary */
+
+  /* Brand and accent */
   --brand-mark: #0c66e4;
   --brand-line: #0c66e4;
-  --brand-wordmark: #172b4d;
+  --brand-wordmark: #1f2328;
   --brand-knot: #cce0ff;
-  --accent: #0c66e4;
-  --accent-hover: #0055cc;
-  --accent-solid: #0c66e4;
-  --accent-solid-hover: #0055cc;
-  --accent-solid-pressed: #09326c;
-  --accent-surface: #e9f2ff;
-  --accent-border: #85b8ff;
-  --on-accent: #ffffff;
-  --focus-ring: #388bff;
-  --selection-bg: #cce0ff;
-  --selection-fg: #172b4d;
-  --text-selected: #0c66e4;
+  --accent: #0969da;                  /* fgColor-accent: links */
+  --accent-hover: #0550ae;
+  --accent-solid: #0969da;            /* bgColor-accent-emphasis: checked boxes, the unread count */
+  --accent-solid-hover: #0860ca;      /* control-checked-bgColor-hover */
+  --accent-surface: #ddf4ff;          /* bgColor-accent-muted */
+  --accent-border: #54aeff66;         /* borderColor-accent-muted */
+  --accent-emphasis-border: #0969da;  /* borderColor-accent-emphasis */
+  --on-accent: #ffffff;               /* fgColor-onEmphasis */
+  --focus-ring: #0969da;              /* focus-outlineColor */
+  --selection-bg: #0969da33;          /* selection-bgColor */
+  --selection-fg: #1f2328;
+  --underline-nav-active: #fd8c73;    /* underlineNav-borderColor-active */
+  --nav-current-indicator: #0969da;   /* borderColor-accent-emphasis */
 
   /* Scrollbars */
-  --scrollbar-thumb: #091e4233;
-  --scrollbar-thumb-hover: #091e4257;
+  --scrollbar-thumb: #818b9866;
+  --scrollbar-thumb-hover: #818b98a6;
 
   /* A search match inside text */
-  --highlight-bg: #f8e6a0;
+  --highlight-bg: #fff8c5;            /* highlight-neutral-bgColor */
 
-  /* Semantic tones: text, icon or dot, subtle surface (ADS success, warning, danger, information) */
-  --status-success: #216e4e;
-  --status-success-dot: #22a06b;
-  --status-success-surface: #dcfff1;
+  /* Semantic tones: text, icon or dot, subtle surface, subtle border */
+  --status-success: #1a7f37;          /* fgColor-success */
+  --status-success-dot: #1f883d;
+  --status-success-surface: #dafbe1;  /* bgColor-success-muted */
+  --status-success-emphasis: #1f883d; /* bgColor-open-emphasis */
 
-  --status-warning: #a54800;
-  --status-warning-dot: #e56910;
-  --status-warning-surface: #fff7d6;
+  --status-done: #8250df;             /* fgColor-done */
+  --status-done-dot: #8250df;
+  --status-done-surface: #fbefff;     /* bgColor-done-muted */
+  --status-done-border: #c297ff66;
+  --status-done-emphasis: #8250df;    /* bgColor-done-emphasis */
 
-  --status-danger: #ae2e24;
-  --status-danger-dot: #c9372c;
-  --status-danger-surface: #ffeceb;
+  --status-warning: #9a6700;          /* fgColor-attention */
+  --status-warning-dot: #bf8700;
+  --status-warning-surface: #fff8c5;  /* bgColor-attention-muted */
+  --status-warning-border: #d4a72c66;
 
-  --status-info: #0055cc;
-  --status-info-dot: #1d7afc;
-  --status-info-surface: #e9f2ff;
+  --status-severe-dot: #bc4c00;
+  --status-severe-surface: #fff1e5;
 
-  --status-neutral: #44546f;
-  --status-neutral-dot: #8590a2;
-  --status-neutral-surface: #091e420f;
+  --status-danger: #d1242f;           /* fgColor-danger */
+  --status-danger-dot: #cf222e;
+  --status-danger-surface: #ffebe9;   /* bgColor-danger-muted */
+  --status-danger-border: #ff818266;
 
-  --danger-solid: #c9372c;
-  --danger-solid-hover: #ae2e24;
+  --status-info: #0969da;             /* fgColor-accent */
+  --status-info-dot: #0969da;
+  --status-info-surface: #ddf4ff;     /* bgColor-accent-muted */
+  --status-info-border: #54aeff66;
+
+  --status-neutral: #59636e;          /* fgColor-neutral */
+  --status-neutral-dot: #818b98;
+  --status-neutral-surface: #818b981f;
+  --status-neutral-emphasis: #59636e; /* bgColor-neutral-emphasis */
+
+  --danger-solid: #cf222e;            /* bgColor-danger-emphasis */
+  --danger-solid-hover: #a40e26;      /* button-danger-bgColor-active */
+  --button-danger-fg: #d1242f;        /* button-danger-fgColor-rest */
   --on-danger: #ffffff;
 
-  /* Accent pairs for avatars and project icons (ADS accent subtler / bolder text / text) */
-  --tone-blue-bg: #cce0ff;
-  --tone-blue-fg: #09326c;
-  --tone-blue-icon: #0055cc;
-  --tone-teal-bg: #c6edfb;
-  --tone-teal-fg: #164555;
-  --tone-teal-icon: #206a83;
-  --tone-green-bg: #baf3db;
-  --tone-green-fg: #164b35;
-  --tone-green-icon: #216e4e;
-  --tone-lime-bg: #d3f1a7;
-  --tone-lime-fg: #37471f;
-  --tone-lime-icon: #4c6b1f;
-  --tone-orange-bg: #fedec8;
-  --tone-orange-fg: #702e00;
-  --tone-orange-icon: #a54800;
-  --tone-magenta-bg: #fdd0ec;
-  --tone-magenta-fg: #50253f;
-  --tone-magenta-icon: #943d73;
+  /* Accent pairs for avatars and project icons (Primer display colours: muted fill, text) */
+  --tone-blue-bg: #d1f0ff;
+  --tone-blue-fg: #005fcc;
+  --tone-blue-icon: #005fcc;
+  --tone-teal-bg: #c7f5ef;
+  --tone-teal-fg: #106e75;
+  --tone-teal-icon: #106e75;
+  --tone-green-bg: #caf7ca;
+  --tone-green-fg: #2b6e3f;
+  --tone-green-icon: #2b6e3f;
+  --tone-lime-bg: #ffec9e;
+  --tone-lime-fg: #805900;
+  --tone-lime-icon: #805900;
+  --tone-orange-bg: #ffe7d1;
+  --tone-orange-fg: #a24610;
+  --tone-orange-icon: #a24610;
+  --tone-magenta-bg: #ffe5f1;
+  --tone-magenta-fg: #b12f79;
+  --tone-magenta-icon: #b12f79;
+  --avatar-border: #1f232826;         /* avatar-borderColor */
 
-  /* Elevation (ADS elevation.shadow.*) */
-  --elevation-raised: 0 1px 1px #091e4240, 0 0 1px #091e424f;
-  --elevation-overlay: 0 8px 12px #091e4226, 0 0 1px #091e424f;
-  --overlay: #091e427d;
+  /* Elevation */
+  --elevation-raised: 0 1px 1px 0 #1f23280a, 0 1px 2px 0 #1f232808;   /* shadow-resting-small */
+  --elevation-overlay: 0 0 0 1px #d1d9e080, 0 6px 12px -3px #25292e0a, 0 6px 18px 0 #25292e1f; /* shadow-floating-small with overlay-borderColor */
+  --elevation-dialog: 0 0 0 1px #d1d9e080, 0 40px 80px 0 #25292e3d;   /* shadow-floating-large */
+  --overlay: #1f232866;
 
   /* Tooltips & charts */
-  --tooltip-surface: #44546f;
+  --tooltip-surface: #25292e;         /* tooltip-bgColor */
   --tooltip-text: #ffffff;
   --tooltip-border: transparent;
-  --chart-created: #0c66e4;
-  --chart-closed: #22a06b;
-  --chart-reopened: #e56910;
+  --chart-created: #1a7f37;
+  --chart-closed: #8250df;
+  --chart-reopened: #bc4c00;
 
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2344546f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2359636e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  /* Surfaces: Linear's levels. 0 is the sidebar, 1 the page, 2 quiet panels (board lanes, code), then raised and overlay. */
-  --surface-page: #0f1011;
-  --surface-sidebar: #08090a;
-  --surface-subtle: #141516;
-  --surface-panel: #1c1c1f;
-  --surface-panel-hover: #232326;
-  --surface-overlay: #1c1c1f;
-  --surface-input: #ffffff0a;
-  --surface-hover: #ffffff0f;
-  --surface-active: #ffffff1a;
-  --surface-selected: #579dff24;
-  --surface-selected-hover: #579dff33;
+  /* Surfaces: Primer dark. The page is #0D1117, wells go darker, cards and boxes headers lighter. */
+  --surface-page: #0d1117;
+  --surface-sidebar: #0d1117;
+  --surface-subtle: #151b23;
+  --surface-inset: #010409;
+  --surface-panel: #0d1117;
+  --surface-card: #151b23;
+  --surface-card-hover: #1b222c;
+  --surface-overlay: #151b23;
+  --surface-input: #0d1117;
+  --surface-hover: #656c7633;
+  --surface-active: #656c7640;
+  --surface-current: #656c7633;
+  --surface-selected: #388bfd1a;
+  --surface-selected-hover: #388bfd26;
 
-  --fill-neutral: #ffffff0f;
-  --fill-neutral-hover: #ffffff1a;
-  --fill-neutral-pressed: #ffffff29;
-  --fill-disabled: #ffffff08;
-  --segment-selected-bg: #ffffff1a;
+  --fill-neutral: #656c7633;
+  --fill-neutral-hover: #656c7647;
+  --fill-neutral-pressed: #656c7659;
+  --fill-disabled: #212830;
+  --segment-track: #010409;
+  --segment-selected-bg: #262c36;
+  --segment-selected-border: #3d444d;
   --segment-selected-shadow: 0 0 0 0 transparent;
-  --card-title-weight: 450;
+  --card-title-weight: 500;
 
-  --text-primary: #f7f8f8;
-  --text-prose: #d0d6e0;
-  --text-secondary: #c2c7d0;
-  --text-muted: #8a8f98;
-  --text-disabled: #62666d;
+  --control-bg: #212830;
+  --control-bg-hover: #262c36;
+  --control-bg-active: #2a313c;
+  --control-border: #3d444d;
+  --control-fg: #f0f6fc;
+  --control-icon: #9198a1;
+  --control-shadow: 0 0 0 0 transparent;
+  --input-shadow: inset 0 1px 0 0 #0104093d;
 
-  --border: #ffffff14;
-  --border-subtle: #ffffff0d;
-  --border-strong: #ffffff5c;
-  --border-input: #ffffff5c;
+  --button-primary-bg: #0c66e4;
+  --button-primary-bg-hover: #1a6fea;
+  --button-primary-bg-active: #0055cc;
+  --button-primary-bg-disabled: #0c3b7d;
+  --button-primary-border: #ffffff26;
+  --button-primary-fg: #ffffff;
+  --button-primary-fg-disabled: #ffffff66;
+
+  --text-primary: #f0f6fc;
+  --text-prose: #f0f6fc;
+  --text-secondary: #9198a1;
+  --text-muted: #9198a1;
+  --text-disabled: #656c76;
+  --text-selected: #f0f6fc;
+
+  --border: #3d444d;
+  --border-subtle: #3d444db3;
+  --border-strong: #656c76;
+  --border-input: #656c76;
 
   --brand-mark: #0c66e4;
-  --brand-line: #579dff;
-  --brand-wordmark: #f7f8f8;
+  --brand-line: #4493f8;
+  --brand-wordmark: #f0f6fc;
   --brand-knot: #cce0ff;
-  --accent: #579dff;
-  --accent-hover: #85b8ff;
-  --accent-solid: #0c66e4;
-  --accent-solid-hover: #1a6fea;
-  --accent-solid-pressed: #0055cc;
-  --accent-surface: #579dff24;
-  --accent-border: #579dff57;
+  --accent: #4493f8;
+  --accent-hover: #79b8ff;
+  --accent-solid: #1f6feb;
+  --accent-solid-hover: #2a7aef;
+  --accent-surface: #388bfd1a;
+  --accent-border: #388bfd66;
+  --accent-emphasis-border: #1f6feb;
   --on-accent: #ffffff;
-  --focus-ring: #579dff;
-  --selection-bg: #0c66e499;
+  --focus-ring: #1f6feb;
+  --selection-bg: #1f6febb3;
   --selection-fg: #ffffff;
-  --text-selected: #579dff;
+  --underline-nav-active: #f78166;
+  --nav-current-indicator: #1f6feb;
 
-  --scrollbar-thumb: #ffffff24;
-  --scrollbar-thumb-hover: #ffffff42;
+  --scrollbar-thumb: #656c7680;
+  --scrollbar-thumb-hover: #656c76cc;
 
-  --highlight-bg: #f5cd4740;
+  --highlight-bg: #d2992266;
 
-  --status-success: #7ee2b8;
-  --status-success-dot: #4bce97;
-  --status-success-surface: #4bce9729;
+  --status-success: #3fb950;
+  --status-success-dot: #3fb950;
+  --status-success-surface: #2ea04326;
+  --status-success-emphasis: #238636;
 
-  --status-warning: #f5cd47;
-  --status-warning-dot: #e2b203;
-  --status-warning-surface: #f5cd4729;
+  --status-done: #ab7df8;
+  --status-done-dot: #ab7df8;
+  --status-done-surface: #ab7df826;
+  --status-done-border: #ab7df866;
+  --status-done-emphasis: #8957e5;
 
-  --status-danger: #fd9891;
-  --status-danger-dot: #f87168;
-  --status-danger-surface: #f8716829;
+  --status-warning: #d29922;
+  --status-warning-dot: #d29922;
+  --status-warning-surface: #bb800926;
+  --status-warning-border: #bb800966;
 
-  --status-info: #85b8ff;
-  --status-info-dot: #579dff;
-  --status-info-surface: #579dff29;
+  --status-severe-dot: #db6d28;
+  --status-severe-surface: #db6d281a;
 
-  --status-neutral: #c2c7d0;
-  --status-neutral-dot: #8a8f98;
-  --status-neutral-surface: #ffffff14;
+  --status-danger: #f85149;
+  --status-danger-dot: #f85149;
+  --status-danger-surface: #f851491a;
+  --status-danger-border: #f8514966;
 
-  --danger-solid: #c9372c;
-  --danger-solid-hover: #d0443a;
+  --status-info: #4493f8;
+  --status-info-dot: #4493f8;
+  --status-info-surface: #388bfd1a;
+  --status-info-border: #388bfd66;
+
+  --status-neutral: #9198a1;
+  --status-neutral-dot: #9198a1;
+  --status-neutral-surface: #656c7633;
+  --status-neutral-emphasis: #656c76;
+
+  --danger-solid: #da3633;
+  --danger-solid-hover: #b62324;
+  --button-danger-fg: #fa5e55;
   --on-danger: #ffffff;
 
-  --tone-blue-bg: #09326c;
-  --tone-blue-fg: #cce0ff;
-  --tone-blue-icon: #85b8ff;
-  --tone-teal-bg: #164555;
-  --tone-teal-fg: #c6edfb;
-  --tone-teal-icon: #9dd9ee;
-  --tone-green-bg: #164b35;
-  --tone-green-fg: #baf3db;
-  --tone-green-icon: #7ee2b8;
-  --tone-lime-bg: #37471f;
-  --tone-lime-fg: #d3f1a7;
-  --tone-lime-icon: #b3df72;
-  --tone-orange-bg: #702e00;
-  --tone-orange-fg: #fedec8;
-  --tone-orange-icon: #fec195;
-  --tone-magenta-bg: #50253f;
-  --tone-magenta-fg: #fdd0ec;
-  --tone-magenta-icon: #f797d2;
+  --tone-blue-bg: #001a47;
+  --tone-blue-fg: #4da0ff;
+  --tone-blue-icon: #4da0ff;
+  --tone-teal-bg: #041f25;
+  --tone-teal-fg: #1cb0ab;
+  --tone-teal-icon: #1cb0ab;
+  --tone-green-bg: #122117;
+  --tone-green-fg: #41b445;
+  --tone-green-icon: #41b445;
+  --tone-lime-bg: #2e1a00;
+  --tone-lime-fg: #d3910d;
+  --tone-lime-icon: #d3910d;
+  --tone-orange-bg: #311708;
+  --tone-orange-fg: #ed8326;
+  --tone-orange-icon: #ed8326;
+  --tone-magenta-bg: #2d1524;
+  --tone-magenta-fg: #e57bb2;
+  --tone-magenta-icon: #e57bb2;
+  --avatar-border: #ffffff26;
 
-  --elevation-raised: 0 0 0 1px #ffffff12, 0 1px 2px #00000066;
-  --elevation-overlay: 0 0 0 1px #ffffff1a, 0 8px 24px #00000080, 0 2px 6px #00000066;
-  --overlay: #000000a6;
+  --elevation-raised: 0 1px 1px 0 #01040999, 0 1px 3px 0 #01040999;
+  --elevation-overlay: 0 0 0 1px #3d444d, 0 6px 12px -3px #01040966, 0 6px 18px 0 #01040966;
+  --elevation-dialog: 0 0 0 1px #3d444d, 0 24px 48px 0 #010409;
+  --overlay: #010409a6;
 
-  --tooltip-surface: #28282c;
-  --tooltip-text: #f7f8f8;
-  --tooltip-border: #ffffff1a;
-  --chart-created: #579dff;
-  --chart-closed: #4bce97;
-  --chart-reopened: #e2b203;
+  --tooltip-surface: #3d444d;
+  --tooltip-text: #ffffff;
+  --tooltip-border: transparent;
+  --chart-created: #3fb950;
+  --chart-closed: #ab7df8;
+  --chart-reopened: #db6d28;
 
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238a8f98' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239198a1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }

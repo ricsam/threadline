@@ -1,18 +1,19 @@
+/* A deadline: a Primer Label; overdue takes the danger variant. */
 .deadline-badge {
   display: inline-flex;
   align-items: center;
   width: fit-content;
   height: 20px;
-  padding: 0 6px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--fill-neutral);
-  color: var(--text-secondary);
-  font: var(--font-body-small);
+  padding: 0 7px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-muted);
+  font: 500 12px/18px var(--font-sans);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 .deadline-badge.is-overdue {
+  border-color: var(--danger-solid);
   color: var(--status-danger);
-  background: var(--status-danger-surface);
 }

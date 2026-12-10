@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import * as Popover from "@radix-ui/react-popover";
-import { ArrowLeft, ArrowRight, Check, ChevronDown, CircleCheck, CircleSlash } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronDown } from "lucide-react";
 import type { IssueCloseReason, IssueReference } from "../../shared/types";
 import { api, message } from "../lib/api";
 import { Button, ErrorNotice } from "./ui/primitives";
+import { IssueStateIcon } from "./issue-state-icon";
 import "./close-issue-button.css";
 
 import { closeReasonLabels } from "../lib/issue-close-reasons";
@@ -14,9 +15,11 @@ const reasons: { value: IssueCloseReason; label: string; description: string }[]
 ];
 
 /** Selecting a reason never closes the issue. Confirm in the badge popover or with the footer's main action. */
-export function CloseIssueButton({ issueId, hasComment, disabled, closing, onClose, variant = "split" }: {
+export function CloseIssueButton({ issueId, hasComment, disabled, closing, onClose, variant = "split", size = "small" }: {
   issueId: string;
   variant?: "split" | "badge";
+  /** The badge's size: small in the board's side panel, medium on the issue page. */
+  size?: "small" | "medium";
   hasComment: boolean;
   disabled: boolean;
   closing: boolean;
@@ -28,7 +31,6 @@ export function CloseIssueButton({ issueId, hasComment, disabled, closing, onClo
   const [picking, setPicking] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
   const badge = variant === "badge";
-  const Icon = reason === "completed" ? CircleCheck : CircleSlash;
   const label = hasComment ? "Close with comment" : reasons.find((item) => item.value === reason)!.label;
   useEffect(() => { if (disabled) setOpen(false); }, [disabled]);
   useEffect(() => {
@@ -50,7 +52,7 @@ export function CloseIssueButton({ issueId, hasComment, disabled, closing, onClo
   const submit = <Button type="button" variant="secondary" disabled={disabled} className="close-issue-submit"
     title={`Close as ${closeReasonLabels[reason].toLowerCase()}${duplicate && reason === "duplicate" ? ` of !${duplicate.number}` : ""}`}
     onClick={() => void onClose(reason, reason === "duplicate" ? duplicate?.id : undefined)}>
-    <Icon size={16} aria-hidden="true" className={`close-reason-icon ${reason}`} />
+    <IssueStateIcon kind={reason} className="close-reason-icon" />
     {closing ? "Closing…" : label}
   </Button>;
   const duplicateSelection = reason === "duplicate" && duplicate && <small className="close-duplicate-selection">Duplicate of !{duplicate.number}</small>;
@@ -62,9 +64,9 @@ export function CloseIssueButton({ issueId, hasComment, disabled, closing, onClo
       {!badge && submit}
       <Popover.Root open={open} onOpenChange={(value) => { setOpen(value); if (!value) setPicking(false); }}>
         <Popover.Trigger asChild>
-          {badge ? <button type="button" className="state-badge open state-badge-action" disabled={disabled}
+          {badge ? <button type="button" className={`state-badge open is-open state-badge-action${size === "medium" ? " is-medium" : ""}`} disabled={disabled}
             title="Choose close reason" aria-label="Choose close reason" onKeyDown={openWithArrow}>
-            Open <ChevronDown size={12} strokeWidth={2.1} aria-hidden="true" />
+            <IssueStateIcon kind="open" size={size === "medium" ? 16 : 14} />Open<ChevronDown size={size === "medium" ? 14 : 12} strokeWidth={2.1} aria-hidden="true" />
           </button> : <Button type="button" variant="secondary" disabled={disabled} aria-label="Choose close reason" className="close-issue-toggle"
             onKeyDown={openWithArrow}>
             <ChevronDown size={16} aria-hidden="true" />
@@ -78,14 +80,13 @@ export function CloseIssueButton({ issueId, hasComment, disabled, closing, onClo
             setDuplicate(target); setReason("duplicate"); setOpen(badge); setPicking(false);
           }} /> : <div ref={menu} role="menu" aria-label="Close reason" onKeyDown={menuKeys}>
             {reasons.map((item) => {
-              const ReasonIcon = item.value === "completed" ? CircleCheck : CircleSlash;
               return <button type="button" role="menuitemradio" aria-checked={reason === item.value} tabIndex={-1} key={item.value}
                 className="close-reason-option" onClick={() => {
                   if (item.value === "duplicate") setPicking(true);
                   else { setReason(item.value); setOpen(badge); }
                 }}>
                 <Check size={16} aria-hidden="true" className={reason === item.value ? "" : "unchecked"} />
-                <ReasonIcon size={19} aria-hidden="true" className={`close-reason-icon ${item.value}`} />
+                <IssueStateIcon kind={item.value} size={18} className="close-reason-icon" />
                 <span><strong>{item.label}</strong><small>{item.description}</small></span>
                 {item.value === "duplicate" && <ArrowRight size={16} aria-hidden="true" />}
               </button>;

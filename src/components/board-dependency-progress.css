@@ -14,9 +14,9 @@
   display: block;
   flex: 1;
   min-width: 0;
-  height: 6px;
-  border-radius: var(--radius-sm);
-  background: linear-gradient(to right, var(--accent) var(--dependency-completion), var(--fill-neutral-hover) var(--dependency-completion));
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(to right, var(--status-done-dot) var(--dependency-completion), var(--fill-neutral-hover) var(--dependency-completion));
   /* Gaps are transparent so the selected-card background still shows through. */
   mask-image: repeating-linear-gradient(to right, #000 0, #000 calc(100% / var(--dependency-segments) - 2px), transparent calc(100% / var(--dependency-segments) - 2px), transparent calc(100% / var(--dependency-segments)));
 }

@@ -1,10 +1,10 @@
 .issue-dependencies {
   display: grid;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 14px;
+  padding: 16px;
   margin: 16px 0;
 }
 .dependencies-heading {
@@ -28,15 +28,10 @@
 .dependencies-heading .btn {
   font-size: 12px;
   font-weight: 500;
-  padding: 0 7px;
-  min-height: 24px;
-  height: 24px;
+  padding: 0 8px;
+  min-height: var(--control-height-compact);
+  height: var(--control-height-compact);
   border-radius: var(--radius-sm);
-  color: var(--text-secondary);
-}
-.dependencies-heading .btn:hover:not(:disabled) {
-  color: var(--text-primary);
-  background: var(--fill-neutral);
 }
 .dependencies-actions {
   display: flex;
@@ -50,20 +45,20 @@
   gap: 10px;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 .dependencies-progress progress {
   width: 96px;
-  height: 6px;
+  height: 8px;
   border: none;
   border-radius: var(--radius-full);
   overflow: hidden;
-  accent-color: var(--accent);
-  background: var(--surface-active);
+  accent-color: var(--status-done-dot);
+  background: var(--fill-neutral-hover);
 }
-.dependencies-progress progress::-webkit-progress-bar { background: var(--surface-active); }
-.dependencies-progress progress::-webkit-progress-value { background: var(--accent); }
-.dependencies-progress progress::-moz-progress-bar { background: var(--accent); }
+.dependencies-progress progress::-webkit-progress-bar { background: var(--fill-neutral-hover); }
+.dependencies-progress progress::-webkit-progress-value { background: var(--status-done-dot); }
+.dependencies-progress progress::-moz-progress-bar { background: var(--status-done-dot); }
 .relations-empty-note {
   margin: 0;
   font-size: 12px;
@@ -79,7 +74,7 @@
   font-size: 12px;
 }
 .dependencies-canvas-link {
-  color: var(--text-secondary);
+  color: var(--accent);
   font-weight: 500;
 }
 .dependencies-canvas-link:hover {
@@ -96,7 +91,7 @@
   color: var(--text-muted);
 }
 .dependencies-help-disclosure summary:hover {
-  color: var(--text-secondary);
+  color: var(--text-primary);
 }
 .dependencies-note {
   margin-top: 8px;

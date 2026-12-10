@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Link, useNavigate } from "react-router-dom";
-import { Bell, ChartNoAxesCombined, CircleCheck, CircleDot, CircleSlash, Columns3, Folder, GitBranch, LayoutGrid, List, LoaderCircle, LockKeyhole, MessageSquare, Plus, Search, Settings, Table2, X } from "lucide-react";
+import { Bell, ChartNoAxesCombined, Columns3, Folder, GitBranch, LayoutGrid, List, LoaderCircle, MessageSquare, Plus, Search, Settings, Table2, X } from "lucide-react";
 import type { IssueSearchResult } from "../../shared/types";
 import type { ViewSummary } from "../../shared/views";
 import { canCreateIssues } from "../../shared/access";
@@ -9,6 +9,7 @@ import { api, message } from "../lib/api";
 import { canCreateInWorkspace, issuePath, projectPath, useWorkspace, workspacePath } from "../lib/workspace";
 import { useIssueCreation } from "../lib/issue-creation";
 import { searchShortcutLabel, useGlobalSearchShortcut } from "../lib/issue-shortcuts";
+import { IssueStateIcon, issueStateKind } from "./issue-state-icon";
 import "./global-search.css";
 
 type IssueResults = { query: string; issues: IssueSearchResult[]; hasMore: boolean; error?: string };
@@ -41,13 +42,8 @@ function Highlight({ text, terms }: { text: string; terms: string[] }) {
 }
 
 function StateIcon({ issue }: { issue: IssueSearchResult }) {
-  if (issue.state === "draft") return <LockKeyhole size={15} className="global-search-state draft" aria-label="Draft" />;
-  if (issue.state === "closed") {
-    const reason = issue.closeReason ?? "completed";
-    const Icon = reason === "completed" ? CircleCheck : CircleSlash;
-    return <Icon size={15} className={`global-search-state closed close-${reason}`} aria-label="Closed" />;
-  }
-  return <CircleDot size={15} className="global-search-state open" aria-label="Open" />;
+  const kind = issueStateKind(issue.state, issue.closeReason);
+  return <IssueStateIcon kind={kind} className="global-search-state" label={issue.state === "draft" ? "Draft" : issue.state === "closed" ? "Closed" : "Open"} />;
 }
 
 // The same icons as the views page.

@@ -1,4 +1,5 @@
-.sidebar > nav { min-height: 0; overflow-y: auto; }
+/* The nav reaches the sidebar's edges, so the current item's indicator is not clipped by its scroll box. */
+.sidebar > nav { min-height: 0; overflow-y: auto; margin-inline: -8px; padding-inline: 8px; }
 .sidebar-projects section { border-radius: var(--radius-lg); }
 .sidebar-project-row { display: flex; align-items: center; gap: 2px; position: relative; }
 .sidebar-project-row[draggable="true"] { cursor: grab; }
@@ -9,10 +10,10 @@
 .sidebar-project-row.drop-after::after { content: ""; position: absolute; left: 8px; right: 8px; height: 2px; border-radius: var(--radius-xs); background: var(--accent); pointer-events: none; z-index: 1; }
 .sidebar-project-row.drop-before::before { top: 0; }
 .sidebar-project-row.drop-after::after { bottom: 0; }
-.sidebar-projects .is-drop-target { background: var(--surface-selected); box-shadow: inset 0 0 0 1px var(--accent-border); }
+.sidebar-projects .is-drop-target { background: var(--surface-selected); box-shadow: inset 0 0 0 1px var(--accent-emphasis-border); }
 .project-drop-hint { margin: 0; padding: 10px 12px; font-size: 12px; color: var(--accent); }
 /* Reveal row menus on hover or keyboard focus; touch screens always show them. */
-.sidebar-project-menu { position: absolute; top: 4px; right: 4px; padding: 0; width: 24px; height: 24px; opacity: 0; transition: opacity .12s ease; }
+.sidebar-project-menu { position: absolute; top: 4px; right: 8px; padding: 0; width: 24px; height: 24px; opacity: 0; transition: opacity .12s ease; }
 .sidebar-project-row:hover .sidebar-project-menu,
 .sidebar-project-row:focus-within .sidebar-project-menu,
 .sidebar-project-menu[aria-expanded="true"] { opacity: 1; }
