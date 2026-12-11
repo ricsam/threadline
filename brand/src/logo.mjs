@@ -60,7 +60,7 @@ function wordmarkPath({ x, baseline, capHeight, fill }) {
 }
 
 /** Horizontal lockup. Mark height is 1.25 × the wordmark's cap height; the gap is 2u. Tight view box. */
-export function logoSvg({ mark = brand.blue, knot = mark, word = brand.ink } = {}) {
+export function logoSvg({ mark = brand.blue, knot = mark, word = brand["logo-ink"] } = {}) {
   const height = MARK.box.size;
   const capHeight = height / 1.25;
   const baseline = (height + capHeight) / 2;
@@ -70,7 +70,7 @@ export function logoSvg({ mark = brand.blue, knot = mark, word = brand.ink } = {
 }
 
 /** Stacked lockup: the mark centred above the wordmark. */
-export function stackedSvg({ mark = brand.blue, knot = mark, word = brand.ink } = {}) {
+export function stackedSvg({ mark = brand.blue, knot = mark, word = brand["logo-ink"] } = {}) {
   const capHeight = 16;
   const gap = 11;
   const measure = wordmarkPath({ x: 0, baseline: 0, capHeight, fill: word });
@@ -83,7 +83,7 @@ export function stackedSvg({ mark = brand.blue, knot = mark, word = brand.ink } 
 }
 
 /** The wordmark alone, cap height 24 units, cropped to the ink. */
-export function wordmarkSvg({ word = brand.ink } = {}) {
+export function wordmarkSvg({ word = brand["logo-ink"] } = {}) {
   const capHeight = 24;
   const scale = capHeight / wordmark.capHeight;
   const top = -wordmark.bounds[1] * scale;
@@ -91,20 +91,21 @@ export function wordmarkSvg({ word = brand.ink } = {}) {
   return svg(Math.ceil(text.width), Math.ceil((top + wordmark.bounds[3] * scale) * 10) / 10, text.path);
 }
 
-/** The logo files the build writes: [path relative to brand/, svg]. */
+/** The logo files the build writes: [path relative to brand/, svg]. The logo keeps its own ink (`logo-ink`). */
 export function logoFiles() {
   const white = "#FFFFFF";
-  const paper = "#F7F8F8";
+  const paper = brand["logo-paper"];
+  const ink = brand["logo-ink"];
   return [
     ["logo/threadline-logo.svg", logoSvg()],
     ["logo/threadline-logo-dark.svg", logoSvg({ mark: brand.sky, word: paper })],
-    ["logo/threadline-logo-ink.svg", logoSvg({ mark: brand.ink })],
+    ["logo/threadline-logo-ink.svg", logoSvg({ mark: ink })],
     ["logo/threadline-logo-white.svg", logoSvg({ mark: white, word: white })],
     ["logo/threadline-logo-stacked.svg", stackedSvg()],
     ["logo/threadline-logo-stacked-dark.svg", stackedSvg({ mark: brand.sky, word: paper })],
     ["logo/threadline-mark.svg", markSvg({ line: brand.blue })],
     ["logo/threadline-mark-dark.svg", markSvg({ line: brand.sky })],
-    ["logo/threadline-mark-ink.svg", markSvg({ line: brand.ink })],
+    ["logo/threadline-mark-ink.svg", markSvg({ line: ink })],
     ["logo/threadline-mark-white.svg", markSvg({ line: white })],
     ["logo/threadline-mark-currentcolor.svg", markSvg({ line: "currentColor" })],
     ["logo/threadline-wordmark.svg", wordmarkSvg()],

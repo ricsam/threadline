@@ -50,20 +50,21 @@ PNG versions of the logos and marks are in [`logo/png/`](logo/png). Prefer the S
 
 ## Colour
 
-Blue for the brand and for action. The logo, the app icon and the primary buttons are Blue. The app's own interface takes its neutrals, borders, links and state colours from GitHub's Primer design system (see [the design system](../docs/development/design-system.md)); the ink and night below are the kit's own, for the wordmark, this kit and the social cards.
+Blue for the brand and for action. The logo, the app icon and the primary buttons are Blue. Everything else takes GitHub's look: the app's neutrals, borders, links and state colours come from GitHub's Primer design system (see [the design system](../docs/development/design-system.md)), and the kit uses the same greys, so its Ink and Night are GitHub's text colour and dark page. The logo keeps its own ink.
 
 | Name | Hex | Role |
 | --- | --- | --- |
-| Blue | `#0C66E4` | Brand, primary buttons, links, selection (5.2:1 on white) |
-| Blue 400 | `#579DFF` | Blue on dark surfaces: links, focus, the logo (6.9:1 on Night) |
+| Blue | `#0C66E4` | Brand: the logo, the app icon, primary buttons (5.2:1 on white) |
+| Blue 400 | `#579DFF` | The mark on dark surfaces (6.9:1 on Night) |
 | Knot | `#CCE0FF` | The knot inside the app icon |
-| Ink | `#172B4D` | The wordmark and the kit's text (14.1:1 on white) |
+| Ink | `#1F2328` | The kit's text: GitHub's text colour (15.7:1 on white) |
+| Logo ink | `#172B4D` | The wordmark and the one-colour logo (14.1:1 on white) |
 | Paper | `#FFFFFF` | Light surfaces |
-| Night | `#0F1011` | The kit's dark background |
+| Night | `#0D1117` | The kit's dark background: GitHub's dark page |
 
-On dark backgrounds the mark and links take Blue 400. In the app, the primary button stays `#0C66E4` with a white label in both themes.
+On dark backgrounds the mark takes Blue 400 and the wordmark `#F7F8F8`. In the app, the primary button stays `#0C66E4` with a white label in both themes, and links, focus and selection take GitHub's accent blue (`#0969DA`, `#4493F8` on dark).
 
-The full blue and ink scales, the status colours and the contrast of every recommended pairing are in the brand sheet and in `tokens/`. The app has its own tokens in `src/theme.css`; [`docs/development/design-system.md`](../docs/development/design-system.md) describes every token and component.
+The blue scale, Primer's neutral scales (Ink for light, Night for dark), GitHub's state colours and the contrast of every recommended pairing are in the brand sheet and in `tokens/`. The app has its own tokens in `src/theme.css`, which `tokens/tokens.css` mirrors; [`docs/development/design-system.md`](../docs/development/design-system.md) describes every token and component.
 
 ![Colour palette, scales and accessible pairings](preview/color.png)
 
@@ -87,7 +88,7 @@ Familiar, GitHub-style surfaces and controls. The interface takes its look from 
 
 The mark's line, thread and knot belong to the logo. They are not drawn into the interface as connectors, dividers or decoration.
 
-The brand sheet's design-language page (`preview/language.png`) still shows the interface before it took GitHub's look.
+![Design language: surfaces, shape, state labels, controls and the board in light and dark](preview/language.png)
 
 ## Voice
 
@@ -157,7 +158,7 @@ Where the kit is applied across the product:
 | --- | --- | --- |
 | App sidebar and sign-in | `src/components/brand.tsx`, `src/App.tsx`, `src/pages/auth.tsx` | App icon tile (sidebar), horizontal logo lockup (sign-in) |
 | App favicon, manifest and link previews | `index.html`, `public/` | `favicon/` (`favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, PWA icons), `social/og-card.png` |
-| App theme tokens | `src/theme.css` | Blue `#0C66E4`, Blue 400 `#579DFF` on dark, the blue-grey neutrals and the dark surfaces (`tokens/tokens.css`) |
+| App theme tokens | `src/theme.css` | Blue `#0C66E4` for the primary button and the sidebar tile, the logo's own colours for the sign-in lockup (`--brand-*`), and Primer's neutrals, which `tokens/tokens.css` mirrors |
 | Docs | `docs/logo/`, `docs/favicon.svg`, `docs/docs.json` | `logo/threadline-logo.svg`, `-dark.svg`, `favicon/favicon.svg`, `#0C66E4` / `#579DFF` / `#0055CC` |
 | macOS app | `macos/scripts/generate-icons.swift`, `macos/Sources/Threadline/BrandMark.swift` | The mark's three shapes on `#0C66E4` with `#CCE0FF` knot, monochrome menu-bar template and toolbar mark |
 | Repository README | `README.md` | `logo/threadline-logo.svg`, `-dark.svg` |
@@ -169,6 +170,7 @@ Everything here is generated from [`src/`](src), so the files cannot drift apart
 - [`src/logo.mjs`](src/logo.mjs): the mark's geometry and the lockups.
 - [`src/tokens.mjs`](src/tokens.mjs): colours, type, radii, shadows, motion. Keep them equal to `src/theme.css`, which the app reads.
 - [`src/sheet.mjs`](src/sheet.mjs), [`src/social.mjs`](src/social.mjs): the brand sheet and the social cards.
+- [`src/icons.mjs`](src/icons.mjs): the issue state icons and the few Lucide icons that the sheet and the social cards draw.
 - [`src/wordmark.json`](src/wordmark.json): the wordmark's outline, written by [`tools/outline-wordmark.py`](tools/outline-wordmark.py).
 
 ```sh
