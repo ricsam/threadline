@@ -11,6 +11,9 @@
   color: var(--text-muted);
   font: var(--font-body);
   text-align: left;
+}
+/* It spans the column like New issue: the nav item's side margins, which load later, do not apply. */
+.sidebar-utilities .sidebar-search {
   margin: 0;
 }
 .sidebar-search:hover {

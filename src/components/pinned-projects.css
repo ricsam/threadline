@@ -1,5 +1,5 @@
-/* The nav reaches the sidebar's edges, so the current item's indicator is not clipped by its scroll box. */
-.sidebar > nav { min-height: 0; overflow-y: auto; margin-inline: -8px; padding-inline: 8px; }
+/* The nav scrolls only up and down. It reaches the sidebar's edges, so the current item's indicator is not clipped by its scroll box. */
+.sidebar > nav { min-height: 0; overflow-x: hidden; overflow-y: auto; margin-inline: -8px; padding-inline: 8px; }
 .sidebar-projects section { border-radius: var(--radius-lg); }
 .sidebar-project-row { display: flex; align-items: center; gap: 2px; position: relative; }
 .sidebar-project-row[draggable="true"] { cursor: grab; }

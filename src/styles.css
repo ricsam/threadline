@@ -882,7 +882,7 @@ kbd {
   flex-wrap: wrap;
   gap: 8px 16px;
   min-height: 48px;
-  padding: 8px 24px;
+  padding: 8px 16px;
   border-bottom: 1px solid var(--border);
   background: var(--surface-page);
 }
@@ -988,7 +988,7 @@ kbd {
     align-items: end;
     gap: 0 16px;
     min-height: 0;
-    padding: 16px 24px 0;
+    padding: 12px 16px 0;
   }
   .workspace-header-bar > .breadcrumbs {
     grid-area: crumbs;
@@ -1008,7 +1008,7 @@ kbd {
     margin-top: 8px;
   }
   .workspace-header-bar:not(:has(> .page-tabs)) {
-    padding-bottom: 16px;
+    padding-bottom: 12px;
   }
   .workspace-header-bar .personal-back-link {
     display: none;
@@ -1067,7 +1067,7 @@ kbd {
   white-space: nowrap;
 }
 .workspace-notices {
-  padding: 12px 24px 0;
+  padding: 12px 16px 0;
 }
 .workspace-subbar {
   display: flex;
@@ -1078,6 +1078,15 @@ kbd {
   min-height: 48px;
   padding: 8px 24px;
   background: var(--surface-page);
+}
+/* A collection keeps 16 px gutters, with the issue panel open beside it or not. Its filters, table and
+   pages are shared with the Unassigned issues dialog, which keeps its own. */
+.project-issues .workspace-subbar,
+.project-issues .issue-pagination {
+  padding-inline: 16px;
+}
+.project-issues .issue-table-scroll {
+  margin-inline: 16px;
 }
 .workspace-subbar-left {
   display: flex;
@@ -1383,7 +1392,7 @@ kbd {
   gap: 8px;
   align-items: start;
   overflow-x: auto;
-  padding: 8px 24px 24px;
+  padding: 4px 16px 24px;
 }
 .board-summary {
   margin: 0;
@@ -1404,7 +1413,7 @@ kbd {
 .board-summary-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-xs); }
 .dialog-content.board-unassigned-dialog { width: min(1200px, calc(100vw - 32px)); }
 .board-empty-notice {
-  margin: 12px 24px 0;
+  margin: 12px 16px 0;
   font: var(--font-body);
   color: var(--text-secondary);
 }
@@ -3231,14 +3240,7 @@ fieldset.is-read-only:disabled {
   .project-issues.has-detail {
     grid-template-columns: minmax(320px, 1fr) min(var(--issue-sidebar-width, 560px), calc(100% - 320px));
   }
-  .has-detail .workspace-header-bar {
-    padding: 12px 16px 0;
-  }
-  .has-detail .workspace-subbar {
-    padding: 8px 16px;
-  }
   .has-detail .board {
-    padding: 4px 16px 24px;
     grid-template-columns: var(--board-template);
     overflow-x: auto;
   }

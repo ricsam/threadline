@@ -59,15 +59,15 @@ Taken, with exact values from `@primer/primitives` (the functional tokens of the
 
 ## 4. Layout and shell
 
-- **Sidebar.** 240 px wide (210 px in windows up to 1150 px), resizable from 200 to 420 px, on the page colour with a hairline on the right. From the top: logo and name, workspace switcher, search (drawn as a field) and New issue (a default button), the main destinations, the project list, settings, the account menu. Items follow GitHub's NavList: 32 px rows in default ink, a quiet hover, and the current item on a neutral tint, set in 600, with a 4 × 24 px blue bar 8 px to its left. Below 768 px the sidebar is a 260 px drawer that opens over the page.
-- **Collection header** (a project, All issues, a saved view). 16 px above, 24 px gutters. The parent as a breadcrumb (accent links), then the title at 20/28 in 600 with its counter and owner, and the page's actions on the right: search, Display, the primary New issue, the menu. The view tabs (List, Board) are GitHub's UnderlineNav on the header's bottom line, and the filter bar is a 48 px row below. The header measures its own width: under 720 px (a small window, or the column beside an open issue panel) the actions move to a row of their own under the title.
+- **Sidebar.** 240 px wide (210 px in windows up to 1150 px), resizable from 200 to 420 px, on the page colour with a hairline on the right. From the top: logo and name, workspace switcher, search (drawn as a field) and New issue (a default button), the main destinations, the project list, settings, the account menu. The destinations and the project list scroll up and down, never sideways. Items follow GitHub's NavList: 32 px rows in default ink, a quiet hover, and the current item on a neutral tint, set in 600, with a 4 × 24 px blue bar 8 px to its left. Below 768 px the sidebar is a 260 px drawer that opens over the page.
+- **Collection header** (a project, All issues, a saved view). 12 px above (and below, when it has no view tabs), 16 px gutters, whether or not the issue panel is open beside it. The parent as a breadcrumb (accent links), then the title at 20/28 in 600 with its counter and owner, and the page's actions on the right: search, Display, the primary New issue, the menu. The view tabs (List, Board) are GitHub's UnderlineNav on the header's bottom line, and the filter bar is a 48 px row below. The header measures its own width: under 720 px (a small window, or the column beside an open issue panel) the actions move to a row of their own under the title.
 - **Other pages.** A title at 20/28 in 600, an optional line of description in muted ink, and the page's primary action on the right. A page that belongs to another one shows its parent as a breadcrumb above the title.
-- **Board.** GitHub Projects' columns: lanes at least 272 px wide, 8 px apart, each a bordered well. Cards are 8 px apart.
-- **List.** A table in a bordered box with a muted header row, 24 px from the page edges.
+- **Board.** GitHub Projects' columns: lanes at least 272 px wide, 8 px apart, each a bordered well, 16 px from the collection's edges. Cards are 8 px apart.
+- **List.** A table in a bordered box with a muted header row, 16 px from the collection's edges.
 - **Issue.** A sticky 48 px header with breadcrumbs that end in the key. Then GitHub's issue header: the title and key, and a line with the state and who opened the issue when, over a hairline. From 1100 px the page has two columns: the description, linked work, relations, discussion and history on the left, and a 296 px sidebar of fields on the right; the content is centred at most 1232 px wide. Below 1100 px, and in the board's side panel, the fields are a strip of compact pickers under the title.
 - **Settings and administration.** One column of bordered boxes, at most 960 px wide, 24 px apart.
 - **Phones** (below 768 px). The collection header is a 48 px bar with the navigation button, the title and the actions, over a 40 px strip with the view switch, Filters and Display, which open bottom sheets. Board lanes scroll sideways and snap; the list becomes a stack of rows without a table; creating an issue fills the screen.
-- **Gutters.** 24 px on pages, 16 px in the side panel, 12 px on phones.
+- **Gutters.** 24 px on pages; 16 px in collections (a project, All issues, a saved view), with the issue panel open beside them or not, and in the side panel; 12 px on phones.
 
 ## 5. Colour
 
@@ -288,7 +288,7 @@ GitHub's **system font stacks**: `-apple-system, BlinkMacSystemFont, "Segoe UI",
 
 The scale is Primer's: 2, 4, 6, 8, 12, 16, 20, 24, 32, 40 and 48 px. Stylesheets write these values directly.
 
-Rules of thumb: 4 between a label and its pill or between tags; 8 between cards, between buttons in a row and between an icon and its label; 16 inside boxes and comments and between the fields of a form; 24 for page gutters and between boxes.
+Rules of thumb: 4 between a label and its pill or between tags; 8 between cards, between buttons in a row and between an icon and its label; 16 inside boxes and comments, between the fields of a form and for a collection's gutters; 24 for page gutters and between boxes.
 
 ## 8. Shape
 
@@ -437,7 +437,7 @@ States: hover `--surface-card-hover` with the actions shown; a focus ring on the
 
 ### Selection bar
 
-`.bulk-command-dock`. When issues are selected, a bar floats at the bottom centre of the collection: overlay surface, radius 12, the count with a clear button, then small invisible actions and a More menu. On phones it spans the width.
+`.bulk-command-dock`. When issues are selected, a bar floats 20 px above the bottom, centred in the collection: between the navigation and the window's edge, or the issue panel while it is open. In a collection narrower than the bar, the bar starts 16 px inside the collection and runs over the panel's edge, never the navigation. With the navigation closed the bar keeps 64 px from the window's edges, clear of the button that reopens the navigation. Overlay surface, radius 12, the count with a clear button, then small invisible actions and a More menu. In a dialog it stays inside the dialog; on phones it spans the width.
 
 ### Issue page and sidebar
 
@@ -603,6 +603,8 @@ Decided by the project's owner on 10 December 2026, when the interface moved fro
 7. Tags are neutral outlined labels; they have no colour of their own.
 8. A board card's actions (select, drag, menu) sit at the top of the card, not in its footer. The rank stays in the footer.
 9. The brand kit takes the same look: its design-language sheet and social cards are drawn after GitHub, and its ink and dark background are GitHub's. The logo keeps its colours, in the kit and in the app.
+
+Decided by the project's owner on 11 December 2026: a collection keeps the compact spacing it had beside the issue panel (16 px gutters, 12 px above the header) whether or not the panel is open, and the selection bar sits between the navigation and the panel.
 
 Still in force from 9 December 2026: the logo is blue; a board card shows the people tagged on the issue (up to three avatars, then a count), not its author; text fields meet 3:1 against the page (now in both themes); the base size is 14 px; Tailwind stays for now.
 

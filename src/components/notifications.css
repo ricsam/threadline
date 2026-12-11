@@ -1,5 +1,6 @@
+/* A button does not stretch like the links around it: it fills the row inside a nav item's 4 px side margins. */
 button.notifications-nav-item {
-  width: 100%;
+  width: calc(100% - 8px);
   border: 0;
   background: transparent;
   text-align: left;
