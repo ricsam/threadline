@@ -1,14 +1,17 @@
 .copy-issue-body { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .copy-issue-body > .notification { flex-basis: 100%; box-shadow: none; }
 .copy-issue-icon.btn {
-  width: 24px;
-  height: 24px;
-  min-height: 24px;
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
   padding: 0;
+  border: 0;
   border-radius: var(--radius-sm);
-  color: var(--text-muted);
+  background: transparent;
+  box-shadow: none;
+  color: var(--control-icon);
 }
 .copy-issue-icon.btn:hover:not(:disabled) {
-  background: var(--fill-neutral);
+  background: var(--surface-hover);
   color: var(--text-primary);
 }

@@ -1,20 +1,21 @@
 .views-page { min-width: 0; }
 .views-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
 .views-heading h1 { margin: 0; }
-.views-heading p { max-width: 650px; margin-top: 4px; font: var(--font-body); color: var(--text-secondary); }
+.views-heading p { max-width: 650px; margin-top: 4px; font: var(--font-body); color: var(--text-muted); }
 .views-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
 .views-toolbar label { display: flex; align-items: center; gap: 8px; }
 .views-toolbar label > select { width: auto; margin-top: 0; }
 .views-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 272px), 1fr)); gap: 16px; }
-/* A view is a card that opens it: kind, name, who can see it. */
-.view-tile { position: relative; min-width: 0; padding: 16px; border-radius: var(--radius-lg); background: var(--surface-panel); box-shadow: var(--elevation-raised); transition: background-color 150ms ease; }
-.view-tile:hover { background: var(--surface-panel-hover); }
+/* A view is a bordered card that opens it: kind, name, who can see it. */
+.view-tile { position: relative; min-width: 0; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface-card); transition: border-color 80ms ease; }
+.view-tile:hover { border-color: var(--border-strong); }
 /* The menu sits in the corner, above the stretched title link that follows the kind label. */
 .view-tile .view-kind { padding-right: 32px; }
 .view-kind svg { width: 16px; height: 16px; }
 .view-tile-menu { position: absolute; z-index: 1; top: 12px; right: 8px; }
-.view-tile h2 { margin: 12px 0 4px; font: var(--font-heading-small); letter-spacing: 0; overflow-wrap: anywhere; }
-.view-tile-link { color: inherit; text-decoration: none; }
+.view-tile h2 { margin: 12px 0 4px; font: var(--font-heading-small); overflow-wrap: anywhere; }
+.view-tile-link { color: var(--accent); text-decoration: none; }
+.view-tile:hover .view-tile-link { text-decoration: underline; text-underline-offset: 0.2em; }
 .view-tile-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-lg); }
 .view-tile-link:focus-visible { outline: none; }
 .view-tile-link:focus-visible::after { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
@@ -23,9 +24,9 @@
 /* The whole card opens the view, so the written hint stays out of sight. */
 .view-open { display: none; }
 .views-empty { grid-column: 1 / -1; display: grid; justify-items: center; gap: 8px; padding: 64px 20px; text-align: center; }
-.views-empty h2 { font: var(--font-heading-small); letter-spacing: 0; }
-.views-empty p { max-width: 420px; font: var(--font-body); color: var(--text-secondary); }
-.view-read-only-note { margin: 8px 0 16px; font: var(--font-body-small); color: var(--text-secondary); }
+.views-empty h2 { font: var(--font-heading-large); }
+.views-empty p { max-width: 480px; font: var(--font-body); color: var(--text-muted); }
+.view-read-only-note { margin: 8px 0 16px; font: var(--font-body-small); color: var(--text-muted); }
 /* Keep the canvas view menu beside its title on narrow screens too. */
 .canvas-heading .views-heading { margin-bottom: 8px; flex-direction: row; flex-wrap: nowrap; }
 .canvas-heading .views-heading > div { min-width: 0; }

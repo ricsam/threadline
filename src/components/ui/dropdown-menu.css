@@ -4,9 +4,9 @@
   max-width: calc(100vw - 16px);
   max-height: var(--radix-dropdown-menu-content-available-height);
   overflow: auto;
-  padding: 4px;
+  padding: 8px;
   border: 0;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--surface-overlay);
   color: var(--text-primary);
   box-shadow: var(--elevation-overlay);
@@ -52,14 +52,14 @@
   overflow-wrap: anywhere;
 }
 .dropdown-menu-label {
-  padding: 8px 8px 4px;
+  padding: 6px 8px 4px;
   color: var(--text-muted);
   font: var(--font-heading-xxsmall);
 }
 .dropdown-menu-separator {
   height: 1px;
-  margin: 4px 0;
-  background: var(--border);
+  margin: 6px -8px;
+  background: var(--border-subtle);
 }
 .dropdown-menu-trailing {
   display: inline-flex;

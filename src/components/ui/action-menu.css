@@ -6,15 +6,15 @@
   max-width: calc(100vw - 16px);
   max-height: calc(100dvh - 16px);
   overflow: auto;
-  padding: 4px;
+  padding: 8px;
   border: 0;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--surface-overlay);
   color: var(--text-primary);
   box-shadow: var(--elevation-overlay);
   box-sizing: border-box;
 }
-.action-menu:popover-open { display: flex; flex-direction: column; }
+.action-menu:popover-open { display: flex; flex-direction: column; gap: 2px; }
 .action-menu:popover-open:not([data-positioned]) { visibility: hidden; }
 .action-menu [role="menuitem"] {
   display: flex; align-items: center; gap: 8px; width: 100%; min-height: 32px;
@@ -28,16 +28,16 @@
 .action-menu [role="menuitem"].action-menu-item-danger:hover,
 .action-menu [role="menuitem"].action-menu-item-danger:focus-visible { background: var(--status-danger-surface); }
 .action-menu [aria-disabled="true"],
-.action-menu [role="menuitem"].action-menu-item-danger[aria-disabled="true"] { color: var(--text-muted); cursor: default; }
-.action-menu [role="menuitem"].action-menu-item-danger[aria-disabled="true"] svg { color: var(--text-muted); }
+.action-menu [role="menuitem"].action-menu-item-danger[aria-disabled="true"] { color: var(--text-disabled); cursor: default; }
+.action-menu [role="menuitem"].action-menu-item-danger[aria-disabled="true"] svg { color: var(--text-disabled); }
 .action-menu [aria-disabled="true"]:hover { background: transparent; }
 .action-menu [role="separator"] {
-  border-top: 1px solid var(--border); margin: 4px 0;
+  border-top: 1px solid var(--border-subtle); margin: 6px -8px;
 }
 /* A note wraps within a fixed width instead of stretching the menu to its sentence length. */
 .action-menu.has-note { width: 280px; }
 .action-menu-note {
-  margin: 4px 0 0; padding: 8px 8px 4px; border-top: 1px solid var(--border);
+  margin: 6px -8px 0; padding: 8px 16px 2px; border-top: 1px solid var(--border-subtle);
   font: var(--font-body-small); color: var(--text-muted); overflow-wrap: anywhere;
 }
 @media (pointer: coarse) { .action-menu [role="menuitem"] { min-height: 44px; } }

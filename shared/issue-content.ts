@@ -114,3 +114,10 @@ export function replaceLeadingTitle(title: string, body: string): string {
   const heading = leadingHeading(body);
   return `${titleHeading(title)}\n\n${heading ? body.slice(heading.end).replace(/^(?:[ \t]*\r?\n)+/, "") : body}`;
 }
+
+/** The body after its leading heading, for views that show the issue's title on its own.
+ * Null when the body does not open with a heading: such a view shows the whole body. */
+export function bodyAfterLeadingTitle(body: string): string | null {
+  const heading = leadingHeading(body);
+  return heading ? body.slice(heading.end).replace(/^(?:[ \t]*\r?\n)+/, "") : null;
+}

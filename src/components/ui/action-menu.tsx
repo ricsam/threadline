@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
-import { EllipsisVertical } from "lucide-react";
+import { Ellipsis } from "lucide-react";
 import "./action-menu.css";
 
 export interface ActionMenuItem {
@@ -91,7 +91,7 @@ export function ActionMenu({ label, items, note, triggerClassName = "", triggerR
           panel.current?.showPopover();
         }
       }}>
-      {triggerIcon ?? <EllipsisVertical size={16} aria-hidden="true" />}
+      {triggerIcon ?? <Ellipsis size={16} aria-hidden="true" />}
     </button>
     <div ref={panel} id={id} popover="auto" role="menu" aria-label={label} aria-describedby={note ? `${id}-note` : undefined}
       className={`action-menu${note ? " has-note" : ""}`}

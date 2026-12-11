@@ -2,7 +2,7 @@
 .canvas-sides-presets { display: grid; gap: 8px; }
 .canvas-sides-presets .field-label { margin: 0; }
 .canvas-sides-presets > div { display: flex; flex-wrap: wrap; gap: 8px; }
-.canvas-sides-presets .btn[aria-pressed="true"] { background: var(--surface-selected); color: var(--text-selected); }
+.canvas-sides-presets .btn[aria-pressed="true"] { background: var(--control-bg-active); border-color: var(--border-strong); color: var(--text-selected); font-weight: 600; }
 /* The four sides surround a preview of the card, matching where they are on the canvas. */
 .canvas-sides-editor {
   display: grid; align-items: center; gap: 14px 16px;
@@ -16,7 +16,8 @@
 .canvas-sides-preview {
   grid-area: card; position: relative; display: grid; place-items: center; min-height: 92px; margin: 10px 0; padding: 14px;
   border-radius: var(--radius-md);
-  background: var(--surface-panel); box-shadow: var(--elevation-raised);
+  border: 1px solid var(--border);
+  background: var(--surface-card); box-shadow: var(--elevation-raised);
   font-weight: 600; text-align: center; overflow-wrap: anywhere;
 }
 .canvas-sides-marker {

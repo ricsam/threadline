@@ -124,7 +124,7 @@ function RelationshipSection({ title, icon, rows, workspaceSlug, children }: {
     {children}
     <ul className="issue-hover-card-rows">
       {rows.map(row => <li key={row.id}>
-        <IssueStateBadge state={row.state} closeReason={row.duplicate ? "duplicate" : undefined} />
+        <IssueStateBadge state={row.state} closeReason={row.duplicate ? "duplicate" : undefined} variant="icon" />
         <div>
           <a href={issuePath({ workspaceSlug, number: row.number })}><span className="muted">!{row.number}</span> {row.title}</a>
           {row.duplicate && <small className="muted">Closed as a duplicate of this issue</small>}

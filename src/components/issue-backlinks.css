@@ -4,7 +4,7 @@
   min-width: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 14px;
+  padding: 16px;
   margin: 16px 0;
 }
 .backlinks-heading {
@@ -28,15 +28,10 @@
 .backlinks-heading .btn {
   font-size: 12px;
   font-weight: 500;
-  padding: 0 7px;
-  min-height: 24px;
-  height: 24px;
+  padding: 0 8px;
+  min-height: var(--control-height-compact);
+  height: var(--control-height-compact);
   border-radius: var(--radius-sm);
-  color: var(--text-secondary);
-}
-.backlinks-heading .btn:hover:not(:disabled) {
-  color: var(--text-primary);
-  background: var(--fill-neutral);
 }
 @media (max-width: 600px) {
   .issue-backlinks { padding: 12px; }

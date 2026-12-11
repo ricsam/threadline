@@ -1,7 +1,22 @@
-/* Issue page.
- * Full page: a breadcrumb header, the issue and its activity in the main column, and a
- * Details panel on the right. The board's side panel shows the same markup stacked,
- * with the fields as a strip of compact pickers under the header. */
+/* Issue page, in the layout of a GitHub issue.
+ * A sticky header with the breadcrumb and actions; the title, then the state and who opened
+ * the issue; then the description and the discussion as boxes on a timeline. The full page
+ * puts the fields in a sidebar on the right; the board's side panel and narrow windows show
+ * them as a strip of compact pickers under the title. */
+.detail-container {
+  --issue-gutter: 16px;
+  --issue-max: 100%;
+}
+/* Everything under the header keeps the gutter; the full page centres it at GitHub's width. */
+.detail-container > :not(.issue-detail-header) {
+  margin-inline: max(var(--issue-gutter), calc((100% - var(--issue-max)) / 2));
+}
+.detail-container > .read-only-note,
+.detail-container > .error {
+  margin-top: 16px;
+  margin-bottom: 0;
+}
+
 .issue-detail-header {
   display: flex;
   align-items: center;
@@ -12,10 +27,11 @@
   border-bottom: 1px solid var(--border);
   background: var(--surface-page);
 }
-.is-standalone-detail > .detail-form > .issue-detail-header {
+.is-standalone-detail > .issue-detail-header {
   position: sticky;
   top: 0;
   z-index: 20;
+  padding: 8px 24px;
 }
 .issue-detail-header .detail-title {
   flex: 1;
@@ -44,13 +60,12 @@
 .issue-detail-header h2 {
   margin: 0;
   font: var(--font-body);
-  letter-spacing: 0;
   white-space: nowrap;
 }
 .issue-permalink {
-  font: var(--font-ui);
+  font: var(--font-heading-xsmall);
   font-variant-numeric: tabular-nums;
-  color: var(--text-secondary);
+  color: var(--text-primary);
   text-decoration: none;
 }
 .issue-permalink:hover {
@@ -59,16 +74,16 @@
 }
 .issue-permalink:focus-visible {
   outline: 2px solid var(--focus-ring);
-  outline-offset: 3px;
+  outline-offset: 2px;
   border-radius: var(--radius-xs);
 }
-/* A lozenge that opens a menu or reopens the issue. */
+/* A state label that opens the close menu or reopens the issue. */
 .state-badge-action {
   font-family: inherit;
   cursor: pointer;
 }
 .state-badge-action:hover:not(:disabled) {
-  background-image: linear-gradient(var(--fill-neutral), var(--fill-neutral));
+  background-image: linear-gradient(color-mix(in srgb, currentColor 14%, transparent), color-mix(in srgb, currentColor 14%, transparent));
 }
 .state-badge-action:focus-visible {
   outline: 2px solid var(--focus-ring);
@@ -90,7 +105,6 @@
   min-height: var(--control-height);
   height: var(--control-height);
   padding: 0 8px;
-  color: var(--text-secondary);
 }
 .issue-window-actions .icon-button {
   width: var(--control-height);
@@ -98,49 +112,102 @@
 }
 .issue-window-actions .issue-share-button,
 .issue-window-actions .issue-edit-inline {
-  gap: 6px;
-  padding: 0 10px;
+  gap: 8px;
+  padding: 0 12px;
 }
 
-/* Fields. Stacked layouts: a strip of compact pickers; labels appear in the Details panel only. */
+/* The title, then the state and who opened the issue, over a hairline. */
+.issue-title-block {
+  padding: 16px 0;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.issue-title {
+  font: 400 24px/32px var(--font-sans);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+.issue-title-number {
+  font-weight: 300;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.issue-title-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.issue-title-summary {
+  min-width: 0;
+  font: var(--font-body);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+.issue-title-summary strong {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.issue-title-summary a {
+  color: var(--accent);
+}
+
+.issue-layout {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.issue-main {
+  min-width: 0;
+}
+.issue-main > .detail-form {
+  margin-bottom: 16px;
+}
+
+/* Fields. Stacked layouts: a strip of compact pickers; labels appear in the sidebar only. */
 .issue-properties-strip {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 8px;
-  padding: 8px 16px;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface-page);
+  padding: 0 0 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border-subtle);
 }
-.issue-details,
-.issue-details-card,
 .issue-fields,
 .issue-field {
   display: contents;
 }
 .issue-field-label,
-.issue-details-heading,
 .issue-field-extra {
   display: none;
 }
-.issue-details-status {
-  display: inline-flex;
-  align-items: center;
-}
-.issue-created-meta {
-  margin-left: auto;
-  font: var(--font-body-small);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
+.issue-field-empty {
   color: var(--text-muted);
 }
+.issue-field-people {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.issue-field-people li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font: var(--font-heading-xsmall);
+  overflow-wrap: anywhere;
+}
 
-/* Linked status pills above the prose; nothing when empty. */
+/* Linked status pills above the description; nothing when empty. */
 .issue-quick-links {
   display: flex;
   align-items: center;
-  padding: 8px 16px 0;
-  background: var(--surface-page);
+  margin-bottom: 16px;
 }
 .issue-quick-links:not(:has(.external-links)) {
   display: none;
@@ -148,44 +215,25 @@
 .issue-quick-links .external-links-compact {
   margin: 0;
 }
-
 .issue-draft-note {
-  margin: 12px 16px 0;
-}
-
-/* Read-first issue surface: no editor chrome until editing. */
-.issue-detail-body {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-.issue-detail-body.is-reading {
-  padding: 16px 16px 8px;
-}
-.issue-detail-body.is-editing {
-  padding: 12px 16px 8px;
+  margin: 0 0 16px;
 }
 .issue-read-surface {
   min-width: 0;
-  min-height: 80px;
+  min-height: 48px;
 }
-.issue-read-surface .markdown-content > h1:first-child {
-  font: var(--font-heading-medium);
-  letter-spacing: -0.008em;
-  margin: 0 0 16px;
-}
-.issue-detail-body > .settings-help {
-  margin: 0;
-  font: var(--font-body-small);
+.issue-no-description {
+  font: var(--font-body);
+  font-style: italic;
+  color: var(--text-muted);
 }
 
 /* Linked work and relations, below the description. */
 .issue-relations-block {
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  margin: 16px 16px 0;
+  gap: 16px;
+  margin: 0 0 16px;
 }
 .issue-relations-block:empty {
   display: none;
@@ -217,7 +265,6 @@
 .issue-relations-subheading {
   margin: 0;
   font: var(--font-heading-xsmall);
-  letter-spacing: 0;
   color: var(--text-primary);
   display: inline-flex;
   align-items: center;
@@ -226,19 +273,37 @@
 .detail-container .issue-relations-block .issue-dependencies,
 .detail-container .issue-relations-block .issue-backlinks {
   margin: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  padding: 0;
 }
 
+/* The discussion: its heading is for assistive technology; the comments speak for themselves. */
 .detail-container .comments {
-  margin-top: 32px;
-  padding: 0 16px 24px;
+  margin-top: 0;
+  padding: 0 0 24px;
   max-width: none;
 }
+.detail-container .comments > h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .detail-container .issue-history {
-  margin: 16px 16px 24px;
+  margin: 0 0 24px;
+}
+/* Narrow columns keep the small avatar in each comment's header instead of the big one beside it. */
+.detail-container:not(.is-standalone-detail) .comment > .comment-avatar {
+  display: none;
+}
+.detail-container:not(.is-standalone-detail) .comment-header-avatar {
+  display: inline-grid;
+  margin-right: 4px;
+}
+.detail-container:not(.is-standalone-detail) .comment-timeline::before {
+  left: 16px;
 }
 
 /* Full page */
@@ -247,88 +312,51 @@
   max-width: none;
 }
 .detail-container.is-standalone-detail {
+  --issue-gutter: 24px;
+  --issue-max: 1232px;
   max-width: none;
   margin: 0;
   background: var(--surface-page);
+  min-height: 100dvh;
 }
-.is-standalone-detail > .detail-form > .issue-detail-header {
-  padding: 8px 24px;
+.is-standalone-detail .issue-title-block {
+  padding-top: 24px;
 }
-.is-standalone-detail .issue-read-surface .markdown-content > h1:first-child {
-  font: var(--font-heading-large);
-  letter-spacing: -0.012em;
+.is-standalone-detail .issue-title {
+  font: var(--font-title-large);
+}
+/* On the full page, everything in the main column lines up with the comment boxes, right of the avatars. */
+@media (min-width: 768px) {
+  .is-standalone-detail .detail-form > :is(.issue-quick-links, .issue-draft-note),
+  .is-standalone-detail .issue-main > :is(.issue-relations-block, .issue-history) {
+    margin-left: 56px;
+  }
 }
 @media (min-width: 1100px) {
-  /* Two columns: the form's parts and the sections after it flow in the main column;
-     the fields leave the flow and stay in view on the right. */
-  .is-standalone-detail {
-    --issue-details-width: 320px;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    min-height: 100dvh;
-    padding: 0 calc(var(--issue-details-width) + 64px) 48px 24px;
+  /* Two columns: the issue and its discussion on the left, the fields in a sidebar on the right. */
+  .is-standalone-detail .issue-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 296px;
+    grid-template-areas: "main aside";
+    align-items: start;
+    column-gap: 32px;
   }
-  .is-standalone-detail > .detail-form {
-    display: contents;
+  .is-standalone-detail .issue-main {
+    grid-area: main;
   }
-  .is-standalone-detail > .detail-form > .issue-detail-header {
-    order: -1;
-    margin: 0 calc(-1 * (var(--issue-details-width) + 64px)) 0 -24px;
-  }
-  .is-standalone-detail > .read-only-note,
-  .is-standalone-detail > .error {
-    margin: 16px 0 0;
-  }
-  .is-standalone-detail > .detail-form > .issue-properties-strip {
-    position: absolute;
-    top: 49px;
-    right: 24px;
-    bottom: 0;
-    width: var(--issue-details-width);
+  .is-standalone-detail .issue-properties-strip {
+    grid-area: aside;
+    position: sticky;
+    top: 64px;
     display: block;
     padding: 0;
+    margin: 0;
     border: 0;
-    background: transparent;
   }
-  .is-standalone-detail .issue-details {
-    position: sticky;
-    top: 73px;
+  /* GitHub's sidebar: each field a section with a small heading, set off by hairlines. */
+  .is-standalone-detail .issue-fields {
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    padding-top: 24px;
-  }
-  .is-standalone-detail .issue-details-status {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .is-standalone-detail .issue-details-status .state-badge {
-    height: var(--control-height);
-    gap: 6px;
-    padding: 0 12px;
-    font: 600 14px/20px var(--font-sans);
-  }
-  .is-standalone-detail .issue-details-card {
-    display: block;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-  }
-  .is-standalone-detail .issue-details-heading {
-    display: block;
-    margin: 0;
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--border);
-    font: var(--font-heading-xsmall);
-    letter-spacing: 0;
-  }
-  .is-standalone-detail .issue-fields {
-    display: grid;
-    grid-template-columns: 104px minmax(0, 1fr);
-    align-items: center;
-    gap: 4px 8px;
-    padding: 12px 16px;
     font: var(--font-body);
   }
   .is-standalone-detail .issue-fields > .issue-placement-controls,
@@ -337,31 +365,31 @@
   }
   .is-standalone-detail .issue-fields .error,
   .is-standalone-detail .issue-fields .issue-placement-warning {
-    grid-column: 1 / -1;
-    margin: 0;
+    margin: 0 0 16px;
   }
+  .is-standalone-detail .issue-field,
   .is-standalone-detail .issue-field-extra {
-    display: contents;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-width: 0;
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .is-standalone-detail .issue-fields > .issue-field:last-child {
+    margin-bottom: 0;
+    border-bottom: 0;
   }
   .is-standalone-detail .issue-field-label {
-    display: flex;
-    align-items: center;
-    align-self: start;
-    min-height: var(--control-height);
-    color: var(--text-secondary);
+    display: block;
+    font: var(--font-heading-xxsmall);
+    color: var(--text-muted);
   }
   .is-standalone-detail .issue-field > :not(.issue-field-label) {
     min-width: 0;
-    justify-self: start;
     max-width: 100%;
-  }
-  .is-standalone-detail .issue-field > .issue-meta {
-    padding: 6px 0;
-  }
-  .is-standalone-detail .issue-field-person {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
   }
   .is-standalone-detail .issue-fields time {
     font-variant-numeric: tabular-nums;
@@ -370,7 +398,7 @@
   .is-standalone-detail .issue-fields .issue-placement-trigger,
   .is-standalone-detail .issue-fields .issue-deadline-trigger,
   .is-standalone-detail .issue-fields .deadline-edit-button {
-    height: var(--control-height);
+    height: var(--control-height-compact);
     max-width: calc(100% + 8px);
     margin-left: -8px;
     padding: 0 8px;
@@ -378,6 +406,7 @@
     border: 0;
     border-radius: var(--radius-sm);
     background: transparent;
+    box-shadow: none;
     font: var(--font-body);
     color: var(--text-primary);
   }
@@ -388,34 +417,10 @@
   .is-standalone-detail .issue-fields .issue-placement-trigger[data-state="open"],
   .is-standalone-detail .issue-fields .issue-deadline-trigger:hover:not(:disabled),
   .is-standalone-detail .issue-fields .deadline-edit-button:hover:not(:disabled) {
-    background: var(--fill-neutral);
+    background: var(--surface-hover);
   }
   .is-standalone-detail .issue-fields .issue-vote {
     margin-left: -4px;
-  }
-  .is-standalone-detail .issue-created-meta {
-    display: none;
-  }
-  .is-standalone-detail .issue-quick-links {
-    padding: 24px 0 0;
-  }
-  .is-standalone-detail .issue-draft-note {
-    margin: 16px 0 0;
-  }
-  .is-standalone-detail .issue-detail-body.is-reading {
-    padding: 24px 0 8px;
-  }
-  .is-standalone-detail .issue-detail-body.is-editing {
-    padding: 24px 0 8px;
-  }
-  .is-standalone-detail .issue-relations-block {
-    margin: 24px 0 0;
-  }
-  .is-standalone-detail.detail-container .comments {
-    padding: 0 0 24px;
-  }
-  .is-standalone-detail.detail-container .issue-history {
-    margin: 16px 0 24px;
   }
 }
 
@@ -431,19 +436,11 @@
 .issue-detail-sidebar .detail-container {
   max-width: none;
 }
-/* Keep the header sticky through the discussion, not just the issue form. */
-.issue-detail-sidebar .detail-form {
-  display: contents;
-}
 .issue-detail-sidebar .issue-detail-header {
   position: sticky;
   top: 0;
   z-index: 6;
   background: var(--surface-page);
-}
-.issue-detail-sidebar .read-only-note,
-.issue-detail-sidebar .detail-container > .error {
-  margin: 12px 16px 0;
 }
 .issue-detail-sidebar.is-expanded {
   position: fixed;
@@ -459,8 +456,7 @@
   padding: 0;
 }
 .issue-detail-sidebar.is-expanded .detail-container {
-  max-width: 960px;
-  margin: 0 auto;
+  --issue-max: 960px;
 }
 .issue-detail-sidebar.is-expanded .issue-detail-header {
   top: 0;
@@ -469,7 +465,7 @@
 .issue-share-popover {
   z-index: 100;
   width: min(360px, calc(100vw - 32px));
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--surface-overlay);
   box-shadow: var(--elevation-overlay);
   padding: 16px;
@@ -492,11 +488,12 @@
 
 /* Mobile issue page (<= 767px): edge to edge, sticky 48px bar, safe-area padding. */
 @media (max-width: 767px) {
+  .detail-container,
   .detail-container.is-standalone-detail {
-    min-height: 100dvh;
+    --issue-gutter: 12px;
   }
   .issue-detail-header,
-  .is-standalone-detail > .detail-form > .issue-detail-header {
+  .is-standalone-detail > .issue-detail-header {
     min-height: 48px;
     height: 48px;
     flex-wrap: nowrap;
@@ -521,34 +518,26 @@
   .issue-window-actions .issue-share-button span {
     display: none;
   }
-  .issue-properties-strip {
-    padding: 8px 12px;
+  .is-standalone-detail .issue-title-block {
+    padding-top: 16px;
   }
-  .issue-created-meta {
-    margin-left: 0;
-    flex-basis: 100%;
+  .is-standalone-detail .issue-title {
+    font: 400 24px/32px var(--font-sans);
   }
-  .issue-quick-links {
-    padding: 8px 12px 0;
+  .is-standalone-detail .comment > .comment-avatar {
+    display: none;
   }
-  .issue-detail-body.is-reading {
-    padding: 16px 12px 8px;
+  .is-standalone-detail .comment-header-avatar {
+    display: inline-grid;
+    margin-right: 4px;
   }
-  .issue-detail-body.is-editing {
-    padding: 12px 12px 8px;
-  }
-  .issue-read-surface .markdown-content > h1:first-child,
-  .is-standalone-detail .issue-read-surface .markdown-content > h1:first-child {
-    font: var(--font-heading-medium);
-  letter-spacing: -0.008em;
-  }
-  .issue-relations-block {
-    margin: 16px 12px 0;
+  .is-standalone-detail .comment-timeline::before {
+    left: 16px;
   }
   .detail-container .comments {
-    padding: 0 12px max(24px, env(safe-area-inset-bottom));
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
   }
   .detail-container .issue-history {
-    margin: 16px 12px max(24px, env(safe-area-inset-bottom));
+    margin-bottom: max(24px, env(safe-area-inset-bottom));
   }
 }

@@ -10,8 +10,8 @@
   flex-wrap: nowrap;
   gap: 4px;
   max-width: calc(100vw - 32px);
-  padding: 4px 8px;
-  border-radius: var(--radius-lg);
+  padding: 6px 8px;
+  border-radius: var(--radius-xl);
   background: var(--surface-overlay);
   color: var(--text-primary);
   box-shadow: var(--elevation-overlay);
@@ -59,7 +59,7 @@
   gap: 6px;
   min-width: 0;
   margin: 0;
-  font: 600 12px/16px var(--font-sans);
+  font: 600 12px/18px var(--font-sans);
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -82,7 +82,7 @@
 }
 
 .dock-clear-btn.icon-button:hover:not(:disabled) {
-  background: var(--fill-neutral);
+  background: var(--surface-hover);
   color: var(--text-primary);
 }
 
@@ -107,18 +107,18 @@
   padding: 0 8px;
   gap: 6px;
   border-radius: var(--radius-sm);
-  font: 500 12px/16px var(--font-sans);
-  color: var(--text-primary);
+  font: 500 12px/18px var(--font-sans);
+  color: var(--control-fg);
   white-space: nowrap;
   flex-shrink: 0;
 }
 
 .bulk-command-dock .dock-action-btn.btn > svg {
-  color: var(--text-secondary);
+  color: var(--control-icon);
 }
 
 .bulk-command-dock .dock-action-btn.btn:hover:not(:disabled) {
-  background: var(--fill-neutral);
+  background: var(--surface-hover);
 }
 
 .bulk-command-dock .dock-action-btn.btn:hover:not(:disabled) > svg {

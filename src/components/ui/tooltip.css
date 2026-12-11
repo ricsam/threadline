@@ -1,6 +1,6 @@
 .styled-tooltip {
   z-index: 1000;
-  max-width: min(240px, calc(100vw - 16px));
+  max-width: min(250px, calc(100vw - 16px));
   padding: 4px 8px;
   border: 0;
   border-radius: var(--radius-sm);
@@ -8,6 +8,7 @@
   color: var(--tooltip-text);
   box-shadow: inset 0 0 0 1px var(--tooltip-border);
   font: var(--font-body-small);
+  text-align: center;
   overflow-wrap: anywhere;
   user-select: none;
 }

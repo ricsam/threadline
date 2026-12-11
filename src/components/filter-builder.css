@@ -18,7 +18,7 @@
   min-height: var(--control-height-compact);
   height: var(--control-height-compact);
   padding: 0 8px;
-  font: 500 12px/16px var(--font-sans);
+  font: 500 12px/18px var(--font-sans);
 }
 .table-filters {
   min-width: 0;
@@ -39,14 +39,15 @@
 .table-filters .filter-builder {
   width: 100%;
 }
+/* A filter: Primer's Token, a pill with a round remove button. */
 .filter-chip {
   display: inline-flex;
-  align-items: stretch;
+  align-items: center;
   max-width: 100%;
   min-width: 0;
-  height: var(--control-height-compact);
-  border: 0;
-  border-radius: var(--radius-sm);
+  height: var(--control-height-xsmall);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
   background: var(--fill-neutral);
   color: var(--text-primary);
 }
@@ -63,20 +64,29 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   max-width: 300px;
+  height: 100%;
   text-align: left;
-  font: 500 12px/24px var(--font-sans);
-  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  font: 500 12px/22px var(--font-sans);
+  border-radius: var(--radius-full) 0 0 var(--radius-full);
+  padding-left: 10px;
 }
 .filter-chip-remove {
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 24px;
-  color: var(--text-secondary);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  width: 16px;
+  height: 16px;
+  margin: 0 4px 0 2px;
+  padding: 0;
+  color: var(--text-muted);
+  border-radius: 50%;
 }
-.filter-chip button:hover {
+.filter-chip-edit:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.filter-chip-remove:hover {
   background: var(--fill-neutral-hover);
   color: var(--text-primary);
 }
@@ -84,18 +94,24 @@
   opacity: 0.5;
   cursor: default;
 }
-/* Tag chips mirror highlighted tags: included in the accent color, excluded in the danger color. */
+/* Tag chips mirror highlighted tags: included in the accent colour, excluded in the danger colour. */
 .filter-chip.filter-chip-include {
   background: var(--accent-surface);
+  border-color: var(--accent-border);
   color: var(--accent);
 }
 .filter-chip.filter-chip-exclude {
   background: var(--status-danger-surface);
+  border-color: var(--status-danger-border);
   color: var(--status-danger);
 }
-.filter-chip.filter-chip-include button:hover,
-.filter-chip.filter-chip-exclude button:hover {
-  background: color-mix(in srgb, currentColor 10%, transparent);
+.filter-chip.filter-chip-include .filter-chip-remove,
+.filter-chip.filter-chip-exclude .filter-chip-remove {
+  color: inherit;
+}
+.filter-chip.filter-chip-include .filter-chip-remove:hover,
+.filter-chip.filter-chip-exclude .filter-chip-remove:hover {
+  background: color-mix(in srgb, currentColor 14%, transparent);
 }
 .filter-join {
   color: var(--text-muted);
@@ -103,29 +119,23 @@
 }
 .filter-add.btn,
 .filter-clear.btn {
-  font: 500 12px/16px var(--font-sans);
+  font: 500 12px/18px var(--font-sans);
   padding: 0 8px;
   min-height: var(--control-height-compact);
   height: var(--control-height-compact);
   gap: 4px;
   white-space: nowrap;
 }
-.filter-add.btn {
-  color: var(--text-secondary);
-}
-.filter-add.btn:hover:not(:disabled) {
-  background: var(--fill-neutral);
-  color: var(--text-primary);
-}
+.filter-add.btn,
 .filter-clear.btn {
-  color: var(--text-secondary);
+  color: var(--control-fg);
 }
+.filter-add.btn:hover:not(:disabled),
 .filter-clear.btn:hover:not(:disabled) {
-  color: var(--text-primary);
-  background: var(--fill-neutral);
+  background: var(--surface-hover);
 }
 .filter-reset-default.btn {
-  font: 500 12px/16px var(--font-sans);
+  font: 500 12px/18px var(--font-sans);
   padding: 0 8px;
   min-height: var(--control-height-compact);
   height: var(--control-height-compact);
@@ -135,7 +145,6 @@
 }
 .filter-reset-default.btn:hover:not(:disabled) {
   background: var(--accent-surface);
-  color: var(--accent-hover);
 }
 /* Mobile filters bottom sheet presentation */
 .sheet-body .filter-builder {
@@ -148,16 +157,17 @@
 }
 .sheet-body .filter-chip {
   height: 34px;
-  border-radius: var(--radius-sm);
 }
 .sheet-body .filter-chip-edit {
   font-size: 14px;
   line-height: 32px;
-  padding: 0 10px;
+  padding: 0 10px 0 14px;
   max-width: calc(100vw - 84px);
 }
 .sheet-body .filter-chip-remove {
-  width: 32px;
+  width: 24px;
+  height: 24px;
+  margin-right: 4px;
 }
 .sheet-body .filter-add.btn,
 .sheet-body .filter-clear.btn,
@@ -243,7 +253,7 @@
   max-height: var(--radix-popover-content-available-height);
   overflow: auto;
   padding: 16px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--surface-overlay);
   color: var(--text-primary);
   box-shadow: var(--elevation-overlay);
@@ -278,7 +288,7 @@
 }
 .filter-values-caption {
   font: var(--font-heading-xxsmall);
-  color: var(--text-secondary);
+  color: var(--text-primary);
 }
 .filter-value-options {
   display: grid;
@@ -287,7 +297,7 @@
   max-height: 240px;
   overflow-y: auto;
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-lg);
   padding: 4px;
 }
 .filter-value-options label {
@@ -337,7 +347,7 @@
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--accent);
-  font: 500 12px/16px var(--font-sans);
+  font: 500 12px/18px var(--font-sans);
   cursor: pointer;
 }
 .filter-values-clear:hover:not(:disabled) {

@@ -156,7 +156,7 @@ export function IssueRelationshipList({ items, label, workspaceSlug, disabled, c
             if ((event.nativeEvent as globalThis.MouseEvent).shiftKey) selectRange(item.id);
             else toggle(item.id, event.target.checked);
           }} />
-        <IssueStateBadge state={item.state} closeReason={item.duplicate ? "duplicate" : undefined} />
+        <IssueStateBadge state={item.state} closeReason={item.duplicate ? "duplicate" : undefined} variant="icon" />
         <div className="relationship-source">
           <Link className="relationship-link" ref={node => { if (node) links.current.set(item.id, node); else links.current.delete(item.id); }}
             to={workspacePath(workspaceSlug, `/issues/${item.number}`)} onClick={navigate}>

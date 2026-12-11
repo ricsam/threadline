@@ -3,11 +3,11 @@
 @theme {
   --color-primary: var(--accent);
   --font-sans:
-    "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-    "Segoe UI", sans-serif;
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial,
+    sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
   --font-mono:
-    "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular,
-    Menlo, Monaco, Consolas, monospace;
+    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono",
+    monospace;
 }
 :root {
   font-family: var(--font-sans);
@@ -15,7 +15,6 @@
   background: var(--surface-page);
   font-size: 14px;
   line-height: 20px;
-  font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -85,8 +84,8 @@ a {
   border-radius: var(--radius-xs);
 }
 .link:hover {
-  color: var(--accent-hover);
   text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 h1,
 h2,
@@ -96,11 +95,9 @@ p {
 }
 h1 {
   font: var(--font-heading-large);
-  letter-spacing: -0.012em;
 }
 h2 {
   font: var(--font-heading-medium);
-  letter-spacing: -0.008em;
 }
 h3 {
   font: var(--font-heading-small);
@@ -118,8 +115,8 @@ small {
 label,
 .field-label {
   display: block;
-  font: var(--font-heading-xxsmall);
-  color: var(--text-secondary);
+  font: var(--font-heading-xsmall);
+  color: var(--text-primary);
 }
 input:not([type="checkbox"]):not([type="radio"]),
 textarea,
@@ -129,17 +126,13 @@ select {
   background: var(--surface-input);
   border: 1px solid var(--border-input);
   border-radius: var(--radius-sm);
-  padding: 5px 8px;
+  padding: 5px 12px;
   color: var(--text-primary);
   min-height: var(--control-height);
   font: var(--font-body);
   outline: none;
-  transition: border-color 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
-}
-input:not([type="checkbox"]):not([type="radio"]):hover:not(:focus):not(:disabled),
-textarea:hover:not(:focus):not(:disabled),
-select:hover:not(:focus):not(:disabled) {
-  background-color: var(--surface-subtle);
+  box-shadow: var(--input-shadow);
+  transition: border-color 80ms ease, box-shadow 80ms ease, background-color 80ms ease;
 }
 /* Keep native select behavior, but give the indicator consistent spacing. */
 select {
@@ -163,24 +156,28 @@ textarea::placeholder {
 label > input,
 label > textarea,
 label > select {
-  margin-top: 4px;
+  margin-top: 8px;
 }
 /* Help text inside a label, under its field. */
 label > small {
   display: block;
   margin-top: 4px;
   font: var(--font-body-small);
+  font-weight: 400;
   color: var(--text-muted);
 }
 textarea {
   resize: vertical;
 }
+/* Primer's focus: the border takes the accent and a 2 px outline sits on it. */
 input:not([type="checkbox"]):not([type="radio"]):focus,
 textarea:focus,
 select:focus {
   background-color: var(--surface-input);
   border-color: var(--focus-ring);
-  box-shadow: inset 0 0 0 1px var(--focus-ring);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -1px;
+  box-shadow: none;
 }
 input[readonly] {
   background: var(--surface-subtle);
@@ -189,9 +186,10 @@ input[readonly] {
 input:not([type="checkbox"]):not([type="radio"]):disabled,
 textarea:disabled,
 select:disabled {
-  border-color: transparent;
+  border-color: var(--border);
   background-color: var(--fill-disabled);
   color: var(--text-disabled);
+  box-shadow: none;
   cursor: not-allowed;
 }
 /* Checkboxes and radios: one drawn control, so both themes match. :where() keeps
@@ -216,7 +214,7 @@ input:where([type="radio"]) {
   border-radius: 50%;
 }
 input:where([type="checkbox"], [type="radio"]):hover:not(:disabled) {
-  background-color: var(--surface-subtle);
+  border-color: var(--text-muted);
 }
 input:where([type="checkbox"], [type="radio"]):focus {
   box-shadow: none;
@@ -281,70 +279,104 @@ legend {
 }
 :focus-visible {
   outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+/* Small controls and links in running text keep their ring outside. */
+input:where([type="checkbox"], [type="radio"]):focus-visible,
+:where(p, li) a:focus-visible,
+:where(.link, .markdown-content a, .breadcrumbs a):focus-visible {
   outline-offset: 2px;
 }
+/* Buttons: Primer's default, primary (green), invisible and danger buttons. */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   min-height: var(--control-height);
   padding: 0 12px;
   border-radius: var(--radius-sm);
   font: var(--font-ui);
-  border: 0;
+  border: 1px solid transparent;
   white-space: nowrap;
+  user-select: none;
   transition:
-    background-color 120ms ease,
-    color 120ms ease,
-    box-shadow 120ms ease;
+    background-color 80ms ease,
+    border-color 80ms ease,
+    color 80ms ease;
+}
+.btn > svg {
+  color: var(--btn-icon, currentColor);
 }
 .btn-primary {
-  background: var(--accent-solid);
-  color: var(--on-accent);
+  background: var(--button-primary-bg);
+  border-color: var(--button-primary-border);
+  color: var(--button-primary-fg);
+  box-shadow: var(--control-shadow);
 }
 .btn-primary:hover:not(:disabled) {
-  background: var(--accent-solid-hover);
+  background: var(--button-primary-bg-hover);
 }
 .btn-primary:active:not(:disabled) {
-  background: var(--accent-solid-pressed);
+  background: var(--button-primary-bg-active);
 }
 .btn-secondary {
-  background: var(--fill-neutral);
-  color: var(--text-primary);
+  --btn-icon: var(--control-icon);
+  background: var(--control-bg);
+  border-color: var(--control-border);
+  color: var(--control-fg);
+  box-shadow: var(--control-shadow);
 }
 .btn-secondary:hover:not(:disabled) {
-  background: var(--fill-neutral-hover);
+  background: var(--control-bg-hover);
 }
 .btn-secondary:active:not(:disabled) {
-  background: var(--fill-neutral-pressed);
+  background: var(--control-bg-active);
 }
 .btn-ghost {
+  --btn-icon: var(--control-icon);
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--control-fg);
 }
 .btn-ghost:hover:not(:disabled) {
-  background: var(--fill-neutral);
-  color: var(--text-primary);
+  background: var(--surface-hover);
 }
 .btn-ghost:active:not(:disabled) {
-  background: var(--fill-neutral-hover);
+  background: var(--surface-active);
 }
+/* Danger: red text on a default button that turns solid red under the pointer. */
 .btn-danger {
-  background: var(--danger-solid);
-  color: var(--on-danger);
+  background: var(--control-bg);
+  border-color: var(--control-border);
+  color: var(--button-danger-fg);
+  box-shadow: var(--control-shadow);
 }
 .btn-danger:hover:not(:disabled) {
-  background: var(--danger-solid-hover);
+  background: var(--danger-solid);
+  border-color: var(--button-primary-border);
+  color: var(--on-danger);
 }
-/* Disabled buttons go neutral, whatever their variant. */
+.btn-danger:active:not(:disabled) {
+  background: var(--danger-solid-hover);
+  color: var(--on-danger);
+}
+/* Disabled buttons keep their shape and lose their colour. */
 .btn:disabled {
+  --btn-icon: currentColor;
   background: var(--fill-disabled);
+  border-color: var(--border-subtle);
   color: var(--text-disabled);
+  box-shadow: none;
   opacity: 1;
+}
+.btn-primary:disabled {
+  background: var(--button-primary-bg-disabled);
+  border-color: var(--button-primary-border);
+  color: var(--button-primary-fg-disabled);
 }
 .btn-ghost:disabled {
   background: transparent;
+  border-color: transparent;
 }
 .icon-button {
   display: inline-flex;
@@ -356,22 +388,22 @@ legend {
   background: transparent;
   border: 0;
   border-radius: var(--radius-sm);
-  color: var(--text-secondary);
-  transition: background-color 120ms ease, color 120ms ease;
+  color: var(--control-icon);
+  transition: background-color 80ms ease, color 80ms ease;
 }
 .icon-button:hover:not(:disabled) {
-  background: var(--fill-neutral);
+  background: var(--surface-hover);
   color: var(--text-primary);
 }
 .icon-button:active:not(:disabled) {
-  background: var(--fill-neutral-hover);
+  background: var(--surface-active);
 }
-/* Compact density (24 px) for controls inside dense rows: filters, cards, pagination. */
+/* Small density (28 px) for controls inside dense rows: filters, cards, pagination. */
 .btn.is-compact {
   min-height: var(--control-height-compact);
   padding: 0 8px;
   gap: 4px;
-  font: 500 12px/16px var(--font-sans);
+  font: 500 12px/18px var(--font-sans);
 }
 .icon-button.is-compact {
   width: var(--control-height-compact);
@@ -380,25 +412,30 @@ legend {
 .muted {
   color: var(--text-muted);
 }
+/* Counter: Primer's neutral pill. */
 .count {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 24px;
+  min-width: 20px;
+  height: 18px;
   background: var(--fill-neutral);
+  border: 0;
   border-radius: var(--radius-full);
   padding: 0 6px;
-  font: var(--font-body-small);
+  font: 500 12px/18px var(--font-sans);
   font-variant-numeric: tabular-nums;
   color: var(--text-primary);
   vertical-align: middle;
   letter-spacing: 0;
 }
+/* Flash: a tinted box with a hairline in the tone. */
 .error {
   background: var(--status-danger-surface);
+  border: 1px solid var(--status-danger-border);
   border-radius: var(--radius-sm);
   padding: 12px 16px;
-  color: var(--status-danger);
+  color: var(--text-primary);
   margin-bottom: 16px;
   overflow-wrap: anywhere;
 }
@@ -457,7 +494,7 @@ legend {
   border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  padding: 12px 12px 0;
+  padding: 12px 8px 0;
   z-index: 40;
 }
 .navigation-resizer {
@@ -507,12 +544,13 @@ legend {
   justify-content: space-between;
   gap: 8px;
   min-height: 32px;
-  padding: 0 0 0 4px;
+  padding: 0 0 0 8px;
   margin-bottom: 12px;
 }
 .sidebar-header .brand {
   gap: 8px;
-  font: var(--font-heading-small);
+  font: var(--font-heading-xsmall);
+  font-size: 16px;
 }
 .sidebar-header .brand-mark {
   width: 24px;
@@ -529,23 +567,25 @@ legend {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-bottom: 12px;
+  margin: 0 4px 12px;
 }
+/* Primer NavList: default ink, a quiet hover, and the current item with a blue bar at its left edge. */
 .nav-item {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
   height: 32px;
-  color: var(--text-secondary);
+  color: var(--text-primary);
   padding: 0 8px;
   border-radius: var(--radius-sm);
-  font: var(--font-ui);
-  margin: 0 0 2px;
-  transition: background-color 110ms ease, color 110ms ease;
+  font: var(--font-body);
+  margin: 0 4px 2px;
+  transition: background-color 80ms ease, color 80ms ease;
 }
 .nav-item > svg {
   color: var(--text-muted);
-  transition: color 110ms ease;
+  transition: color 80ms ease;
 }
 .nav-item span {
   overflow: hidden;
@@ -556,17 +596,25 @@ legend {
   flex-shrink: 0;
   width: 100%;
   height: 32px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--fill-neutral);
-  color: var(--text-primary);
-  text-align: left;
+  padding: 0 8px 0 12px;
   margin: 0;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-sm);
+  background: var(--control-bg);
+  box-shadow: var(--control-shadow);
+  color: var(--control-fg);
+  font: var(--font-ui);
+  text-align: left;
 }
 .sidebar-create-issue:hover {
-  background: var(--fill-neutral-hover);
-  color: var(--text-primary);
+  background: var(--control-bg-hover);
+  color: var(--control-fg);
+}
+.sidebar-create-issue:active {
+  background: var(--control-bg-active);
+}
+.sidebar-create-issue > svg {
+  color: var(--control-icon);
 }
 .sidebar-create-issue kbd {
   margin-left: auto;
@@ -574,23 +622,26 @@ legend {
 .nav-item:hover {
   background: var(--surface-hover);
 }
-.nav-item:hover > svg {
-  color: var(--text-secondary);
+.nav-item:active {
+  background: var(--surface-active);
 }
 .nav-item.active {
-  background: var(--surface-selected);
+  background: var(--surface-current);
   color: var(--text-selected);
+  font-weight: 600;
+}
+.nav-item.active::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 12px);
+  left: -8px;
+  width: 4px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  background: var(--nav-current-indicator);
 }
 .nav-item.active > svg {
-  color: var(--text-selected);
-}
-/* The hovered tint is darker, so the label steps darker with it and stays above 4.5:1. */
-.nav-item.active:hover {
-  background: var(--surface-selected-hover);
-  color: var(--accent-hover);
-}
-.nav-item.active:hover > svg {
-  color: var(--accent-hover);
+  color: var(--text-primary);
 }
 .nav-label {
   display: flex;
@@ -598,23 +649,27 @@ legend {
   justify-content: space-between;
   font: var(--font-heading-xxsmall);
   color: var(--text-muted);
-  padding: 16px 8px 6px;
+  padding: 16px 12px 6px;
 }
 .sidebar-nav-footer {
-  margin-top: 8px;
+  margin: 8px 4px 0;
   padding-top: 8px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--border-subtle);
+}
+.sidebar-nav-footer .nav-item {
+  margin-inline: 0;
 }
 .sidebar-empty {
-  padding: 8px;
+  padding: 8px 12px;
   font: var(--font-body-small);
   color: var(--text-muted);
 }
 .sidebar-bottom {
-  margin-top: auto;
-  border-top: 1px solid var(--border);
+  margin: auto 4px 0;
+  border-top: 1px solid var(--border-subtle);
   padding: 8px 0;
 }
+/* People: circles with a hairline ring, as Primer draws avatars. */
 .avatar {
   display: inline-grid;
   place-items: center;
@@ -624,6 +679,7 @@ legend {
   border-radius: 50%;
   background: var(--tone-bg, var(--fill-neutral-hover));
   border: 0;
+  box-shadow: inset 0 0 0 1px var(--avatar-border);
   color: var(--tone-fg, var(--text-primary));
   font: 600 11px/1 var(--font-sans);
   text-transform: uppercase;
@@ -634,9 +690,9 @@ legend {
   font-size: 10px;
 }
 .avatar.large {
-  width: 32px;
-  height: 32px;
-  font-size: 14px;
+  width: 40px;
+  height: 40px;
+  font-size: 16px;
 }
 /* Overlapping avatars: each one is ringed in the colour of the surface it sits on. */
 .avatar-stack {
@@ -646,13 +702,13 @@ legend {
   padding-left: 2px;
 }
 .avatar-stack > .avatar {
-  box-shadow: 0 0 0 2px var(--avatar-ring, var(--surface-panel));
+  box-shadow: inset 0 0 0 1px var(--avatar-border), 0 0 0 2px var(--avatar-ring, var(--surface-card));
 }
 .avatar-stack > .avatar + .avatar {
   margin-left: -4px;
 }
 .avatar-more {
-  background: var(--surface-active);
+  background: var(--control-bg-active);
   color: var(--text-primary);
   letter-spacing: -0.02em;
 }
@@ -667,9 +723,9 @@ legend {
 kbd {
   padding: 0 4px;
   border-radius: var(--radius-sm);
-  background: var(--surface-panel);
+  background: transparent;
   box-shadow: inset 0 0 0 1px var(--border);
-  font: 500 11px/16px var(--font-sans);
+  font: 400 11px/16px var(--font-sans);
   white-space: nowrap;
   color: var(--text-muted);
 }
@@ -689,20 +745,20 @@ kbd {
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 .page-heading h1 .count {
-  margin-left: 6px;
+  margin-left: 8px;
   position: relative;
-  top: -3px;
+  top: -2px;
 }
 .page-heading p {
   margin-top: 4px;
   font: var(--font-body);
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 .page-heading .breadcrumbs {
-  margin-bottom: 4px;
+  margin-bottom: 8px;
 }
 .project-description { white-space: pre-wrap; overflow-wrap: anywhere; }
 .project-grid {
@@ -710,17 +766,18 @@ kbd {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
+/* A project card: a bordered box, as GitHub draws repository cards. */
 .project-card {
   display: block;
-  background: var(--surface-panel);
-  border: 0;
-  box-shadow: var(--elevation-raised);
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  box-shadow: none;
   padding: 16px;
   border-radius: var(--radius-lg);
-  transition: box-shadow 150ms ease, background-color 150ms ease;
+  transition: border-color 80ms ease, background-color 80ms ease;
 }
 .project-card:hover {
-  background: var(--surface-panel-hover);
+  border-color: var(--border-strong);
 }
 .card-top {
   display: flex;
@@ -736,17 +793,24 @@ kbd {
   place-items: center;
   background: var(--tone-bg, var(--tone-blue-bg));
   color: var(--tone-icon, var(--tone-blue-icon));
+  box-shadow: inset 0 0 0 1px var(--avatar-border);
 }
 .project-card h2 {
-  font: var(--font-heading-small);
-  letter-spacing: 0;
+  font: var(--font-heading-xsmall);
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--accent);
   overflow-wrap: anywhere;
+}
+.project-card:hover h2 {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 .project-card p {
   font: var(--font-body-small);
   color: var(--text-muted);
   margin-top: 4px;
-  min-height: 32px;
+  min-height: 36px;
   /* Two lines of running text: a description's own line breaks would spend the second line on an ellipsis. */
   white-space: normal;
   display: -webkit-box;
@@ -762,6 +826,7 @@ kbd {
   font: var(--font-body-small);
   font-variant-numeric: tabular-nums;
 }
+/* Blankslate: an icon, a heading, a line of muted text, then an action. */
 .empty-state {
   display: flex;
   align-items: center;
@@ -773,30 +838,31 @@ kbd {
   border-radius: var(--radius-lg);
   background: transparent;
   padding: 40px 20px;
-  gap: 8px;
+  gap: 4px;
 }
 .empty-state p {
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font: var(--font-body);
-  max-width: 420px;
+  max-width: 480px;
 }
 .empty-state :is(h1, h2, h3) {
-  font: var(--font-heading-medium);
-  letter-spacing: -0.008em;
+  font: var(--font-heading-large);
   color: var(--text-primary);
 }
 .empty-state.compact :is(h1, h2, h3) {
-  font: var(--font-heading-small);
-  letter-spacing: 0;
+  font: var(--font-heading-medium);
+}
+.empty-state > svg {
+  color: var(--text-muted);
+  margin-bottom: 8px;
 }
 .empty-state .btn {
   margin-top: 16px;
 }
 .empty-icon {
-  background: var(--fill-neutral);
+  display: grid;
+  place-items: center;
   color: var(--text-muted);
-  padding: 16px;
-  border-radius: var(--radius-xl);
   margin-bottom: 8px;
 }
 .empty-state.compact {
@@ -831,7 +897,6 @@ kbd {
 .workspace-header-left .collection-title {
   margin: 0;
   font: var(--font-heading-large);
-  letter-spacing: -0.012em;
   color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
@@ -856,55 +921,64 @@ kbd {
   color: var(--text-muted);
 }
 .breadcrumbs a {
-  color: var(--text-muted);
+  color: var(--accent);
   border-radius: var(--radius-xs);
 }
 .breadcrumbs a:hover {
-  color: var(--text-secondary);
   text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 .breadcrumbs [aria-current="page"] {
-  color: var(--text-secondary);
+  color: var(--text-primary);
+  font-weight: 600;
 }
 .breadcrumb-separator {
   padding: 0 2px;
   color: var(--text-muted);
 }
+/* UnderlineNav: 48 px tabs on the header's bottom line; the current tab is set in 600 over a coral bar. */
 .page-tabs {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
+  min-height: 48px;
   margin: 0 -8px;
 }
 .page-tabs a {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 8px 10px;
-  font: var(--font-ui);
-  color: var(--text-secondary);
-  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  gap: 8px;
+  height: 32px;
+  padding: 0 8px;
+  font: var(--font-body);
+  color: var(--text-primary);
+  border-radius: var(--radius-sm);
+  transition: background-color 80ms ease;
+}
+.page-tabs a > svg {
+  color: var(--text-muted);
 }
 .page-tabs a::after {
   content: "";
   position: absolute;
-  inset: auto 8px 0;
+  inset: auto 0 -9px;
   height: 2px;
-  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+  border-radius: 0;
   background: transparent;
 }
 .page-tabs a:hover {
-  color: var(--text-primary);
-}
-.page-tabs a:hover::after {
-  background: var(--border);
+  background: var(--fill-neutral);
 }
 .page-tabs a.active {
   color: var(--text-selected);
+  font-weight: 600;
+}
+.page-tabs a.active > svg {
+  color: var(--text-primary);
 }
 .page-tabs a.active::after {
-  background: var(--accent);
+  background: var(--underline-nav-active);
 }
 @media (min-width: 768px) {
   .workspace-header-bar {
@@ -931,7 +1005,7 @@ kbd {
   }
   .workspace-header-bar > .page-tabs {
     grid-area: tabs;
-    margin-top: 12px;
+    margin-top: 8px;
   }
   .workspace-header-bar:not(:has(> .page-tabs)) {
     padding-bottom: 16px;
@@ -1071,33 +1145,40 @@ kbd {
   padding-top: 10px;
   border-top: 1px solid var(--border-subtle);
 }
+/* Segmented control: Primer's track with a raised knob under the chosen segment. */
 .view-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 0;
   height: var(--control-height);
   border: 0;
   border-radius: var(--radius-sm);
-  padding: 2px;
-  background: var(--fill-neutral);
+  padding: 0;
+  background: var(--segment-track);
 }
 .view-toggle a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 28px;
-  padding: 0 10px;
+  height: 100%;
+  padding: 0 12px;
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
-  color: var(--text-secondary);
-  font: var(--font-ui);
-  transition: color 120ms ease, background-color 120ms ease;
-}
-.view-toggle a:hover {
   color: var(--text-primary);
+  font: var(--font-body);
+  transition: background-color 80ms ease;
+}
+.view-toggle a > svg {
+  color: var(--text-muted);
+}
+.view-toggle a:hover:not(.active) {
+  background: var(--surface-hover);
 }
 .view-toggle .active {
   background: var(--segment-selected-bg);
+  border-color: var(--segment-selected-border);
   color: var(--text-primary);
+  font-weight: 600;
   box-shadow: var(--segment-selected-shadow);
 }
 .search-field {
@@ -1125,10 +1206,13 @@ kbd {
 .issue-table-section {
   min-width: 0;
 }
+/* The list sits in a bordered box with a muted header row, as GitHub lists issues. */
 .issue-table-scroll {
   overflow-x: auto;
   margin: 0 24px;
-  background: var(--surface-page);
+  background: var(--surface-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
 }
 .issue-table {
   width: 100%;
@@ -1148,30 +1232,33 @@ kbd {
 .issue-table .date-column { width: 116px; }
 .issue-table th,
 .issue-table td {
-  padding: 10px 12px;
+  padding: 8px 12px;
   text-align: left;
   vertical-align: middle;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-subtle);
   font: var(--font-body);
 }
 .issue-table thead {
-  background: transparent;
+  background: var(--surface-subtle);
 }
 .issue-table th {
-  padding: 6px 12px;
-  border-bottom: 2px solid var(--border);
+  padding: 4px 12px;
+  height: 40px;
+  border-bottom: 1px solid var(--border);
 }
+.issue-table th:first-child { border-top-left-radius: var(--radius-lg); }
+.issue-table th:last-child { border-top-right-radius: var(--radius-lg); }
 .column-sort {
   display: flex;
   align-items: center;
   gap: 4px;
   white-space: nowrap;
-  font: var(--font-heading-xxsmall);
-  color: var(--text-secondary);
+  font: var(--font-heading-xsmall);
+  color: var(--text-muted);
   border: 0;
   padding: 4px 0;
   background: transparent;
-  transition: color 120ms ease;
+  transition: color 80ms ease;
 }
 .column-sort:hover { color: var(--text-primary); }
 .column-sort svg {
@@ -1180,14 +1267,17 @@ kbd {
 }
 .issue-table time {
   white-space: nowrap;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font: var(--font-body);
   font-variant-numeric: tabular-nums;
 }
 .issue-table .issue-link strong {
   font: var(--font-body);
-  font-weight: var(--card-title-weight);
+  font-weight: 600;
   color: var(--text-primary);
+}
+.issue-table .issue-row:hover .issue-link strong {
+  color: var(--accent);
 }
 .issue-table .issue-meta {
   gap: 4px;
@@ -1197,13 +1287,13 @@ kbd {
 .issue-row {
   position: relative;
   isolation: isolate;
-  transition: background-color 100ms ease;
+  transition: background-color 80ms ease;
 }
 .issue-row:last-child td {
   border-bottom: 0;
 }
 .issue-row:hover {
-  background: var(--surface-hover);
+  background: var(--surface-subtle);
 }
 /* Extend the real link over the row's padding and non-interactive metadata
    on desktop. Touch layouts use the title link itself (see below). */
@@ -1263,28 +1353,37 @@ kbd {
   gap: 4px;
   flex-wrap: wrap;
 }
+/* Tag: Primer's Label, an outlined pill. */
 .tag {
   display: inline-flex;
   align-items: center;
+  gap: 4px;
   height: 20px;
-  background: var(--fill-neutral);
-  border: 0;
-  border-radius: var(--radius-sm);
-  padding: 0 6px;
-  font: var(--font-body-small);
-  color: var(--text-secondary);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  padding: 0 7px;
+  font: 500 12px/18px var(--font-sans);
+  color: var(--text-primary);
   max-width: 160px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* The state of an issue in GitHub's colours: green open, purple completed, grey otherwise. */
+.issue-state-icon { flex-shrink: 0; }
+.issue-state-icon.is-open { color: var(--status-success); }
+.issue-state-icon.is-completed { color: var(--status-done); }
+.issue-state-icon.is-not_planned,
+.issue-state-icon.is-duplicate,
+.issue-state-icon.is-draft { color: var(--status-neutral); }
 .board {
   display: grid;
   grid-template-columns: repeat(var(--board-lanes, 3), minmax(272px, 1fr));
-  gap: 12px;
+  gap: 8px;
   align-items: start;
   overflow-x: auto;
-  padding: 4px 24px 24px;
+  padding: 8px 24px 24px;
 }
 .board-summary {
   margin: 0;
@@ -1309,10 +1408,11 @@ kbd {
   font: var(--font-body);
   color: var(--text-secondary);
 }
+/* A lane: GitHub Projects' column, a bordered well that holds the cards. */
 .board-column {
-  background: var(--surface-subtle);
-  border: 0;
-    padding: 8px;
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  padding: 0 8px 8px;
   border-radius: var(--radius-lg);
   min-height: 360px;
 }
@@ -1320,8 +1420,8 @@ kbd {
   display: flex;
   align-items: center;
   gap: 4px;
-  min-height: 32px;
-  margin: 0 0 8px;
+  min-height: 48px;
+  margin: 0;
   padding: 0 0 0 8px;
 }
 .board-lane-indicator {
@@ -1377,9 +1477,8 @@ kbd {
   display: flex;
   align-items: center;
   gap: 8px;
-  font: var(--font-heading-xxsmall);
-  letter-spacing: 0;
-  color: var(--text-secondary);
+  font: var(--font-heading-xsmall);
+  color: var(--text-primary);
   margin: 0;
 }
 .board-column h2[draggable="true"] {
@@ -1417,21 +1516,24 @@ kbd {
 .board-column.lane-drop-before,
 .board-column.lane-drop-after {
   background: var(--surface-selected);
+  border-color: var(--accent-emphasis-border);
 }
 .board-column.lane-drop-before {
-  box-shadow: inset 3px 0 var(--accent);
+  box-shadow: inset 3px 0 var(--accent-emphasis-border);
 }
 .board-column.lane-drop-after {
-  box-shadow: inset -3px 0 var(--accent);
+  box-shadow: inset -3px 0 var(--accent-emphasis-border);
 }
+/* The lane's count is a Primer counter. */
 .board-column h2 .count {
   margin-left: 0;
-  min-width: 0;
-  background: transparent;
-  padding: 0;
-  font: var(--font-body-small);
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  background: var(--fill-neutral);
+  font: 500 12px/18px var(--font-sans);
   font-variant-numeric: tabular-nums;
-  color: var(--text-muted);
+  color: var(--text-primary);
 }
 .board-column h2 .lane-name {
   flex: 0 1 auto;
@@ -1439,96 +1541,116 @@ kbd {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* A lane's status: a circle in the lane's tone, as GitHub marks a single-select option. */
 .lane-dot {
-  height: 8px;
-  width: 8px;
+  --lane-tone: var(--status-neutral-dot);
+  --lane-tone-surface: var(--status-neutral-surface);
+  height: 14px;
+  width: 14px;
   flex-shrink: 0;
   border-radius: 50%;
-  background: var(--status-neutral-dot);
+  border: 2px solid var(--lane-tone);
+  background: var(--lane-tone-surface);
 }
-/* Built-in lane values first; a lane's name decides after, so a renamed lane follows its name. */
+/* Built-in lane values first; a lane's name decides after, so a renamed lane follows its name.
+   GitHub's defaults: Todo green, In progress yellow, Done purple. */
+.lane-dot.todo {
+  --lane-tone: var(--status-success-dot);
+  --lane-tone-surface: var(--status-success-surface);
+}
 .lane-dot.in_progress {
-  background: var(--status-info-dot);
+  --lane-tone: var(--status-warning-dot);
+  --lane-tone-surface: var(--status-warning-surface);
 }
 .lane-dot.done {
-  background: var(--status-success-dot);
+  --lane-tone: var(--status-done-dot);
+  --lane-tone-surface: var(--status-done-surface);
 }
 .lane-dot[data-lane="investigate"],
 .lane-dot[data-lane-label="investigate"],
-.lane-dot[data-lane-label="backlog"],
-.lane-dot[data-lane-label="todo"] {
-  background: var(--status-neutral-dot);
+.lane-dot[data-lane-label="backlog"] {
+  --lane-tone: var(--status-neutral-dot);
+  --lane-tone-surface: var(--status-neutral-surface);
+}
+.lane-dot[data-lane-label="todo"],
+.lane-dot[data-lane-label="to do"] {
+  --lane-tone: var(--status-success-dot);
+  --lane-tone-surface: var(--status-success-surface);
 }
 .lane-dot[data-lane="p0"],
 .lane-dot[data-lane-label="p0"],
 .lane-dot[data-lane-label="urgent"] {
-  background: var(--status-danger-dot);
+  --lane-tone: var(--status-danger-dot);
+  --lane-tone-surface: var(--status-danger-surface);
 }
 .lane-dot[data-lane="p-1"],
 .lane-dot[data-lane-label="p-1"],
 .lane-dot[data-lane-label="p1"],
 .lane-dot[data-lane-label="high"] {
-  background: var(--status-warning-dot);
+  --lane-tone: var(--status-severe-dot);
+  --lane-tone-surface: var(--status-severe-surface);
 }
 .lane-dot[data-lane="in-progress"],
 .lane-dot[data-lane-label="in-progress"],
 .lane-dot[data-lane-label="in progress"] {
-  background: var(--status-info-dot);
+  --lane-tone: var(--status-warning-dot);
+  --lane-tone-surface: var(--status-warning-surface);
 }
 .lane-dot[data-lane="in-review"],
 .lane-dot[data-lane-label="in-review"],
 .lane-dot[data-lane-label="in review"],
 .lane-dot[data-lane-label="review"] {
-  background: var(--status-info-dot);
+  --lane-tone: var(--status-info-dot);
+  --lane-tone-surface: var(--status-info-surface);
 }
 .lane-dot[data-lane="queued-for-merge"],
 .lane-dot[data-lane-label="queued-for-merge"],
 .lane-dot[data-lane-label="done"],
 .lane-dot[data-lane-label="merged"] {
-  background: var(--status-success-dot);
+  --lane-tone: var(--status-done-dot);
+  --lane-tone-surface: var(--status-done-surface);
 }
+/* A card: a bordered box with a resting shadow, as GitHub Projects draws one. */
 .board-card {
   position: relative;
-  border: 0;
-  background: var(--surface-panel);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  background: var(--surface-card);
   border-radius: var(--radius-md);
   padding: 0;
   margin-bottom: 8px;
   box-shadow: var(--elevation-raised);
-  transition: background-color 120ms ease, box-shadow 120ms ease;
+  transition: background-color 80ms ease, border-color 80ms ease, box-shadow 80ms ease;
 }
 .board-card:hover {
-  background: var(--surface-panel-hover);
+  background: var(--surface-card-hover);
 }
-/* The real link fills the card; only toolbar controls sit above it. */
+/* The real link fills the card; only the controls in its top and bottom rows sit above it. */
 .board-card .issue-link {
   display: block;
-  padding: 12px 12px 0;
+  padding: 0 12px;
   border-radius: var(--radius-md);
   cursor: pointer;
 }
 .board-card .issue-link:focus-visible {
   outline: none;
 }
-/* The link covers the whole card, footer included; footer controls sit above it. */
+/* The link covers the whole card; the rows' controls sit above it. */
 .board-card .issue-link::after {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: -1px;
   border-radius: var(--radius-md);
 }
 .board-card .issue-link:focus-visible::after {
   outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-.board-card-toolbar > .issue-number {
-  transition: padding-left 120ms ease;
+  outline-offset: -1px;
 }
 .board-card-comments {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  margin-left: 4px;
+  gap: 4px;
   font: var(--font-body-small);
   font-variant-numeric: tabular-nums;
   color: var(--text-muted);
@@ -1539,11 +1661,14 @@ kbd {
 .board-card-people {
   margin-left: 4px;
 }
+.board-card .avatar-stack {
+  --avatar-ring: var(--surface-card);
+}
 .board-card:hover .avatar-stack {
-  --avatar-ring: var(--surface-panel-hover);
+  --avatar-ring: var(--surface-card-hover);
 }
 .board-card.is-bulk-selected .avatar-stack {
-  --avatar-ring: var(--surface-panel);
+  --avatar-ring: var(--surface-card);
 }
 .board-card .issue-link > strong {
   display: block;
@@ -1552,24 +1677,55 @@ kbd {
   color: var(--text-primary);
   margin-bottom: 0;
 }
+.board-card .issue-link:hover > strong {
+  color: var(--accent);
+}
+/* The top row: the issue's state and key on the left, its actions on the right. */
 .board-card-toolbar {
   position: relative;
   z-index: 1;
   display: flex;
   align-items: center;
   gap: 4px;
-  min-height: 24px;
-  margin: 8px 0;
-  padding: 0 8px 0 12px;
+  min-height: 32px;
+  padding: 4px 4px 0 12px;
   pointer-events: none;
 }
 .board-card-toolbar > * { pointer-events: auto; }
+/* The state icon gives way to the select box on hover, focus or while issues are selected. */
+.board-card-lead {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  margin-right: 4px;
+}
+.board-card-toolbar > .issue-number {
+  font: var(--font-body-small);
+  color: var(--text-muted);
+}
+/* The bottom row: counts, the rank and the people tagged in the issue. */
+.board-card-footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  margin: 8px 0 8px;
+  padding: 0 8px 0 12px;
+  pointer-events: none;
+}
+.board-card-footer > * { pointer-events: auto; }
 .board-card-handle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   border-radius: var(--radius-sm);
   user-select: none;
 }
@@ -1578,29 +1734,32 @@ kbd {
 .board-card-handle[draggable="true"]:active { cursor: grabbing; }
 .board-card-handle[draggable="false"] { opacity: 0.4; }
 .board-card-handle:hover {
-  background: var(--fill-neutral);
+  background: var(--surface-hover);
 }
 .board-card-handle:hover .drag-hint { color: var(--text-primary); }
-.board-card-toolbar input[type="checkbox"] {
+.board-card-lead .issue-state-icon,
+.board-card-lead input[type="checkbox"] {
   position: absolute;
-  left: 12px;
-  top: calc(50% - 8px);
+  inset: 0;
+  margin: 0;
+}
+.board-card-lead input[type="checkbox"] {
   width: 16px;
   height: 16px;
-  margin: 0;
   cursor: pointer;
 }
-/* The selected tint is laid over the card's own surface, so a selected card stays raised in dark too. */
+/* The selected tint is laid over the card's own surface. */
 .board-card.is-bulk-selected {
-  background: linear-gradient(var(--surface-selected), var(--surface-selected)) var(--surface-panel);
-  box-shadow: 0 0 0 1px var(--accent-border), var(--elevation-raised);
+  background: linear-gradient(var(--surface-selected), var(--surface-selected)) var(--surface-card);
+  border-color: var(--accent-emphasis-border);
+  box-shadow: 0 0 0 1px var(--accent-emphasis-border), var(--elevation-raised);
 }
 .board-card.is-bulk-selected:hover {
-  background: linear-gradient(var(--surface-selected-hover), var(--surface-selected-hover)) var(--surface-panel);
+  background: linear-gradient(var(--surface-selected-hover), var(--surface-selected-hover)) var(--surface-card);
 }
 .board-card-toolbar .icon-button {
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   padding: 0;
   border-radius: var(--radius-sm);
 }
@@ -1610,7 +1769,7 @@ kbd {
   .board-card-toolbar .icon-button {
     opacity: 0;
     pointer-events: none;
-    transition: opacity 110ms ease;
+    transition: opacity 80ms ease;
   }
   .board-card:hover .board-card-toolbar .board-card-select,
   .board-card:focus-within .board-card-toolbar .board-card-select,
@@ -1623,49 +1782,55 @@ kbd {
     opacity: 1;
     pointer-events: auto;
   }
-  .board-card:hover .board-card-toolbar > .issue-number,
-  .board-card:focus-within .board-card-toolbar > .issue-number,
-  .board-card.is-bulk-selected .board-card-toolbar > .issue-number,
-  .board.has-selection .board-card .board-card-toolbar > .issue-number {
-    padding-left: 22px;
+  .board-card-lead .issue-state-icon {
+    transition: opacity 80ms ease;
+  }
+  .board-card:hover .board-card-lead:has(.board-card-select:not(:disabled)) .issue-state-icon,
+  .board-card:focus-within .board-card-lead:has(.board-card-select:not(:disabled)) .issue-state-icon,
+  .board-card.is-bulk-selected .board-card-lead .issue-state-icon,
+  .board.has-selection .board-card .board-card-lead:has(.board-card-select:not(:disabled)) .issue-state-icon {
+    opacity: 0;
   }
 }
+/* Touch screens wider than a phone show the select box in place of the state. */
 @media (hover: none) and (min-width: 768px), (pointer: coarse) and (min-width: 768px) {
-  .board-card-toolbar > .issue-number {
-    padding-left: 22px;
+  .board-card-lead:has(.board-card-select:not(:disabled)) .issue-state-icon {
+    opacity: 0;
   }
 }
 .board-actions-menu {
   position: fixed;
   inset: auto;
   margin: 0;
-  width: 250px;
+  width: 256px;
   max-width: calc(100vw - 16px);
   max-height: calc(100dvh - 16px);
   overflow: auto;
-  padding: 4px;
+  padding: 8px;
   border: 0;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--surface-overlay);
   color: var(--text-primary);
   box-shadow: var(--elevation-overlay);
   box-sizing: border-box;
   cursor: default;
 }
-.board-actions-menu:popover-open { display: flex; flex-direction: column; }
+.board-actions-menu:popover-open { display: flex; flex-direction: column; gap: 2px; }
 .board-actions-menu [role="menuitem"] {
   display: flex; align-items: center; gap: 8px; text-align: left; width: 100%; min-height: 32px;
   border: 0; border-radius: var(--radius-sm); padding: 6px 8px; background: transparent;
   color: inherit; font: var(--font-body); cursor: pointer;
 }
+.board-actions-menu [role="menuitem"] > svg { color: var(--text-muted); }
 .board-actions-menu [role="menuitem"] span:first-child { flex: 1; overflow-wrap: anywhere; }
 .board-actions-menu [role="menuitem"]:hover, .board-actions-menu [role="menuitem"]:focus-visible { background: var(--surface-hover); outline: 2px solid transparent; }
-.board-actions-menu [aria-disabled="true"] { color: var(--text-muted); cursor: default; }
+.board-actions-menu [aria-disabled="true"] { color: var(--text-disabled); cursor: default; }
+.board-actions-menu [aria-disabled="true"]:hover { background: transparent; }
 .board-actions-menu [role="separator"] {
-  border-top: 1px solid var(--border); margin: 4px 0;
+  border-top: 1px solid var(--border-subtle); margin: 6px -8px;
 }
 .board-menu-heading, .board-menu-help {
-  padding: 8px 8px 4px; font: var(--font-body-small); color: var(--text-muted);
+  padding: 6px 8px 2px; font: var(--font-body-small); color: var(--text-muted);
 }
 .board-menu-heading {
   font: var(--font-heading-xxsmall);
@@ -1691,6 +1856,7 @@ kbd {
   font: var(--font-body-small);
   padding: 24px 8px;
 }
+/* Dialog: Primer's overlay, with a header and footer set off by hairlines. */
 .dialog-overlay {
   position: fixed;
   inset: 0;
@@ -1704,11 +1870,11 @@ kbd {
   transform: translate(-50%, -50%);
   background: var(--surface-overlay);
   border-radius: var(--radius-xl);
-  box-shadow: var(--elevation-overlay);
+  box-shadow: var(--elevation-dialog);
   width: min(640px, calc(100vw - 32px));
-  max-height: 90dvh;
+  max-height: calc(100dvh - 64px);
   overflow: auto;
-  padding: 24px;
+  padding: 0 16px 16px;
   z-index: 90;
 }
 .board-settings-dialog {
@@ -1734,7 +1900,7 @@ kbd {
   padding: 8px 12px;
 }
 .lane-management-row + .lane-management-row {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--border-subtle);
 }
 .lane-name {
   flex: 1;
@@ -1827,23 +1993,23 @@ kbd {
   max-height: 300px;
   overflow: auto;
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-lg);
 }
 .board-issue-option {
   padding: 12px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-subtle);
 }
 .board-issue-option:last-child {
   border-bottom: 0;
 }
 .board-issue-option:hover {
-  background: var(--surface-panel);
+  background: var(--surface-subtle);
 }
 .board-select-all {
   position: sticky;
   top: 0;
   z-index: 1;
-  background: var(--surface-panel);
+  background: var(--surface-subtle);
   font-weight: 600;
 }
 .board-option-title {
@@ -1892,8 +2058,8 @@ kbd {
 }
 .create-issue-footer {
   flex-shrink: 0;
-  padding-top: 18px;
-  background: var(--surface-panel);
+  padding-top: 16px;
+  background: var(--surface-overlay);
 }
 .create-issue-fields label {
   margin-bottom: 0;
@@ -1916,7 +2082,7 @@ kbd {
 @media (min-width: 768px) {
   .create-issue-dialog {
     width: min(960px, calc(100vw - 64px));
-    padding: 32px;
+    padding: 0 24px 24px;
   }
   .create-issue-dialog .editor-input,
   .create-issue-dialog .editor-source,
@@ -1924,27 +2090,40 @@ kbd {
     min-height: clamp(260px, 32dvh, 380px);
   }
 }
+/* The title row is the dialog's header: a hairline under it, the close button on its right. */
 .dialog-title {
   font: var(--font-heading-medium);
-  letter-spacing: -0.008em;
-  margin: 0 32px 8px 0;
+  margin: 0 -16px 16px;
+  padding: 16px 56px 15px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.create-issue-dialog .dialog-title {
+  margin-inline: -24px;
+  padding-inline: 24px 56px;
 }
 .dialog-content > p {
   font: var(--font-body);
 }
+.dialog-content > p.muted {
+  color: var(--text-muted);
+}
 .dialog-close {
   position: absolute;
-  right: 16px;
-  top: 16px;
+  right: 12px;
+  top: 12px;
 }
 .form-stack {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
-/* A form follows its dialog's title and description. */
+/* A form follows its dialog's description. */
 .dialog-content > .form-stack {
   margin-top: 16px;
+}
+.dialog-content > .dialog-title + .form-stack,
+.dialog-content > .dialog-title + .dialog-close + .form-stack {
+  margin-top: 0;
 }
 /* A lone button in a stacked form keeps its own width. */
 .form-stack > :is(.btn, a.btn) {
@@ -1956,6 +2135,14 @@ kbd {
   align-items: center;
   gap: 8px;
   margin-top: 8px;
+}
+/* In a dialog, the closing buttons form a footer under a hairline. */
+.dialog-content > .form-actions:last-child,
+.dialog-content > .form-stack:last-child > .form-actions:last-child,
+.dialog-content > form:last-child > .form-actions:last-child {
+  margin: 16px -16px 0;
+  padding: 16px 16px 0;
+  border-top: 1px solid var(--border-subtle);
 }
 .field-label {
   margin-bottom: 4px;
@@ -1970,41 +2157,54 @@ kbd {
   gap: 10px;
   flex-wrap: wrap;
 }
+/* State label: Primer's StateLabel, a pill in the state's colour with its icon. */
 .state-badge {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  height: 20px;
+  height: 24px;
   border: 0;
-  border-radius: var(--radius-sm);
-  padding: 0 6px;
+  border-radius: var(--radius-full);
+  padding: 0 8px;
   font: 600 12px/16px var(--font-sans);
   white-space: nowrap;
-  color: var(--status-success);
-  background: var(--status-success-surface);
+  color: var(--on-accent);
+  background: var(--status-success-emphasis);
 }
-.state-badge.draft {
-  color: var(--status-neutral);
-  background: var(--status-neutral-surface);
-}
-.state-badge.closed {
-  color: var(--status-neutral);
-  background: var(--status-neutral-surface);
-}
-.closed-tag {
-  display: inline-flex;
-  align-items: center;
+.state-badge .issue-state-icon { color: inherit; }
+.state-badge.is-medium {
+  height: 32px;
   gap: 4px;
-  font-weight: 600;
-  color: var(--status-neutral);
-  background: var(--status-neutral-surface);
+  padding: 0 12px;
+  font: 600 14px/16px var(--font-sans);
 }
+.state-badge.closed.is-completed {
+  background: var(--status-done-emphasis);
+}
+.state-badge.draft,
+.state-badge.closed.is-not_planned,
+.state-badge.closed.is-duplicate {
+  background: var(--status-neutral-emphasis);
+}
+/* Inline: the coloured icon and the state in words, for table cells. */
+.state-badge.is-inline {
+  height: auto;
+  padding: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font: var(--font-body);
+  gap: 6px;
+}
+.state-badge.is-inline .issue-state-icon.is-open { color: var(--status-success); }
+.state-badge.is-inline .issue-state-icon.is-completed { color: var(--status-done); }
+.state-badge.is-inline .issue-state-icon:is(.is-not_planned, .is-duplicate, .is-draft) { color: var(--status-neutral); }
 .board-card.is-closed .issue-link strong {
   color: var(--text-muted);
 }
 fieldset.is-read-only:disabled {
   opacity: 1;
 }
+/* Notices: Primer's Flash, a tinted box with a hairline in the tone. */
 .read-only-note {
   display: flex;
   align-items: start;
@@ -2012,14 +2212,14 @@ fieldset.is-read-only:disabled {
   font: var(--font-body);
   color: var(--text-primary);
   background: var(--status-info-surface);
-  border: 0;
+  border: 1px solid var(--status-info-border);
   border-radius: var(--radius-sm);
-  padding: 12px 16px;
+  padding: 16px;
   margin-bottom: 16px;
 }
 .read-only-note svg {
   margin-top: 2px;
-  color: var(--status-info-dot);
+  color: var(--status-info);
 }
 .read-only-note a {
   color: var(--accent);
@@ -2030,11 +2230,14 @@ fieldset.is-read-only:disabled {
   align-items: center;
   gap: 16px;
   background: var(--status-warning-surface);
-  border: 0;
+  border: 1px solid var(--status-warning-border);
   border-radius: var(--radius-sm);
-  padding: 12px 16px;
+  padding: 16px;
   margin-bottom: 24px;
   color: var(--text-primary);
+}
+.archived-notice > svg {
+  color: var(--status-warning);
 }
 .archived-notice > div {
   flex: 1;
@@ -2042,7 +2245,7 @@ fieldset.is-read-only:disabled {
 }
 .archived-notice strong {
   font-size: 14px;
-  color: var(--text-secondary);
+  color: var(--text-primary);
 }
 .archived-notice p {
   font-size: 12px;
@@ -2053,7 +2256,7 @@ fieldset.is-read-only:disabled {
   color: var(--text-muted);
 }
 .project-card.is-archived {
-  background: var(--surface-panel);
+  background: var(--surface-card);
 }
 .project-card.is-archived .project-icon {
   color: var(--text-muted);
@@ -2098,52 +2301,112 @@ fieldset.is-read-only:disabled {
   display: flex;
   align-items: center;
   gap: 8px;
-  font: var(--font-heading-small);
-  letter-spacing: 0;
+  font: var(--font-heading-xsmall);
   margin-bottom: 16px;
+}
+.comments > h2 > svg {
+  color: var(--text-muted);
 }
 .comments > p {
   font-size: 12px;
 }
+/* A comment: the avatar beside a bordered box whose header names the author, as on GitHub.
+   The issue's description is the first one. */
 .comment {
+  position: relative;
   display: flex;
-  align-items: start;
-  gap: 12px;
-  padding: 12px 0;
+  align-items: flex-start;
+  gap: 16px;
+  margin: 0 0 16px;
 }
-.comment > div {
-  min-width: 0;
+.comment > .comment-avatar {
+  position: relative;
+  z-index: 1;
+}
+.comment-box,
+.comment-editor,
+.comment-composer > fieldset {
+  position: relative;
+  z-index: 1;
   flex: 1;
+  min-width: 0;
+}
+.comment-box {
   overflow-wrap: anywhere;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-panel);
 }
-.comment header {
+.comment-header {
   display: flex;
-  gap: 8px;
   flex-wrap: wrap;
-  align-items: baseline;
-  margin-bottom: 4px;
-  font: var(--font-ui);
-}
-.comment time {
-  font: var(--font-body-small);
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 4px 8px 4px 16px;
+  border-bottom: 1px solid var(--border);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--surface-subtle);
+  font: var(--font-body);
   color: var(--text-muted);
+}
+.comment-header strong {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.comment-header time {
+  color: var(--text-muted);
+}
+/* The small avatar inside the header stands in for the big one where the column is narrow. */
+.comment-header-avatar {
+  display: none;
+}
+.comment-header-actions {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: auto;
+}
+.comment-body {
+  padding: 16px;
+}
+.comment-body > .error {
+  margin-bottom: 16px;
+}
+.comment-body > .form-actions {
+  margin-top: 16px;
+}
+.comment-box > .error {
+  margin: 16px 16px 0;
 }
 .comment p {
   font: var(--font-body);
 }
-.comment .form-actions {
-  justify-content: flex-start;
+/* The line that joins the comments of a discussion. */
+.comment-timeline {
+  position: relative;
 }
-/* Edit and Delete under a comment: quiet text buttons, aligned with the comment's text. */
-.comment .form-actions:has(> .btn-ghost) {
-  gap: 0;
-  margin: 4px 0 0 -8px;
+.comment-timeline::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 72px;
+  width: 2px;
+  background: var(--border-subtle);
 }
-.comment .form-actions .btn-ghost {
-  min-height: var(--control-height-compact);
-  padding: 0 8px;
-  font: 500 12px/16px var(--font-sans);
-  color: var(--text-muted);
+.comment-timeline > .comment:last-child {
+  margin-bottom: 0;
+}
+/* The composer closes the discussion under a heavier rule. */
+.comment-composer {
+  margin-top: 16px;
+}
+.comment-timeline + .comment-composer {
+  padding-top: 16px;
+  border-top: 2px solid var(--border);
+}
+.comment-composer .form-actions {
+  margin-top: 8px;
 }
 .admin-grid {
   display: grid;
@@ -2152,7 +2415,7 @@ fieldset.is-read-only:disabled {
   align-items: start;
 }
 /* Section panel: the static container of settings, administration and access pages.
-   A hairline, not a shadow: raised elevation is kept for things that move (cards). */
+   A Primer Box: a hairline and a 6 px radius, no shadow. */
 .settings-card,
 .workspace-card,
 .access-panel {
@@ -2160,7 +2423,7 @@ fieldset.is-read-only:disabled {
   background: var(--surface-panel);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 24px;
+  padding: 16px;
   margin-bottom: 24px;
 }
 :is(.settings-card, .workspace-card, .access-panel) h2 {
@@ -2169,7 +2432,6 @@ fieldset.is-read-only:disabled {
   align-items: center;
   margin: 0;
   font: var(--font-heading-small);
-  letter-spacing: 0;
 }
 :is(.settings-card, .workspace-card, .access-panel) h2 > svg {
   color: var(--text-muted);
@@ -2184,7 +2446,7 @@ fieldset.is-read-only:disabled {
 }
 :is(.settings-card, .workspace-card, .access-panel) p {
   font: var(--font-body);
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 :is(.settings-card, .workspace-card, .access-panel) p strong {
   color: var(--text-primary);
@@ -2233,9 +2495,9 @@ fieldset.is-read-only:disabled {
   display: flex;
   align-items: start;
   gap: 12px;
-  background: var(--fill-neutral);
-  color: var(--text-secondary);
-  border: 0;
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: 16px;
   margin-bottom: 16px;
@@ -2258,47 +2520,54 @@ fieldset.is-read-only:disabled {
 .recovery-note a:hover {
   text-decoration: underline;
 }
-/* Sign-in and first-run setup: one card with the logo, on the sunken surface. */
+/* Sign-in and first-run setup: GitHub's sign-in, a muted page with the logo over a bordered box. */
 .auth-layout {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 24px;
+  gap: 16px;
   min-height: 100dvh;
   padding: 40px 16px;
   background: var(--surface-subtle);
 }
 .auth-card {
   width: 100%;
-  max-width: 400px;
-  padding: 40px;
+  max-width: 340px;
+  padding: 24px 16px 16px;
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   background: var(--surface-panel);
-  box-shadow: var(--elevation-raised);
+  box-shadow: none;
+}
+/* In dark, GitHub sets the box a step above the page instead of below it. */
+:root[data-theme="dark"] .auth-layout {
+  background: var(--surface-page);
+}
+:root[data-theme="dark"] .auth-card {
+  background: var(--surface-subtle);
 }
 .auth-brand {
   display: flex;
   justify-content: center;
-  margin-bottom: 32px;
+  margin-bottom: 24px;
 }
 .auth-card h1 {
-  font: var(--font-heading-medium);
-  letter-spacing: -0.008em;
+  font: 300 24px/32px var(--font-sans);
   text-align: center;
 }
 .auth-lead {
   margin-top: 4px;
   font: var(--font-body);
-  color: var(--text-secondary);
+  color: var(--text-muted);
   text-align: center;
 }
 .auth-card .form-stack {
-  margin-top: 24px;
+  margin-top: 16px;
 }
 .auth-card .form-stack > .btn {
   align-self: stretch;
-  margin-top: 8px;
+  margin-top: 4px;
 }
 .auth-card .form-stack > small {
   font: var(--font-body-small);
@@ -2337,9 +2606,9 @@ fieldset.is-read-only:disabled {
   bottom: max(12px, env(safe-area-inset-bottom));
   width: 40px;
   height: 40px;
-  border: 0;
-  background: var(--surface-overlay);
-  color: var(--text-secondary);
+  border: 1px solid var(--control-border);
+  background: var(--control-bg);
+  color: var(--control-icon);
   box-shadow: var(--elevation-overlay);
   z-index: 30;
 }
@@ -2581,28 +2850,36 @@ fieldset.is-read-only:disabled {
     gap: 6px;
     flex-shrink: 0;
   }
-  /* Filters and Display: compact default buttons; Filters takes the selected tint while filters apply. */
+  /* Filters and Display: small default buttons; Filters takes the selected tint while filters apply. */
   .mobile-control-pill {
     display: inline-flex;
     align-items: center;
     gap: 4px;
     height: 28px;
     padding: 0 8px;
-    border: 0;
+    border: 1px solid var(--control-border);
     border-radius: var(--radius-sm);
-    background: var(--fill-neutral);
-    color: var(--text-primary);
-    font: 500 12px/16px var(--font-sans);
+    background: var(--control-bg);
+    box-shadow: var(--control-shadow);
+    color: var(--control-fg);
+    font: 500 12px/18px var(--font-sans);
     white-space: nowrap;
     cursor: pointer;
-    transition: background-color 110ms ease, color 110ms ease;
+    transition: background-color 80ms ease, color 80ms ease;
+  }
+  .mobile-control-pill > svg {
+    color: var(--control-icon);
   }
   .mobile-control-pill:active {
-    background: var(--fill-neutral-hover);
+    background: var(--control-bg-active);
   }
   .mobile-control-pill.is-active {
-    background: var(--surface-selected);
-    color: var(--text-selected);
+    background: var(--accent-surface);
+    border-color: var(--accent-border);
+    color: var(--accent);
+  }
+  .mobile-control-pill.is-active > svg {
+    color: var(--accent);
   }
   .mobile-pill-count {
     font-weight: 600;
@@ -2617,9 +2894,9 @@ fieldset.is-read-only:disabled {
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    min-height: 38px;
+    min-height: 40px;
     padding: 4px 12px;
-    background: var(--surface-selected);
+    background: var(--accent-surface);
     border-bottom: 1px solid var(--accent-border);
     font-size: 14px;
     font-weight: 500;
@@ -2654,23 +2931,21 @@ fieldset.is-read-only:disabled {
   .board-card-toolbar .board-card-handle {
     display: none;
   }
-  .board-card-toolbar .board-card-select {
+  .board-card-lead .board-card-select {
     display: none;
   }
-  .board.has-selection .board-card-toolbar .board-card-select,
-  .board.is-mobile-selecting .board-card-toolbar .board-card-select {
+  .board.has-selection .board-card-lead .board-card-select,
+  .board.is-mobile-selecting .board-card-lead .board-card-select {
     display: inline-block;
     opacity: 1;
     pointer-events: auto;
-    width: 16px;
-    height: 16px;
   }
-  .board-card-toolbar > .issue-number {
-    padding-left: 0;
+  .board-card-lead .issue-state-icon {
+    opacity: 1;
   }
-  .board.has-selection .board-card .board-card-toolbar > .issue-number,
-  .board.is-mobile-selecting .board-card .board-card-toolbar > .issue-number {
-    padding-left: 24px;
+  .board.has-selection .board-card-lead:has(.board-card-select:not(:disabled)) .issue-state-icon,
+  .board.is-mobile-selecting .board-card-lead:has(.board-card-select:not(:disabled)) .issue-state-icon {
+    opacity: 0;
   }
   .board-lane-indicator .board-lane-select {
     display: none;
@@ -2691,14 +2966,6 @@ fieldset.is-read-only:disabled {
   .board-card-toolbar .icon-button {
     opacity: 1;
     pointer-events: auto;
-    width: 26px;
-    height: 26px;
-    order: 3;
-  }
-  /* The menu button closes the row; the rank and the tagged people keep their desktop order before it. */
-  .board-card-toolbar .board-card-vote,
-  .board-card-toolbar .board-card-people {
-    order: 2;
   }
   .board-card .issue-vote[data-rank="zero"] {
     opacity: 0.72;
@@ -2719,18 +2986,21 @@ fieldset.is-read-only:disabled {
   .comments {
     margin-top: 28px;
   }
-  /* On a phone the sign-in card is the page. */
+  /* On a phone the sign-in box is the page. */
   .auth-layout {
     justify-content: flex-start;
     padding: 48px 16px 24px;
-    background: var(--surface-panel);
+    background: var(--surface-page);
   }
   .auth-card {
     padding: 0 8px;
-    box-shadow: none;
+    border: 0;
+  }
+  :root[data-theme="dark"] .auth-card {
+    background: transparent;
   }
   .dialog-content {
-    padding: 23px;
+    padding: 0 16px 16px;
   }
   /* Only creation is fullscreen. Other dialogs and the desktop composer keep
      their existing sizing; 100dvh is the fallback without VisualViewport. */
@@ -2745,7 +3015,11 @@ fieldset.is-read-only:disabled {
     padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
       max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   }
-  .create-issue-dialog .dialog-title { flex-shrink: 0; margin-bottom: 0; }
+  .create-issue-dialog .dialog-title {
+    flex-shrink: 0;
+    margin: 0 calc(-1 * max(12px, env(safe-area-inset-right))) 0 calc(-1 * max(12px, env(safe-area-inset-left)));
+    padding: 0 48px 12px 12px;
+  }
   .create-issue-dialog .dialog-close {
     top: max(10px, env(safe-area-inset-top));
     right: max(10px, env(safe-area-inset-right));
@@ -2846,14 +3120,15 @@ fieldset.is-read-only:disabled {
 }
 .issue-row.is-selected {
   background: var(--surface-selected);
-  box-shadow: inset 2px 0 0 var(--accent);
+  box-shadow: inset 2px 0 0 var(--accent-emphasis-border);
 }
 .issue-row.is-selected:hover {
   background: var(--surface-selected-hover);
 }
 .board-card.is-selected {
-  background: var(--surface-panel);
-  box-shadow: 0 0 0 2px var(--accent), var(--elevation-raised);
+  background: var(--surface-card);
+  border-color: var(--accent-emphasis-border);
+  box-shadow: 0 0 0 1px var(--accent-emphasis-border), var(--elevation-raised);
 }
 .issue-detail-sidebar {
   position: relative;

@@ -50,45 +50,45 @@ PNG versions of the logos and marks are in [`logo/png/`](logo/png). Prefer the S
 
 ## Colour
 
-Blue for action, blue-grey for everything else. The light theme follows the Atlassian Design System: white work surfaces, blue-grey ink and one brand blue. Blue is what you can act on or where you are: the primary button, a link, the selected item, focus. Semantic colours (green, orange, red, blue) say what state something is in, and nothing else is coloured.
+Blue for the brand and for action. The logo, the app icon and the primary buttons are Blue. Everything else takes GitHub's look: the app's neutrals, borders, links and state colours come from GitHub's Primer design system (see [the design system](../docs/development/design-system.md)), and the kit uses the same greys, so its Ink and Night are GitHub's text colour and dark page. The logo keeps its own ink.
 
 | Name | Hex | Role |
 | --- | --- | --- |
-| Blue | `#0C66E4` | Brand, primary buttons, links, selection (5.2:1 on white) |
-| Blue 400 | `#579DFF` | Blue on dark surfaces: links, focus, the logo (6.9:1 on Night) |
+| Blue | `#0C66E4` | Brand: the logo, the app icon, primary buttons (5.2:1 on white) |
+| Blue 400 | `#579DFF` | The mark on dark surfaces (6.9:1 on Night) |
 | Knot | `#CCE0FF` | The knot inside the app icon |
-| Ink | `#172B4D` | Text (14.1:1 on white) |
+| Ink | `#1F2328` | The kit's text: GitHub's text colour (15.7:1 on white) |
+| Logo ink | `#172B4D` | The wordmark and the one-colour logo (14.1:1 on white) |
 | Paper | `#FFFFFF` | Light surfaces |
-| Night | `#0F1011` | The dark page; the sidebar is darker, cards and menus lighter |
+| Night | `#0D1117` | The kit's dark background: GitHub's dark page |
 
-Dark mode is composed, not inverted: near-black neutral layers in the manner of Linear, borders in low-alpha white, and Blue 400 where the light theme uses Blue. The primary button stays `#0C66E4` with a white label in both themes.
+On dark backgrounds the mark takes Blue 400 and the wordmark `#F7F8F8`. In the app, the primary button stays `#0C66E4` with a white label in both themes, and links, focus and selection take GitHub's accent blue (`#0969DA`, `#4493F8` on dark).
 
-The full blue and ink scales, the status colours and the contrast of every recommended pairing are in the brand sheet and in `tokens/`. The app reads its own copy of these values from `src/theme.css`; [`docs/development/design-system.md`](../docs/development/design-system.md) describes every token and component.
+The blue scale, Primer's neutral scales (Ink for light, Night for dark), GitHub's state colours and the contrast of every recommended pairing are in the brand sheet and in `tokens/`. The app has its own tokens in `src/theme.css`, which `tokens/tokens.css` mirrors; [`docs/development/design-system.md`](../docs/development/design-system.md) describes every token and component.
 
 ![Colour palette, scales and accessible pairings](preview/color.png)
 
 ## Type
 
-- **Inter Variable** for the whole interface: 14 px body, 12 px metadata, headings at 16, 20 and 24 px in weight 600. Issue keys such as `!128` are set in Inter, in the muted text colour. The Display optical size (`opsz 32`) at weight 650 is kept for the logo, this kit and social cards.
-- **JetBrains Mono Variable** for code only: code blocks, inline code and the Markdown source editor.
+- **Inter Variable** for the brand: the wordmark is Inter Display (`opsz 32`) at weight 650, and this kit and the social cards are set in Inter.
+- **JetBrains Mono Variable** for code in the kit.
 
-Both are open source (SIL Open Font License) and already ship with the app, so a self-hosted instance looks the same as the docs.
+Both are open source (SIL Open Font License). The app itself is set in GitHub's system font stacks (San Francisco on Apple systems, Segoe UI on Windows) and downloads no fonts; see [the design system](../docs/development/design-system.md#6-typography).
 
 ![Type specimen and scale](preview/type.png)
 
 ## Design language
 
-Clean surfaces, familiar controls. The interface follows the Atlassian Design System in light mode and Linear's near-black layering in dark mode, and it is built from standard parts used the same way everywhere.
+Familiar, GitHub-style surfaces and controls. The interface takes its look from GitHub in light and dark mode, and it is built from standard parts used the same way everywhere. [The design system](../docs/development/design-system.md) has the details.
 
-- **Surfaces.** The page is white. Board lanes are a sunken grey, and the cards on them are raised with a soft two-part shadow instead of an outline. Menus, popovers and dialogs float on the overlay shadow. Static sections use one hairline; tables use rules between rows.
-- **Shape.** Controls, tags and lozenges are 4 px, cards 6 px, panels and menus 8 px, dialogs 12 px. Spacing follows an 8 px grid. Controls are 32 px high, 24 px in dense rows.
-- **Buttons.** One primary button a view, in blue. The default button is a neutral fill, the subtle button has no fill until hovered, and red is kept for confirming something irreversible.
-- **State, tags and people.** An issue's state is a lozenge in sentence case (Open is green, Closed is neutral grey), tags are neutral chips, and people are round avatars with initials. A lane is marked by a small dot, never by a coloured column.
-- **Blue means act or here.** Primary buttons, links, the selected item and focus. Hierarchy comes from weight, colour and space, not from boxes.
+- **Surfaces.** Boxes and hairlines: boxes, cards, lanes and fields have a 1 px border and 6 px corners. Board lanes are bordered wells and their cards bordered boxes, as in GitHub Projects. Menus, popovers and dialogs float at 12 px corners.
+- **Buttons.** One primary button a view, in Blue. The default button is a light fill with a border, the invisible button has no fill until hovered, and the danger button is red text that turns solid red to confirm something irreversible.
+- **State, tags and people.** An issue's state is a pill with an icon, as on GitHub: Open is green, Closed purple, Not planned and Duplicate grey. Tags are neutral outlined pills, and people are round avatars with initials. A lane is marked by a small status ring.
+- **Blue means brand or act.** Primary buttons are Blue; links, focus and selection take GitHub's accent blue.
 
 The mark's line, thread and knot belong to the logo. They are not drawn into the interface as connectors, dividers or decoration.
 
-![Surfaces, shape, controls and interface samples](preview/language.png)
+![Design language: surfaces, shape, state labels, controls and the board in light and dark](preview/language.png)
 
 ## Voice
 
@@ -158,7 +158,7 @@ Where the kit is applied across the product:
 | --- | --- | --- |
 | App sidebar and sign-in | `src/components/brand.tsx`, `src/App.tsx`, `src/pages/auth.tsx` | App icon tile (sidebar), horizontal logo lockup (sign-in) |
 | App favicon, manifest and link previews | `index.html`, `public/` | `favicon/` (`favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, PWA icons), `social/og-card.png` |
-| App theme tokens | `src/theme.css` | Blue `#0C66E4`, Blue 400 `#579DFF` on dark, the blue-grey neutrals and the dark surfaces (`tokens/tokens.css`) |
+| App theme tokens | `src/theme.css` | Blue `#0C66E4` for the primary button and the sidebar tile, the logo's own colours for the sign-in lockup (`--brand-*`), and Primer's neutrals, which `tokens/tokens.css` mirrors |
 | Docs | `docs/logo/`, `docs/favicon.svg`, `docs/docs.json` | `logo/threadline-logo.svg`, `-dark.svg`, `favicon/favicon.svg`, `#0C66E4` / `#579DFF` / `#0055CC` |
 | macOS app | `macos/scripts/generate-icons.swift`, `macos/Sources/Threadline/BrandMark.swift` | The mark's three shapes on `#0C66E4` with `#CCE0FF` knot, monochrome menu-bar template and toolbar mark |
 | Repository README | `README.md` | `logo/threadline-logo.svg`, `-dark.svg` |
@@ -170,6 +170,7 @@ Everything here is generated from [`src/`](src), so the files cannot drift apart
 - [`src/logo.mjs`](src/logo.mjs): the mark's geometry and the lockups.
 - [`src/tokens.mjs`](src/tokens.mjs): colours, type, radii, shadows, motion. Keep them equal to `src/theme.css`, which the app reads.
 - [`src/sheet.mjs`](src/sheet.mjs), [`src/social.mjs`](src/social.mjs): the brand sheet and the social cards.
+- [`src/icons.mjs`](src/icons.mjs): the issue state icons and the few Lucide icons that the sheet and the social cards draw.
 - [`src/wordmark.json`](src/wordmark.json): the wordmark's outline, written by [`tools/outline-wordmark.py`](tools/outline-wordmark.py).
 
 ```sh

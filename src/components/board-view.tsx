@@ -19,7 +19,8 @@ import { BoardLaneMenu } from "./board-lane-menu";
 import { DeadlineBadge } from "./deadline-badge";
 import { IssueVote } from "./issue-vote";
 import { effectiveDeadlineAt } from "../lib/deadline-time";
-import { ClosedTag } from "./lifecycle";
+import { closeReasonLabels } from "../lib/issue-close-reasons";
+import { IssueStateIcon, issueStateKind } from "./issue-state-icon";
 import { FilterTag } from "./filter-tag";
 import { tagClickMode, type TagFilterControls, type TagFilterMode } from "../lib/tag-filters";
 import { Button } from "./ui/primitives";
@@ -103,6 +104,13 @@ export interface BoardViewProps {
 
 const NO_DEPENDENCY_EDGES: readonly BoardDependencyEdge[] = [];
 const NO_TAG_FILTERS: ReadonlyMap<string, TagFilterMode> = new Map();
+
+/** The card's state in words, for its state icon. */
+function stateLabel(issue: Issue): string {
+  if (issue.state === "draft") return "Draft";
+  if (issue.state === "open") return "Open";
+  return `Closed as ${closeReasonLabels[issue.closeReason ?? "completed"].toLowerCase()}`;
+}
 
 // Lane drags carry their own type so columns can tell them apart from card drags.
 const LANE_DRAG_TYPE = "application/x-threadline-lane";
@@ -225,6 +233,39 @@ const BoardCardItem = memo(function BoardCardItem({
         if (!(event.target as Element).closest(".board-card-handle")) event.preventDefault();
       }}
     >
+      {/* Top row: the issue's state and key on the left, the card's actions on the right.
+          The state icon gives way to the select box on hover, so nothing moves. */}
+      <div className="board-card-toolbar">
+        <span className="board-card-lead">
+          <IssueStateIcon kind={issueStateKind(i.state, i.closeReason)} label={stateLabel(i)} />
+          <input type="checkbox" className="board-card-select" aria-label={`Select issue !${i.number}`} checked={checked} disabled={saving || !selectable}
+            onClick={(event) => {
+              if (event.shiftKey) handlersRef.current.selectBoardIssue(i.id, !checked, true);
+            }}
+            onChange={(event) => {
+              if (!(event.nativeEvent as globalThis.MouseEvent).shiftKey) handlersRef.current.selectBoardIssue(i.id, event.target.checked);
+            }} />
+        </span>
+        <span className="issue-number">!{i.number}</span>
+        <span className="board-card-toolbar-spacer" />
+        <Tooltip content="Drag to reorder or move issue; use Board actions for keyboard controls"><span
+          className="board-card-handle"
+          aria-label={`Drag issue !${i.number}`}
+          draggable={!saving && !cardReadOnly}
+          onDragStart={(event) => handlersRef.current.startCardDrag(event, i, checked, cardReadOnly)}
+          onDragEnd={() => handlersRef.current.endCardDrag()}
+        ><GripVertical size={16} className="drag-hint" /></span></Tooltip>
+        <BoardActionsMenu label={`Board actions for issue !${i.number}`} lanes={lanes} currentLane={currentLane}
+          count={targetCount} disabled={saving || cardReadOnly}
+          getReorder={() => handlersRef.current.getCardReorder(i.id, checked)}
+          issueState={i.state === "draft" ? undefined : i.state} issueStateDisabled={actionsBusy}
+          onChangeIssueState={canChangeState ? () => handlersRef.current.onChangeIssueState(i) : undefined}
+          pluginActions={showPluginActions && pluginConfig
+            ? (menu) => <PluginMenuItems issue={i} config={pluginConfig} {...menu} onLinkWork={() => handlersRef.current.onLinkWork(i)} />
+            : undefined}
+          onMove={(destination) => handlersRef.current.onMoveCard(i.id, checked, destination)}
+          onRemove={hasRemove ? () => handlersRef.current.onRemoveCard(i.id, checked) : undefined} />
+      </div>
       <Link
         className="issue-link"
         aria-label={i.title}
@@ -240,7 +281,6 @@ const BoardCardItem = memo(function BoardCardItem({
         <div className="issue-meta">
           {cardContext?.(i)}
           {deadlineAt && <DeadlineBadge at={deadlineAt} />}
-          {i.state === "closed" && <ClosedTag closeReason={i.closeReason} />}
           {/* Cards show three tags, plus any filtered tag so a match is always visible. */}
           {i.labels.filter((label, index) => index < 3 || tagModes.has(label)).map((label) => (
             <FilterTag key={label} tag={label} mode={tagModes.get(label)} delegated={hasTagFilter} />
@@ -249,38 +289,13 @@ const BoardCardItem = memo(function BoardCardItem({
         <BoardDependencyProgress issueNumber={i.number} progress={progress} />
       </Link>
       <ExternalLinks issue={i} compact onLinksChange={handlersRef.current.onExternalLinksChange} />
-      {/* Footer: key and counts on the left; hover controls, rank and the tagged people on the right. */}
-      <div className="board-card-toolbar">
-        <input type="checkbox" className="board-card-select" aria-label={`Select issue !${i.number}`} checked={checked} disabled={saving || !selectable}
-          onClick={(event) => {
-            if (event.shiftKey) handlersRef.current.selectBoardIssue(i.id, !checked, true);
-          }}
-          onChange={(event) => {
-            if (!(event.nativeEvent as globalThis.MouseEvent).shiftKey) handlersRef.current.selectBoardIssue(i.id, event.target.checked);
-          }} />
-        <span className="issue-number">!{i.number}</span>
+      {/* Bottom row: the comment count, then the rank and the people tagged in the issue. */}
+      <div className="board-card-footer">
         {!!i.commentCount && <span className="board-card-comments" title={`${i.commentCount} ${i.commentCount === 1 ? "comment" : "comments"}`}>
-          <MessageSquare size={12} strokeWidth={1.9} aria-hidden="true" />{i.commentCount}
+          <MessageSquare size={14} strokeWidth={1.9} aria-hidden="true" />{i.commentCount}
           <span className="sr-only"> {i.commentCount === 1 ? "comment" : "comments"}</span>
         </span>}
         <span className="board-card-toolbar-spacer" />
-        <Tooltip content="Drag to reorder or move issue; use Board actions for keyboard controls"><span
-          className="board-card-handle"
-          aria-label={`Drag issue !${i.number}`}
-          draggable={!saving && !cardReadOnly}
-          onDragStart={(event) => handlersRef.current.startCardDrag(event, i, checked, cardReadOnly)}
-          onDragEnd={() => handlersRef.current.endCardDrag()}
-        ><GripVertical size={14} className="drag-hint" /></span></Tooltip>
-        <BoardActionsMenu label={`Board actions for issue !${i.number}`} lanes={lanes} currentLane={currentLane}
-          count={targetCount} disabled={saving || cardReadOnly}
-          getReorder={() => handlersRef.current.getCardReorder(i.id, checked)}
-          issueState={i.state === "draft" ? undefined : i.state} issueStateDisabled={actionsBusy}
-          onChangeIssueState={canChangeState ? () => handlersRef.current.onChangeIssueState(i) : undefined}
-          pluginActions={showPluginActions && pluginConfig
-            ? (menu) => <PluginMenuItems issue={i} config={pluginConfig} {...menu} onLinkWork={() => handlersRef.current.onLinkWork(i)} />
-            : undefined}
-          onMove={(destination) => handlersRef.current.onMoveCard(i.id, checked, destination)}
-          onRemove={hasRemove ? () => handlersRef.current.onRemoveCard(i.id, checked) : undefined} />
         <IssueVote issue={i} className="board-card-vote" archived={archived} />
         <AvatarStack people={tagged} label="Tagged" className="board-card-people" />
       </div>
