@@ -10,10 +10,10 @@ import { IssueStateIcon, issueStateKind } from "./issue-state-icon";
 /** A closed issue's label says how it closed, so the state never rests on colour alone. */
 const closedLabel = (reason: IssueCloseReason) => reason === "completed" ? "Closed" : closeReasonLabels[reason];
 
-/** The issue state, as GitHub shows it.
- * label: a pill with the icon and the state on the state's colour (issue headers, previews).
- * inline: the coloured icon and the state in words (table cells).
- * icon: the coloured icon alone, named for assistive technology (rows that list issues). */
+/** The issue state: a tinted pill with the state's icon and its name.
+ * label: the pill (issue headers, previews).
+ * inline: the same pill in a table cell.
+ * icon: a compact pill for rows that list issues (relations, previews). */
 export function IssueStateBadge({ state, closeReason, onReopen, disabled, variant = "label", size = "small" }: {
   state: IssueState;
   closeReason?: IssueCloseReason | null;
@@ -26,13 +26,23 @@ export function IssueStateBadge({ state, closeReason, onReopen, disabled, varian
   const kind = issueStateKind(state, closeReason);
   const content = state === "draft" ? "Draft" : state === "closed" ? closedLabel(reason) : "Open";
   const title = state === "closed" ? `Closed as ${closeReasonLabels[reason].toLowerCase()}` : undefined;
-  if (variant === "icon") return <IssueStateIcon kind={kind} label={title ?? content} />;
-  const className = `state-badge ${state} is-${kind}${variant === "inline" ? " is-inline" : ""}${size === "medium" ? " is-medium" : ""}`;
-  const icon = <IssueStateIcon kind={kind} size={size === "medium" ? 16 : 14} />;
+  const className = `state-badge ${state} is-${kind}${variant === "icon" ? " is-compact" : ""}${size === "medium" ? " is-medium" : ""}`;
+  const icon = <IssueStateIcon kind={kind} size={variant === "icon" ? 12 : size === "medium" ? 15 : 14} />;
   if (onReopen && state === "closed") {
     return <button type="button" className={`${className} state-badge-action`} title="Reopen issue" aria-label="Reopen issue" disabled={disabled} onClick={onReopen}>{icon}{content}</button>;
   }
   return <span className={className} title={title}>{icon}{content}</span>;
+}
+
+/** Marks closed work among tags, wherever open and closed issues appear together (board cards). */
+export function ClosedTag({ closeReason }: { closeReason?: IssueCloseReason | null }) {
+  const reason = closeReason ?? "completed";
+  return (
+    <span className={`tag closed-tag close-${reason}`} title={`Closed as ${closeReasonLabels[reason].toLowerCase()}`}>
+      <IssueStateIcon kind={reason} size={11} />
+      {closedLabel(reason)}
+    </span>
+  );
 }
 
 function useArchiveRequest(

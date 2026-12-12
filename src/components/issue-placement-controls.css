@@ -13,7 +13,7 @@
   gap: 4px 8px;
   min-width: 0;
 }
-/* A picker: Primer's small default button with its leading icon and a chevron. */
+/* A picker: a small white button with its leading icon and a chevron. */
 .issue-placement-trigger {
   display: inline-flex;
   align-items: center;
@@ -67,7 +67,7 @@
   overflow: auto;
   padding: 16px;
   border: 0;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--surface-overlay);
   color: var(--text-primary);
   box-shadow: var(--elevation-overlay);

@@ -1,4 +1,4 @@
-/* GitHub's search button: drawn as a field, with its shortcut on the right. */
+/* The sidebar's search button: a white row with a soft edge, its shortcut on the right. */
 .sidebar-search {
   flex-shrink: 0;
   width: 100%;
@@ -6,10 +6,9 @@
   padding: 0 8px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: var(--surface-input);
-  box-shadow: var(--input-shadow);
-  color: var(--text-muted);
-  font: var(--font-body);
+  background: var(--surface-panel);
+  color: var(--text-secondary);
+  font: 500 14px/20px var(--font-sans);
   text-align: left;
 }
 /* It spans the column like New issue: the nav item's side margins, which load later, do not apply. */
@@ -18,10 +17,17 @@
 }
 .sidebar-search:hover {
   border-color: var(--border-strong);
-  color: var(--text-muted);
+  background: var(--surface-panel);
 }
-.sidebar-search kbd {
+/* The sidebar's shortcuts are quiet text, not keycaps. */
+.sidebar-search kbd,
+.sidebar-create-issue kbd {
   margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  opacity: 0.8;
 }
 
 .global-search {
@@ -76,7 +82,9 @@
 .global-search-group + .global-search-group { margin-top: 4px; }
 .global-search-group-label {
   padding: 6px 8px 4px;
-  font: var(--font-heading-xxsmall);
+  font: 600 10px/16px var(--font-sans);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
   color: var(--text-muted);
 }
 .global-search-option {
@@ -91,7 +99,7 @@
 }
 .global-search-option > svg { flex-shrink: 0; margin-top: 2px; color: var(--text-muted); }
 .global-search-option.is-active {
-  background: var(--surface-hover);
+  background: var(--accent-surface);
   color: var(--text-primary);
 }
 .global-search-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }

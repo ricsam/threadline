@@ -33,7 +33,7 @@
   max-height: var(--radix-popover-content-available-height);
   overflow: auto;
   padding: 16px;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--surface-overlay);
   color: var(--text-primary);
   box-shadow: var(--elevation-overlay);

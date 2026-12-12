@@ -19,7 +19,6 @@ import type {
   DeletedIssue,
 } from "../../shared/types";
 import { canCreateIssues } from "../../shared/access";
-import { bodyAfterLeadingTitle } from "../../shared/issue-content";
 import { api, message } from "../lib/api";
 import { useWorkspace, issuePath, projectPath, workspacePath, useWorkspaceDraftGuard, canCreateInWorkspace } from "../lib/workspace";
 import { useNotifications } from "../lib/notifications";
@@ -55,11 +54,6 @@ import {
 
 import "./issue-loading.css";
 import "./issue-detail.css";
-
-/** A date as GitHub writes it beside an event: "Dec 10, 2026". The exact time is in the title. */
-function shortDate(at: string) {
-  return new Date(at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
-}
 
 function DuplicateIssueLink({ id }: { id: string }) {
   const [target, setTarget] = useState<Issue | null>(null);
@@ -212,7 +206,7 @@ function IssueDetailForm({
   panelActions,
   boards,
 }: IssueDetailsProps & { initialDetail: IssueDetail }) {
-  const { user, users, projects, refresh, workspace } = useWorkspace();
+  const { users, projects, refresh, workspace } = useWorkspace();
   const navigate = useNavigate();
   const location = useLocation();
   const canCreate = canCreateInWorkspace(workspace) || projects.some(project => !project.archivedAt && canCreateIssues(project.access));
@@ -471,57 +465,16 @@ function IssueDetailForm({
       <div className="issue-window-actions">{panelActions}</div>
     </header>
   </div>;
-  const stateControl = !archived && !draft && !closed ? <CloseIssueButton issueId={id} variant="badge" size={embedded ? "small" : "medium"} hasComment={false}
+  const stateControl = !archived && !draft && !closed ? <CloseIssueButton issueId={id} variant="badge" hasComment={false}
     disabled={statusShortcutDisabled} closing={changingState}
     onClose={(reason, duplicateOfId) => {
       if (statusShortcutDisabled || form.current?.closest("[inert]")) return Promise.resolve(false);
       // Header actions never submit or clear the discussion draft.
       return closeIssue(reason, duplicateOfId, false);
-    }} /> : <IssueStateBadge state={issue.state} closeReason={issue.closeReason} size={embedded ? "small" : "medium"}
+    }} /> : <IssueStateBadge state={issue.state} closeReason={issue.closeReason}
     onReopen={archived ? undefined : reopenHeaderState} disabled={statusShortcutDisabled} />;
-  // The title stands on its own above the issue, so the description box leaves out the heading it came from.
-  const description = bodyAfterLeadingTitle(issue.body) ?? issue.body;
-  const taggedPeople = issue.taggedUserIds.map((userId) => ({ id: userId, name: users.find((member) => member.id === userId)?.name ?? "" }));
   return (
     <div className={`detail-container${!embedded ? " has-integrated-nav-trigger is-standalone-detail" : ""}`}>
-      <header className="issue-detail-header">
-        <div className="detail-title">
-          {!embedded && (
-            <button type="button" className="icon-button issue-back-button" aria-label="Back to issues" title="Back" onClick={goBack}>
-              <ArrowLeft size={16} strokeWidth={1.9} aria-hidden="true" />
-            </button>
-          )}
-          {!embedded && <nav className="breadcrumbs" aria-label="Breadcrumb">
-            <Link to={workspacePath(issue.workspaceSlug, "/projects")}>Projects</Link>
-            <span className="breadcrumb-separator" aria-hidden="true">/</span>
-            {project ? <Link to={projectPath(project)}>{project.name}</Link> : <span>No project</span>}
-            <span className="breadcrumb-separator" aria-hidden="true">/</span>
-          </nav>}
-          <h2><Link className="issue-permalink" data-issue-hover-card="off" to={issuePath(issue)} aria-label={`Issue !${issue.number}`}>!{issue.number}</Link></h2>
-          {embedded && <IssueVote issue={issue} />}
-        </div>
-        <div className="issue-window-actions">
-          {!archived && !inEditMode && (
-            <Button type="button" variant="ghost" className="issue-edit-inline" onClick={() => setEditing(true)} title="Edit issue">
-              <Pencil size={14} strokeWidth={1.9} aria-hidden="true" /><span>Edit</span>
-            </Button>
-          )}
-          {!draft && <ShareIssue issue={issue} />}
-          <IssueActionsMenu
-            issue={persisted}
-            comments={comments}
-            body={issue.body}
-            canEdit={!archived}
-            isEditing={inEditMode}
-            onEdit={() => setEditing(true)}
-            onNewIssue={!embedded && !archived && canCreate ? () => setCreating(true) : undefined}
-            unsavedChanges={unsaved}
-            onDeleted={setDeleted}
-            lockReason={working ? "Wait for the current change to finish before deleting this issue." : undefined}
-          />
-          {panelActions}
-        </div>
-      </header>
       {archived && (
         <p className="read-only-note">
           <Archive size={15} />
@@ -536,201 +489,222 @@ function IssueDetailForm({
         </p>
       )}
       <ErrorNotice error={error} />
-      {/* GitHub's issue header: the title and key, then the state and who opened the issue when. */}
-      <div className="issue-title-block">
-        <h1 className="issue-title"><bdi>{issue.title}</bdi> <span className="issue-title-number">!{issue.number}</span></h1>
-        <div className="issue-title-meta">
-          {stateControl}
-          <p className="issue-title-summary">
-            <strong>{authorName}</strong> opened this issue on <time dateTime={issue.createdAt} title={new Date(issue.createdAt).toLocaleString()}>{shortDate(issue.createdAt)}</time>
-            {issue.closedAt && <> · closed{closer && <> by <strong>{closer}</strong></>} on <time dateTime={issue.closedAt} title={new Date(issue.closedAt).toLocaleString()}>{shortDate(issue.closedAt)}</time></>}
-            {issue.duplicateOfId && <> · duplicate of <DuplicateIssueLink id={issue.duplicateOfId} /></>}
-            {comments.length > 0 && <> · {comments.length} {comments.length === 1 ? "comment" : "comments"}</>}
-          </p>
-        </div>
-      </div>
-      <div className="issue-layout">
-        {/* The full page shows the fields as a sidebar beside the issue; the board's side panel as a strip under the title. */}
-        <aside className="issue-properties-strip" aria-label="Issue details">
-          <div className="issue-fields">
-            <IssuePlacementControls issue={persisted} board={issue.projectId ? boards?.[issue.projectId] : undefined}
-              disabled={archived || busy || changingState || posting} onBusyChange={setMoving}
-              onMoved={(updated) => {
-                setIssue((current) => ({ ...updated, body: current.body }));
-                setPersisted(updated);
-                refreshHistory();
-                setNewTags([]);
-                onSaved?.(updated);
-                notify("Issue moved");
-              }}
-              onBoardChanged={(projectId, board) => { void refreshActivity(); onBoardChanged?.(projectId, board); notify("Board placement updated"); }} />
-            <div className="issue-field"><span className="issue-field-label">Deadline</span>
-              <IssueDeadlineControl issue={persisted} readOnly={archived}
-                disabled={busy || changingState || posting || placementMoving || busyRelationships.length > 0}
-                onStateChange={setDeadlineState} onSaved={(updated) => {
-                  setIssue(current => ({ ...updated, body: current.body !== persisted.body ? current.body : updated.body }));
-                  setPersisted(updated);
-                  refreshHistory();
-                  onSaved?.(updated);
-                  notify("Deadline updated");
-                }} /></div>
-            {!embedded && <>
-              <div className="issue-field"><span className="issue-field-label">Rank</span><IssueVote issue={issue} /></div>
-              <div className="issue-field issue-field-extra"><span className="issue-field-label">Tags</span>
-                {persisted.labels.length > 0
-                  ? <span className="issue-meta">{persisted.labels.map((label) => <span key={label} className="tag">{label}</span>)}</span>
-                  : <span className="issue-field-empty">None yet</span>}</div>
-              <div className="issue-field issue-field-extra"><span className="issue-field-label">Tagged</span>
-                {taggedPeople.length > 0
-                  ? <ul className="issue-field-people">{taggedPeople.map((person) => <li key={person.id}><Avatar name={person.name} id={person.name ? person.id : null} size="small" /><span>{person.name || "Unknown user"}</span></li>)}</ul>
-                  : <span className="issue-field-empty">No one</span>}</div>
-              <div className="issue-field issue-field-extra"><span className="issue-field-label">Updated</span>
-                <time dateTime={issue.updatedAt} title={new Date(issue.updatedAt).toLocaleString()}>{shortDate(issue.updatedAt)}</time></div>
-            </>}
+      <form ref={form} onSubmit={save} className="detail-form">
+        <header className="issue-detail-header">
+          <div className="detail-title">
+            {!embedded && (
+              <button type="button" className="icon-button issue-back-button" aria-label="Back to issues" title="Back" onClick={goBack}>
+                <ArrowLeft size={16} strokeWidth={1.9} aria-hidden="true" />
+              </button>
+            )}
+            {!embedded && <nav className="breadcrumbs" aria-label="Breadcrumb">
+              <Link to={workspacePath(issue.workspaceSlug, "/projects")}>Projects</Link>
+              <span className="breadcrumb-separator" aria-hidden="true">/</span>
+              {project ? <Link to={projectPath(project)}>{project.name}</Link> : <span>No project</span>}
+              <span className="breadcrumb-separator" aria-hidden="true">/</span>
+            </nav>}
+            <h2><Link className="issue-permalink" data-issue-hover-card="off" to={issuePath(issue)} aria-label={`Issue !${issue.number}`}>!{issue.number}</Link></h2>
+            {embedded && stateControl}
+            {embedded && <IssueVote issue={issue} />}
           </div>
-        </aside>
-        <div className="issue-main">
-          <form ref={form} onSubmit={save} className="detail-form">
-            {/* Linked status pills only when external links exist. */}
-            <div className="issue-quick-links">
-              <ExternalLinks issue={persisted} compact />
-            </div>
-            {draft && <p className="read-only-note issue-draft-note">Only you can see this draft, while you have access to its project. Publishing shares the saved issue, comments and history with members whose permissions allow reading it and cannot be undone. Save any changes before publishing.</p>}
-            <fieldset
-              disabled={busy || changingState}
-              inert={busy || changingState}
-              className={archived ? "is-read-only" : undefined}
-            >
-              {/* The description is the first comment of the timeline, as on GitHub. */}
-              {!inEditMode ? (
-                <article
-                  className="comment issue-description"
-                  aria-label="Issue"
-                  onDoubleClick={archived ? undefined : (event) => {
-                    if ((event.target as Element).closest("a, button, input")) return;
-                    setEditing(true);
-                  }}
-                >
-                  <Avatar name={authorName} id={issue.authorId} size="large" className="comment-avatar" />
-                  <div className="comment-box">
-                    <header className="comment-header">
-                      <Avatar name={authorName} id={issue.authorId} size="small" className="comment-header-avatar" />
-                      <strong>{authorName}</strong>
-                      <span className="comment-header-action">opened on</span>
-                      <time dateTime={issue.createdAt} title={new Date(issue.createdAt).toLocaleString()}>{shortDate(issue.createdAt)}</time>
-                    </header>
-                    <div className="comment-body issue-read-surface">
-                      {description.trim()
-                        ? <Markdown mentionUsers={users}>{description}</Markdown>
-                        : <p className="issue-no-description">No description provided.</p>}
-                    </div>
-                  </div>
-                </article>
-              ) : (
-                <div className="comment issue-description is-editing">
-                  <Avatar name={user.name} id={user.id} size="large" className="comment-avatar" />
-                  <div className="comment-editor">
-                    <RichEditor
-                      value={issue.body}
-                      onChange={(body) => update({ body })}
-                      mentionUsers={users}
-                      existingTags={tags}
-                      ariaLabel="Issue"
-                      initialMode="write"
-                      autoFocus={!draft}
-                      toolbarActions={<>
-                        <CopyIssueBody body={issue.body} iconOnly />
-                        {draft && <Button type="button" variant="secondary" className="editor-save-btn"
-                          disabled={busy || posting || changingState || moving || dirty}
-                          onClick={() => void changeState("open")}>
-                          <CircleCheck size={13} />{changingState ? "Publishing…" : "Publish"}
-                        </Button>}
-                        {!draft && (dirty ? (
-                          <Button type="button" variant="ghost" className="editor-discard-btn" disabled={busy || posting || changingState || moving}
-                            onClick={() => { update({ body: persisted.body }); setEditing(false); notify("Body changes discarded"); }}>
-                            Discard
-                          </Button>
-                        ) : (
-                          <Button type="button" variant="ghost" className="editor-discard-btn" disabled={busy || posting || changingState || moving}
-                            onClick={() => setEditing(false)}>
-                            Cancel
-                          </Button>
-                        ))}
-                        <Button variant="primary" className="editor-save-btn" disabled={!dirty || busy || posting || changingState || moving} title={saveIssueTooltip()} aria-keyshortcuts={SAVE_ISSUE_KEYS}>
-                          <Save size={13} strokeWidth={1.9} />
-                          {busy ? "Saving…" : "Save"}
-                        </Button>
-                      </>}
-                      placeholder="What needs to happen? Just start writing…"
-                    />
-                  </div>
-                </div>
-              )}
+          <div className="issue-window-actions">
+            {!archived && !inEditMode && (
+              <Button type="button" variant="ghost" className="issue-edit-inline" onClick={() => setEditing(true)} title="Edit issue">
+                <Pencil size={13} strokeWidth={1.9} aria-hidden="true" /><span>Edit</span>
+              </Button>
+            )}
+            {!draft && <ShareIssue issue={issue} />}
+            <IssueActionsMenu
+              issue={persisted}
+              comments={comments}
+              body={issue.body}
+              canEdit={!archived}
+              isEditing={inEditMode}
+              onEdit={() => setEditing(true)}
+              onNewIssue={!embedded && !archived && canCreate ? () => setCreating(true) : undefined}
+              unsavedChanges={unsaved}
+              onDeleted={setDeleted}
+              lockReason={working ? "Wait for the current change to finish before deleting this issue." : undefined}
+            />
+            {panelActions}
+          </div>
+        </header>
+        <div className="issue-properties-strip">
+          {/* The full page shows this as the Details panel beside the issue; the board's side panel as a strip. */}
+          <div className="issue-details">
+          {!embedded && <div className="issue-details-status">{stateControl}</div>}
+          <div className="issue-details-card">
+          {!embedded && <h2 className="issue-details-heading">Details</h2>}
+          <div className="issue-fields">
+          <IssuePlacementControls issue={persisted} board={issue.projectId ? boards?.[issue.projectId] : undefined}
+            disabled={archived || busy || changingState || posting} onBusyChange={setMoving}
+            onMoved={(updated) => {
+              setIssue((current) => ({ ...updated, body: current.body }));
+              setPersisted(updated);
+              refreshHistory();
+              setNewTags([]);
+              onSaved?.(updated);
+              notify("Issue moved");
+            }}
+            onBoardChanged={(projectId, board) => { void refreshActivity(); onBoardChanged?.(projectId, board); notify("Board placement updated"); }} />
+          <div className="issue-field"><span className="issue-field-label">Deadline</span>
+          <IssueDeadlineControl issue={persisted} readOnly={archived}
+            disabled={busy || changingState || posting || placementMoving || busyRelationships.length > 0}
+            onStateChange={setDeadlineState} onSaved={(updated) => {
+              setIssue(current => ({ ...updated, body: current.body !== persisted.body ? current.body : updated.body }));
+              setPersisted(updated);
+              refreshHistory();
+              onSaved?.(updated);
+              notify("Deadline updated");
+            }} /></div>
+          {!embedded && <>
+            <div className="issue-field"><span className="issue-field-label">Rank</span><IssueVote issue={issue} /></div>
+            {persisted.labels.length > 0 && <div className="issue-field issue-field-extra"><span className="issue-field-label">Tags</span>
+              <span className="issue-meta">{persisted.labels.map((label) => <span key={label} className="tag">{label}</span>)}</span></div>}
+            {persisted.taggedUserIds.length > 0 && <div className="issue-field issue-field-extra"><span className="issue-field-label">Tagged</span>
+              <ul className="issue-field-people">{persisted.taggedUserIds.map((userId) => {
+                const name = users.find((member) => member.id === userId)?.name ?? "";
+                return <li key={userId}><Avatar name={name} id={name ? userId : null} size="small" /><span>{name || "Unknown user"}</span></li>;
+              })}</ul></div>}
+            <div className="issue-field issue-field-extra"><span className="issue-field-label">Created by</span>
+              <span className="issue-field-person"><Avatar name={authorName} id={issue.authorId} size="small" />{authorName}</span></div>
+            <div className="issue-field issue-field-extra"><span className="issue-field-label">Created</span>
+              <time dateTime={issue.createdAt} title={new Date(issue.createdAt).toLocaleString()}>{new Date(issue.createdAt).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}</time></div>
+            <div className="issue-field issue-field-extra"><span className="issue-field-label">Updated</span>
+              <time dateTime={issue.updatedAt} title={new Date(issue.updatedAt).toLocaleString()}>{new Date(issue.updatedAt).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}</time></div>
+            {issue.closedAt && <div className="issue-field issue-field-extra"><span className="issue-field-label">Closed</span>
+              <span>{new Date(issue.closedAt).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}{closer && ` by ${closer}`}
+                {issue.duplicateOfId && <> · Duplicate of <DuplicateIssueLink id={issue.duplicateOfId} /></>}</span></div>}
+          </>}
+          </div>
+          </div>
+          <small className="issue-created-meta muted" title={`Created ${new Date(issue.createdAt).toLocaleString()} by ${authorName}`}>
+            <time dateTime={issue.createdAt}>{new Date(issue.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</time>
+            {" · "}{authorName}
+            {issue.closedAt && <> · Closed {new Date(issue.closedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}{closer && ` by ${closer}`}
+              {issue.duplicateOfId && <> · Duplicate of <DuplicateIssueLink id={issue.duplicateOfId} /></>}
+            </>}
+          </small>
+          </div>
+        </div>
+        {/* Whisper-quiet linked status pills only when external links exist (0px when empty) */}
+        <div className="issue-quick-links">
+          <ExternalLinks issue={persisted} compact />
+        </div>
+        {draft && <p className="read-only-note issue-draft-note">Only you can see this draft, while you have access to its project. Publishing shares the saved issue, comments and history with members whose permissions allow reading it and cannot be undone. Save any changes before publishing.</p>}
+        <fieldset
+          disabled={busy || changingState}
+          inert={busy || changingState}
+          className={archived ? "is-read-only" : undefined}
+        >
+          <div className={`issue-detail-body${inEditMode ? " is-editing" : " is-reading"}`}>
+            {!inEditMode ? (
+              <article
+                className="issue-read-surface"
+                aria-label="Issue"
+                onDoubleClick={archived ? undefined : (event) => {
+                  if ((event.target as Element).closest("a, button, input")) return;
+                  setEditing(true);
+                }}
+              >
+                <Markdown mentionUsers={users}>{issue.body}</Markdown>
+              </article>
+            ) : (
+              <RichEditor
+                value={issue.body}
+                onChange={(body) => update({ body })}
+                mentionUsers={users}
+                existingTags={tags}
+                ariaLabel="Issue"
+                initialMode="write"
+                autoFocus={!draft}
+                toolbarActions={<>
+                  <CopyIssueBody body={issue.body} iconOnly />
+                  {draft && <Button type="button" variant="secondary" className="editor-save-btn"
+                    disabled={busy || posting || changingState || moving || dirty}
+                    onClick={() => void changeState("open")}>
+                    <CircleCheck size={13} />{changingState ? "Publishing…" : "Publish"}
+                  </Button>}
+                  {!draft && (dirty ? (
+                    <Button type="button" variant="ghost" className="editor-discard-btn" disabled={busy || posting || changingState || moving}
+                      onClick={() => { update({ body: persisted.body }); setEditing(false); notify("Body changes discarded"); }}>
+                      Discard
+                    </Button>
+                  ) : (
+                    <Button type="button" variant="ghost" className="editor-discard-btn" disabled={busy || posting || changingState || moving}
+                      onClick={() => setEditing(false)}>
+                      Cancel
+                    </Button>
+                  ))}
+                  <Button variant="primary" className="editor-save-btn" disabled={!dirty || busy || posting || changingState || moving} title={saveIssueTooltip()} aria-keyshortcuts={SAVE_ISSUE_KEYS}>
+                    <Save size={13} strokeWidth={1.9} />
+                    {busy ? "Saving…" : "Save"}
+                  </Button>
+                </>}
+                placeholder="What needs to happen? Just start writing…"
+              />
+            )}
+          </div>
+        </fieldset>
+      </form>
+      <div className="issue-relations-block">
+        <LinkedWork issue={persisted} comments={comments} archived={archived} />
+        {!draft && <IssueDependenciesSection issue={persisted} readOnly={archived} disabled={busy || changingState || moving || posting || busyRelationships.length > 0}
+          revision={historyRevision + relationshipRevision} onRefresh={onRelationshipsChanged} canNavigate={confirmUnsavedChanges} canEditDependencies={canEditDependencies}
+          onIssuesChanged={relatedIssuesChanged} onDependentAdded={dependentAdded} onBoardChanged={onBoardChanged} onBusyChange={relationshipBusyChanged} />}
+        {!draft && <IssueBacklinksSection issue={persisted} disabled={busy || changingState || moving || posting || busyRelationships.length > 0}
+          revision={historyRevision + relationshipRevision} canNavigate={confirmUnsavedChanges} canEditDependencies={canEditDependencies}
+          onIssuesChanged={relatedIssuesChanged} onBoardChanged={onBoardChanged} onBusyChange={relationshipBusyChanged} />}
+      </div>
+      <section className="comments">
+        {comments.length > 0 && <h2>
+          <MessageSquare size={18} /> Discussion{" "}
+          <span className="count">{comments.length}</span>
+        </h2>}
+        {comments.map((c) => (
+          <CommentItem
+            key={c.id}
+            comment={c}
+            readOnly={archived}
+            onIssueChange={commentIssueChanged}
+            onPendingChange={onCommentPendingChange}
+            onUpdate={(updated) =>
+              setComments((v) =>
+                v.map((item) => (item.id === updated.id ? updated : item)),
+              )
+            }
+            onDelete={() =>
+              setComments((v) => v.filter((item) => item.id !== c.id))
+            }
+          />
+        ))}
+        {!archived && (
+          <form className="form-stack" onSubmit={post}>
+            <fieldset disabled={posting || changingState || busy || moving}>
+              <legend className="sr-only">Add a comment</legend>
+              <div inert={posting || changingState || busy || moving}>
+              <RichEditor
+                value={comment}
+                onChange={setComment}
+                mentionUsers={users}
+                placeholder="Share an update or ask a question…"
+                minimal
+              />
+              </div>
+              <div className="form-actions comment-actions">
+                {!draft && (closed ? <Button type="button" variant="secondary" onClick={() => void changeState("open")}>
+                  <RotateCcw size={15} />{changingState ? "Reopening…" : "Reopen issue"}
+                </Button> : <CloseIssueButton issueId={id} hasComment={!!comment.trim()}
+                  disabled={posting || changingState || busy || moving} closing={changingState} onClose={closeIssue} />)}
+                <Button disabled={posting || !comment.trim()}>
+                  {posting ? "Posting…" : "Post comment"}
+                </Button>
+              </div>
             </fieldset>
           </form>
-          <div className="issue-relations-block">
-            <LinkedWork issue={persisted} comments={comments} archived={archived} />
-            {!draft && <IssueDependenciesSection issue={persisted} readOnly={archived} disabled={busy || changingState || moving || posting || busyRelationships.length > 0}
-              revision={historyRevision + relationshipRevision} onRefresh={onRelationshipsChanged} canNavigate={confirmUnsavedChanges} canEditDependencies={canEditDependencies}
-              onIssuesChanged={relatedIssuesChanged} onDependentAdded={dependentAdded} onBoardChanged={onBoardChanged} onBusyChange={relationshipBusyChanged} />}
-            {!draft && <IssueBacklinksSection issue={persisted} disabled={busy || changingState || moving || posting || busyRelationships.length > 0}
-              revision={historyRevision + relationshipRevision} canNavigate={confirmUnsavedChanges} canEditDependencies={canEditDependencies}
-              onIssuesChanged={relatedIssuesChanged} onBoardChanged={onBoardChanged} onBusyChange={relationshipBusyChanged} />}
-          </div>
-          <section className="comments">
-            {comments.length > 0 && <h2>
-              <MessageSquare size={16} /> Discussion{" "}
-              <span className="count">{comments.length}</span>
-            </h2>}
-            {comments.length > 0 && <div className="comment-timeline">
-              {comments.map((c) => (
-                <CommentItem
-                  key={c.id}
-                  comment={c}
-                  readOnly={archived}
-                  onIssueChange={commentIssueChanged}
-                  onPendingChange={onCommentPendingChange}
-                  onUpdate={(updated) =>
-                    setComments((v) =>
-                      v.map((item) => (item.id === updated.id ? updated : item)),
-                    )
-                  }
-                  onDelete={() =>
-                    setComments((v) => v.filter((item) => item.id !== c.id))
-                  }
-                />
-              ))}
-            </div>}
-            {!archived && (
-              <form className="comment comment-composer" onSubmit={post}>
-                <Avatar name={user.name} id={user.id} size="large" className="comment-avatar" />
-                <fieldset disabled={posting || changingState || busy || moving}>
-                  <legend className="sr-only">Add a comment</legend>
-                  <div inert={posting || changingState || busy || moving}>
-                  <RichEditor
-                    value={comment}
-                    onChange={setComment}
-                    mentionUsers={users}
-                    placeholder="Share an update or ask a question…"
-                    minimal
-                  />
-                  </div>
-                  <div className="form-actions comment-actions">
-                    {!draft && (closed ? <Button type="button" variant="secondary" onClick={() => void changeState("open")}>
-                      <RotateCcw size={16} />{changingState ? "Reopening…" : "Reopen issue"}
-                    </Button> : <CloseIssueButton issueId={id} hasComment={!!comment.trim()}
-                      disabled={posting || changingState || busy || moving} closing={changingState} onClose={closeIssue} />)}
-                    <Button disabled={posting || !comment.trim()}>
-                      {posting ? "Posting…" : "Post comment"}
-                    </Button>
-                  </div>
-                </fieldset>
-              </form>
-            )}
-          </section>
-          <IssueHistory issueId={id} revision={historyRevision} />
-        </div>
-      </div>
+        )}
+      </section>
+      <IssueHistory issueId={id} revision={historyRevision} />
       {creating && <CreateIssueDialog project={archived ? null : project} existingTags={archived ? undefined : tags} onBoardChanged={onBoardChanged}
         onCreated={(created) => { setNewTags((current) => [...new Set([...current, ...created.labels])]); void refresh().catch((cause) => setError(message(cause))); }}
         onClose={() => setCreating(false)}

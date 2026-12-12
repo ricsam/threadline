@@ -24,7 +24,7 @@ button.notifications-nav-item {
   display: flex;
   width: min(400px, calc(100vw - 16px));
   max-height: min(580px, var(--radix-popover-content-available-height, 580px));
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--surface-overlay);
   color: var(--text-primary);
   box-shadow: var(--elevation-overlay);
@@ -66,29 +66,30 @@ button.notifications-nav-item {
 /* All / Unread: a small segmented control. */
 .notifications-filter {
   display: inline-flex;
+  gap: 3px;
   height: 28px;
+  padding: 2px;
+  border: 1px solid var(--segment-border);
   border-radius: var(--radius-sm);
   background: var(--segment-track);
 }
 .notifications-filter button {
-  height: 28px;
-  padding: 0 10px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  height: 22px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--radius-xs);
   background: transparent;
-  color: var(--text-primary);
-  font: 400 12px/18px var(--font-sans);
+  color: var(--text-muted);
+  font: 500 12px/18px var(--font-sans);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .notifications-filter button:hover:not([aria-pressed="true"]) {
-  background: var(--surface-hover);
+  color: var(--text-secondary);
 }
 .notifications-filter button[aria-pressed="true"] {
   background: var(--segment-selected-bg);
-  border-color: var(--segment-selected-border);
-  color: var(--text-primary);
-  font-weight: 600;
+  color: var(--text-secondary);
   box-shadow: var(--segment-selected-shadow);
 }
 .notifications-mark-all {
@@ -117,7 +118,7 @@ button.notifications-nav-item {
 }
 .notifications-item:hover,
 .notifications-item:focus-within {
-  background: var(--surface-hover);
+  background: var(--accent-surface);
 }
 .notifications-item-link {
   display: flex;

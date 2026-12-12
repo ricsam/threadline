@@ -21,7 +21,7 @@
 .statistics-metric { padding: 16px; }
 .statistics-metric-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: var(--font-heading-xsmall); color: var(--text-muted); }
 .statistics-section-icon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 32px; height: 32px; border-radius: var(--radius-md); color: var(--rank-color); background: var(--rank-background); }
-.statistics-metric > strong { display: block; margin: 4px 0; font: 600 32px/40px var(--font-sans); font-variant-numeric: tabular-nums; color: var(--text-primary); }
+.statistics-metric > strong { display: block; margin: 4px 0; font: 650 32px/40px var(--font-sans); letter-spacing: -1px; font-variant-numeric: tabular-nums; color: var(--text-primary); }
 .statistics-metric > small { display: block; font: var(--font-body-small); color: var(--text-muted); }
 /* The reader's own numbers: a quiet band, not a panel. */
 .statistics-personal, .statistics-welcome { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 16px; margin: 16px 0 24px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface-subtle); }
@@ -53,7 +53,7 @@
 .statistics-table-scroll th, .statistics-table-scroll td { text-align: right; padding: 8px; border-bottom: 1px solid var(--border-subtle); white-space: nowrap; }
 .statistics-table-scroll th { font-weight: 600; }
 .statistics-table-scroll th:first-child { text-align: left; }
-.statistics-table-scroll thead { background: var(--surface-subtle); }
+.statistics-table-scroll thead { background: var(--surface-table-header); }
 .statistics-section-heading { margin: 32px 0 16px; }
 .statistics-section-heading { padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle); }
 .statistics-section-heading h2 { display: flex; align-items: center; gap: 8px; font: var(--font-heading-large); }

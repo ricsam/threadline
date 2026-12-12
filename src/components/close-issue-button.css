@@ -5,9 +5,9 @@
 .close-issue-split .close-issue-toggle { border-top-left-radius: 0; border-bottom-left-radius: 0; padding-inline: 8px; margin-left: -1px; flex-shrink: 0; }
 .close-reason-icon { flex-shrink: 0; }
 .close-duplicate-selection { color: var(--status-neutral); }
-.close-reason-popover { z-index: 110; width: min(344px, calc(100vw - 24px)); max-height: var(--radix-popover-content-available-height); overflow-y: auto; padding: 8px; background: var(--surface-overlay); border-radius: var(--radius-xl); box-shadow: var(--elevation-overlay); }
+.close-reason-popover { z-index: 110; width: min(344px, calc(100vw - 24px)); max-height: var(--radix-popover-content-available-height); overflow-y: auto; padding: 8px; background: var(--surface-overlay); border-radius: var(--radius-lg); box-shadow: var(--elevation-overlay); }
 .close-reason-option { display: flex; align-items: flex-start; gap: 8px; width: 100%; border: 0; background: transparent; text-align: left; border-radius: var(--radius-sm); padding: 8px; cursor: pointer; color: var(--text-primary); }
-.close-reason-option:hover, .close-reason-option:focus-visible { background: var(--surface-hover); }
+.close-reason-option:hover, .close-reason-option:focus-visible { background: var(--accent-surface); }
 .close-reason-option[aria-checked="true"] { background: var(--surface-current); }
 .close-reason-option:focus-visible, .close-duplicate-options button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 .close-reason-option > svg { margin-top: 2px; flex-shrink: 0; }
@@ -24,5 +24,5 @@
 .close-duplicate-picker p { margin: 0; font: var(--font-body); }
 .close-duplicate-options { max-height: 220px; overflow-y: auto; }
 .close-duplicate-options button { display: block; width: 100%; text-align: left; border: 0; border-radius: var(--radius-sm); padding: 6px 8px; background: transparent; color: var(--text-primary); font: var(--font-body); cursor: pointer; overflow-wrap: anywhere; }
-.close-duplicate-options button:hover { background: var(--surface-hover); }
+.close-duplicate-options button:hover { background: var(--accent-surface); }
 .close-duplicate-options strong { color: var(--text-muted); font-weight: 500; }

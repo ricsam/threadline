@@ -1,17 +1,15 @@
-/* The editor is GitHub's comment box: a field with a muted header of tabs and tools,
-   and the field's focus ring. */
+/* The editor: a white box with a soft frame, a light bar of tabs and tools, and a violet focus halo. */
 .rich-editor {
   min-width: 0;
-  border: 1px solid var(--border-input);
+  border: 1px solid var(--prose-rule);
   border-radius: var(--radius-lg);
   background: var(--surface-input);
   overflow: hidden;
-  transition: border-color 80ms ease, outline-color 80ms ease;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 .rich-editor:focus-within {
   border-color: var(--focus-ring);
-  outline: 2px solid var(--focus-ring);
-  outline-offset: -1px;
+  box-shadow: 0 0 0 3px var(--focus-glow);
 }
 .editor-topbar {
   position: relative;
@@ -19,10 +17,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 44px;
-  border-bottom: 1px solid var(--border);
-  padding: 6px 8px;
-  background: var(--surface-subtle);
+  min-height: 40px;
+  border-bottom: 1px solid var(--prose-rule);
+  padding: 5px 10px;
+  background: var(--editor-bar-bg);
 }
 .editor-topbar-actions {
   display: flex;
@@ -31,12 +29,12 @@
 }
 .editor-topbar-actions .editor-save-btn.btn,
 .editor-topbar-actions .editor-discard-btn.btn {
-  min-height: 24px;
-  height: 24px;
-  padding: 0 8px;
-  gap: 4px;
-  border-radius: var(--radius-sm);
-  font: 500 12px/18px var(--font-sans);
+  min-height: 26px;
+  height: 26px;
+  padding: 0 9px;
+  gap: 5px;
+  border-radius: 6px;
+  font: 550 12px/18px var(--font-sans);
 }
 .editor-topbar input[type="file"] {
   position: absolute;
@@ -49,41 +47,37 @@
   overflow: hidden;
   clip-path: inset(50%);
 }
-/* Write, Markdown and Preview: a small segmented control. */
+/* Write, Markdown and Preview: quiet tabs; the chosen one is a white tile in violet. */
 .editor-tabs {
   display: inline-flex;
   align-items: center;
-  height: 28px;
-  border-radius: var(--radius-sm);
-  background: var(--segment-track);
+  gap: 4px;
 }
 .editor-tabs button {
-  height: 28px;
+  height: 26px;
   padding: 0 10px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  border: 0;
+  border-radius: 5px;
   background: transparent;
-  font: 400 12px/18px var(--font-sans);
-  color: var(--text-primary);
+  font: 500 12px/18px var(--font-sans);
+  color: var(--text-secondary);
   cursor: pointer;
-  transition: background-color 80ms ease;
+  transition: background-color 0.15s, color 0.15s;
 }
 .editor-tabs button:hover:not([aria-pressed="true"]) {
-  background: var(--surface-hover);
+  color: var(--text-primary);
 }
 .editor-tabs button[aria-pressed="true"] {
-  background: var(--segment-selected-bg);
-  border-color: var(--segment-selected-border);
-  color: var(--text-primary);
-  font-weight: 600;
+  background: var(--surface-panel);
+  color: var(--chip-fg);
   box-shadow: var(--segment-selected-shadow);
 }
 .editor-toolbar {
   display: flex;
   flex-wrap: wrap;
   gap: 2px;
-  border-bottom: 1px solid var(--border-subtle);
-  padding: 4px 8px;
+  border-bottom: 1px solid var(--editor-rule);
+  padding: 5px 8px;
 }
 .editor-tool {
   display: inline-flex;
@@ -92,35 +86,34 @@
   width: 28px;
   height: 28px;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: 5px;
   background: transparent;
-  color: var(--control-icon);
+  color: var(--text-secondary);
   cursor: pointer;
-  transition: background-color 80ms ease, color 80ms ease;
+  transition: background-color 0.15s, color 0.15s;
 }
 .editor-tool:hover:not(:disabled) {
-  background: var(--surface-hover);
-  color: var(--text-primary);
+  background: var(--chip-bg);
+  color: var(--chip-fg);
 }
 .editor-tool:active:not(:disabled) {
   background: var(--surface-active);
 }
 .editor-tool:disabled {
-  opacity: 1;
-  color: var(--text-disabled);
+  opacity: 0.4;
   cursor: not-allowed;
 }
 .editor-divider {
   width: 1px;
-  background: var(--border);
-  margin: 4px;
+  background: var(--prose-rule);
+  margin: 5px;
 }
 .editor-surface {
   position: relative;
 }
 .editor-input {
   min-height: 200px;
-  padding: 12px 16px;
+  padding: 15px 18px;
   outline: none;
   overflow-wrap: anywhere;
 }
@@ -129,7 +122,7 @@
 }
 .editor-placeholder {
   position: absolute;
-  inset: 12px 16px auto;
+  inset: 15px 18px auto;
   pointer-events: none;
   font: var(--font-body);
   color: var(--text-muted);
@@ -139,13 +132,13 @@
 .editor-source-backdrop {
   display: block;
   width: 100%;
-  padding: 12px 16px;
+  padding: 16px;
   border: 0;
   border-radius: 0;
   box-shadow: none;
   font-family: var(--font-mono);
-  font-size: 14px;
-  line-height: 22px;
+  font-size: 13px;
+  line-height: 1.6;
   letter-spacing: normal;
   white-space: pre-wrap;
   overflow-wrap: break-word;
@@ -193,18 +186,19 @@
   box-decoration-break: clone;
 }
 .editor-preview {
-  min-height: 140px;
-  padding: 12px 16px 16px;
+  min-height: 150px;
+  padding: 18px;
 }
 .editor-help {
-  border-top: 1px dashed var(--border);
-  padding: 8px 12px;
-  font: var(--font-body-small);
+  border-top: 1px solid var(--editor-rule);
+  background: var(--editor-bar-bg);
+  padding: 9px 13px;
+  font: 400 11px/16px var(--font-sans);
   color: var(--text-muted);
 }
 .editor-warning {
-  padding: 8px 12px;
-  color: var(--text-primary);
+  padding: 8px 13px;
+  color: var(--status-warning);
   font: var(--font-body-small);
   background: var(--status-warning-surface);
   border-top: 1px solid var(--status-warning-border);
@@ -212,31 +206,29 @@
 .editor-warning ul { margin: 4px 0 0; padding-left: 18px; list-style: disc; }
 .editor-warning code { font-size: 12px; overflow-wrap: anywhere; }
 .editor-error {
-  padding: 8px 12px;
-  color: var(--text-primary);
+  padding: 8px 13px;
+  color: var(--status-danger);
   font: var(--font-body-small);
   background: var(--status-danger-surface);
-  border-top: 1px solid var(--status-danger-border);
 }
-/* Prose: GitHub's markdown-body. 14 / 21, headings in 600 with a rule under H1 and H2. */
+/* Prose: 14 px at 1.75, headings in 650, violet links, soft code blocks and tables. */
 .markdown-content {
-  font: 400 14px/1.5 var(--font-sans);
+  font: 400 14px/1.75 var(--font-sans);
   color: var(--text-prose);
   overflow-wrap: anywhere;
   text-wrap: pretty;
 }
 .markdown-content p,
 .editor-paragraph {
-  margin: 0 0 16px;
+  margin: 0 0 12px;
 }
 .markdown-content p:last-child {
   margin-bottom: 0;
 }
 .markdown-content h1 {
-  font: 600 2em/1.25 var(--font-sans);
-  margin: 24px 0 16px;
-  padding-bottom: 0.3em;
-  border-bottom: 1px solid var(--border-subtle);
+  font: 650 1.6em/1.4 var(--font-sans);
+  letter-spacing: -0.02em;
+  margin: 18px 0 10px;
   color: var(--text-primary);
   text-wrap: balance;
 }
@@ -246,71 +238,66 @@
   margin-top: 0;
 }
 .markdown-content h2 {
-  font: 600 1.5em/1.25 var(--font-sans);
-  margin: 24px 0 16px;
-  padding-bottom: 0.3em;
-  border-bottom: 1px solid var(--border-subtle);
+  font: 650 1.35em/1.4 var(--font-sans);
+  letter-spacing: -0.015em;
+  margin: 16px 0 8px;
   color: var(--text-primary);
 }
 .markdown-content h3 {
-  font: 600 1.25em/1.25 var(--font-sans);
-  margin: 24px 0 16px;
+  font: 650 1.15em/1.4 var(--font-sans);
+  margin: 14px 0 6px;
   color: var(--text-primary);
 }
 .markdown-content strong {
-  font-weight: 600;
+  font-weight: 650;
   color: var(--text-primary);
 }
 .markdown-content ul {
-  padding-left: 2em;
+  padding-left: 24px;
   list-style: disc;
-  margin: 0 0 16px;
+  margin: 8px 0;
 }
 .markdown-content ol {
-  padding-left: 2em;
+  padding-left: 24px;
   list-style: decimal;
-  margin: 0 0 16px;
+  margin: 8px 0;
 }
-.markdown-content li + li {
-  margin-top: 0.25em;
+.markdown-content li {
+  margin: 4px 0;
 }
 .markdown-content blockquote {
-  margin: 0 0 16px;
-  padding: 0 1em;
-  border-left: 0.25em solid var(--border);
-  color: var(--text-muted);
+  margin: 12px 0;
+  padding: 2px 14px;
+  border-left: 3px solid var(--prose-quote-border);
+  color: var(--text-secondary);
 }
 .markdown-content a {
-  color: var(--accent);
+  color: var(--prose-link);
   text-decoration: underline;
-  text-underline-offset: 0.2rem;
+  text-underline-offset: 3px;
 }
-.markdown-content a:hover {
-  text-decoration-thickness: 2px;
-}
-/* Inline code and blocks: GitHub's neutral tint, in the monospace stack at 85 %. */
 .markdown-content code {
   font-family: var(--font-mono);
-  font-size: 85%;
-  padding: 0.2em 0.4em;
-  background: var(--fill-neutral);
+  font-size: 12px;
+  padding: 2px 5px;
+  background: var(--prose-code-bg);
   border: 0;
-  border-radius: var(--radius-sm);
-  color: var(--text-primary);
+  border-radius: var(--radius-xs);
+  color: inherit;
 }
 .markdown-content pre,
 .editor-codeblock {
   display: block;
-  padding: 16px;
+  padding: 14px;
   overflow: auto;
-  background: var(--surface-subtle);
+  background: var(--prose-pre-bg);
   border: 0;
-  border-radius: var(--radius-sm);
-  margin: 0 0 16px;
+  border-radius: var(--radius-md);
+  margin: 12px 0;
   white-space: pre-wrap;
   font-family: var(--font-mono);
-  font-size: 85%;
-  line-height: 1.45;
+  font-size: 12px;
+  line-height: 1.6;
 }
 .markdown-content pre code {
   padding: 0;
@@ -320,11 +307,10 @@
 .markdown-content img {
   max-height: 360px;
   max-width: 100%;
-  border-radius: var(--radius-sm);
-  margin: 8px 0;
+  border-radius: var(--radius-md);
+  margin: 10px 0;
   object-fit: contain;
 }
-/* Tables: GitHub's grid of hairlines with every other row in the muted fill. */
 .markdown-content table {
   display: block;
   width: max-content;
@@ -332,27 +318,24 @@
   overflow-x: auto;
   border-collapse: collapse;
   border-spacing: 0;
-  margin: 0 0 16px;
+  margin: 12px 0;
 }
 .markdown-content th,
 .markdown-content td {
-  border: 1px solid var(--border);
-  padding: 6px 13px;
+  border: 1px solid var(--prose-rule);
+  padding: 6px 12px;
   text-align: left;
   vertical-align: top;
 }
 .markdown-content th {
+  background: var(--prose-table-header);
   font-weight: 600;
   color: var(--text-primary);
 }
-.markdown-content tr:nth-child(2n) {
-  background: var(--surface-subtle);
-}
 .markdown-content hr {
-  height: 0.25em;
   border: 0;
-  background: var(--border);
-  margin: 24px 0;
+  border-top: 1px solid var(--prose-rule);
+  margin: 16px 0;
 }
 .editor-checked,
 .editor-unchecked {
@@ -366,10 +349,10 @@
   content: "";
   position: absolute;
   left: -22px;
-  top: 3px;
-  width: 16px;
-  height: 16px;
-  border: 1px solid var(--border-strong);
+  top: 5px;
+  width: 15px;
+  height: 15px;
+  border: 1px solid var(--border-input);
   border-radius: var(--radius-xs);
   background: var(--surface-input) center / 12px 12px no-repeat;
   cursor: pointer;
@@ -423,7 +406,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   border: 0;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--surface-overlay);
   color: var(--text-primary);
   box-shadow: var(--elevation-overlay);
@@ -452,32 +435,17 @@
 .mention-option span, .issue-reference-option span { color: var(--text-muted); font: var(--font-body-small); }
 .mention-option[aria-selected="true"], .mention-option:hover,
 .tag-option[aria-selected="true"], .tag-option:hover,
-.issue-reference-option[aria-selected="true"], .issue-reference-option:hover { background: var(--surface-hover); }
+.issue-reference-option[aria-selected="true"], .issue-reference-option:hover { background: var(--chip-bg); }
 .issue-reference-chip { cursor: pointer; }
 .issue-reference-chip:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-/* Mentions read as GitHub's: bold default ink. Hashtags are neutral chips. */
+/* Mentions, hashtags and issue references are soft violet chips. */
 .hashtag-chip, .mention-chip, .markdown-content .issue-reference-chip, .markdown-content a[href^="mention:"] {
-  border-radius: var(--radius-sm);
+  border-radius: 5px;
   padding: 1px 4px;
-  background: var(--fill-neutral);
-  color: var(--text-primary);
-  font-weight: 500;
+  background: var(--chip-bg);
+  color: var(--chip-fg);
   text-decoration: none;
   box-decoration-break: clone;
-}
-.mention-chip {
-  padding: 0;
-  background: transparent;
-  font-weight: 600;
-}
-/* Issue references read as links; the tint appears on hover. */
-.markdown-content .issue-reference-chip {
-  padding: 1px 2px;
-  background: transparent;
-  color: var(--accent);
-}
-.markdown-content .issue-reference-chip:hover {
-  background: var(--accent-surface);
 }
 .editor-link-form {
   display: inline-flex;

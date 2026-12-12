@@ -2,12 +2,12 @@
 .tag.tag-filter { cursor: pointer; }
 button.tag.tag-filter { margin: 0; line-height: inherit; text-align: left; }
 .tag.tag-filter:hover {
-  border-color: var(--border-strong);
-  background: var(--surface-hover);
-  color: var(--text-primary);
+  border-color: var(--tag-hover-border);
+  background: var(--tag-hover-bg);
+  color: var(--tag-fg);
 }
 .tag.tag-filter:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
-/* Included: solid accent. Excluded: danger colours and a strikethrough, so neither relies on colour alone. */
+/* Included: solid violet. Excluded: danger colours and a strikethrough, so neither relies on colour alone. */
 .tag.tag-filter-include,
 .tag.tag-filter.tag-filter-include:hover {
   border-color: var(--accent-solid);

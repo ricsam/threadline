@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { ArrowDownWideNarrow, ArrowLeft, ArrowRight, ChevronsLeftRight, ChevronsRightLeft, Ellipsis, EyeOff, Pencil, Trash2 } from "lucide-react";
+import { ArrowDownWideNarrow, ArrowLeft, ArrowRight, ChevronsLeftRight, ChevronsRightLeft, EllipsisVertical, EyeOff, Pencil, Trash2 } from "lucide-react";
 import type { BoardLane } from "../../shared/types";
 import { isLaneName } from "../../shared/lane-names";
 import { Button, ErrorNotice, Modal } from "./ui/primitives";
@@ -89,7 +89,7 @@ export function BoardLaneMenu({ lane, collapsed, disabled, readOnly, layoutReadO
     { help: sortBlocker ?? `Highest rank first. ${workspaceBoard ? "Changes the order for everyone using this board." : privateBoard ? "Changes only your board." : "Changes the order for your team."}` },
     { separator: true },
   ] : [];
-  return <LaneMenu label={`${lane.label} lane actions`} icon={<Ellipsis size={16} />} className="board-lane-menu-trigger" disabled={disabled} entries={[
+  return <LaneMenu label={`${lane.label} lane actions`} icon={<EllipsisVertical size={16} />} className="board-lane-menu-trigger" disabled={disabled} entries={[
     { label: collapsed ? "Expand" : "Collapse", icon: collapsed ? <ChevronsLeftRight size={15} /> : <ChevronsRightLeft size={15} />, disabled: layoutReadOnly, onSelect: onCollapse },
     { label: "Hide", icon: <EyeOff size={15} />, disabled: layoutReadOnly, onSelect: onHide },
     { help: workspaceBoard ? "Collapse and hide apply to everyone in this workspace board." : "Collapse and hide apply only to your view." },

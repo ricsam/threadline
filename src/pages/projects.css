@@ -22,7 +22,7 @@
   width: auto;
   max-width: 200px;
 }
-/* Filter and sort selects read as Primer's default buttons; form selects keep the field look. */
+/* Filter and sort selects read as white secondary buttons; form selects keep the field look. */
 .projects-toolbar-controls select {
   border-color: var(--control-border);
   background-color: var(--control-bg);
@@ -41,24 +41,20 @@
   align-items: center;
   gap: 6px;
   height: 100%;
-  padding: 0 12px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-xs);
   background: transparent;
-  color: var(--text-primary);
-  font: var(--font-body);
-}
-.view-toggle button > svg {
   color: var(--text-muted);
+  font: 500 12px/18px var(--font-sans);
+  transition: background-color 0.15s, color 0.15s;
 }
 .view-toggle button:hover:not(.active) {
-  background: var(--surface-hover);
+  color: var(--text-secondary);
 }
 .view-toggle button.active {
   background: var(--segment-selected-bg);
-  border-color: var(--segment-selected-border);
-  color: var(--text-primary);
-  font-weight: 600;
+  color: var(--text-secondary);
   box-shadow: var(--segment-selected-shadow);
 }
 .projects-results {
@@ -106,8 +102,8 @@
   font-size: 12px;
   overflow-wrap: anywhere;
 }
-.project-table thead { background: var(--surface-subtle); }
-.project-table th { padding-block: 8px; border-bottom: 1px solid var(--border); white-space: nowrap; overflow-wrap: normal; }
+.project-table thead { background: var(--surface-table-header); }
+.project-table th { padding-block: 8px; border-bottom: 0; white-space: nowrap; overflow-wrap: normal; }
 .project-table .is-numeric { text-align: right; font-variant-numeric: tabular-nums; }
 .project-table th.is-numeric .column-sort { width: 100%; justify-content: flex-end; }
 .project-table time { white-space: nowrap; color: var(--text-muted); font-size: 12px; }
@@ -116,7 +112,7 @@
 .project-row-name { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
 .project-row-name > div { min-width: 0; }
 .project-row-name .project-icon { width: 28px; height: 28px; border-radius: var(--radius-sm); flex-shrink: 0; }
-.project-row-link strong { display: block; font-size: 14px; line-height: 1.5; font-weight: 600; color: var(--accent); }
+.project-row-link strong { display: block; font-size: 14px; line-height: 1.5; font-weight: 600; color: var(--text-primary); }
 .project-row-description {
   margin-top: 2px;
   font-size: 12px;
@@ -129,7 +125,7 @@
 .project-row-pin { padding-block: 6px !important; }
 .project-row { position: relative; isolation: isolate; }
 .project-row:last-child td { border-bottom: 0; }
-.project-row:hover { background: var(--surface-subtle); }
+.project-row:hover { background: var(--surface-row-hover); }
 .project-row.is-archived .project-icon {
   color: var(--text-muted);
   background: var(--surface-subtle);

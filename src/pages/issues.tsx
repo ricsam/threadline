@@ -905,6 +905,16 @@ function ProjectIssues({ slug, board, savedView, onViewChanged }: { slug: string
               {savedView && <Link className="personal-back-link" to={workspacePath(workspace!.slug, "/views")}>← Views</Link>}
               <h1 className="collection-title">{pageTitle}</h1>
               {savedView && <ViewVisibility view={savedView} />}
+              {!all && <div className="view-toggle desktop-only-inline" role="group" aria-label="View mode">
+                <Link className={!board ? "active" : ""} aria-current={!board ? "page" : undefined} to={`${projectPath(project!)}/list`}>
+                  <List size={14} strokeWidth={1.75} aria-hidden="true" />
+                  List
+                </Link>
+                <Link className={board ? "active" : ""} aria-current={board ? "page" : undefined} to={`${projectPath(project!)}/board`}>
+                  <Columns3 size={14} strokeWidth={1.75} aria-hidden="true" />
+                  Board
+                </Link>
+              </div>}
               <span className="count results-count desktop-only-inline" title={`${filtered.length} visible issues`}>{filtered.length}</span>
               {!savedView && !all && project && <div className="project-heading-meta desktop-only-inline"><ProjectOwnership project={project} compact /></div>}
             </div>
@@ -955,16 +965,6 @@ function ProjectIssues({ slug, board, savedView, onViewChanged }: { slug: string
                 beforeManage={() => { if (!canLeaveDetails()) return false; dismissDetails(); return true; }} onChanged={onViewChanged} />
                 : <ActionMenu triggerRef={pageMenuTrigger} label={all ? "Issue list actions" : "Project actions"} items={pageMenu} />}
             </div>
-            {!all && <nav className="page-tabs" aria-label="View mode">
-              <Link className={!board ? "active" : ""} aria-current={!board ? "page" : undefined} to={`${projectPath(project!)}/list`}>
-                <List size={16} strokeWidth={1.75} aria-hidden="true" />
-                List
-              </Link>
-              <Link className={board ? "active" : ""} aria-current={board ? "page" : undefined} to={`${projectPath(project!)}/board`}>
-                <Columns3 size={16} strokeWidth={1.75} aria-hidden="true" />
-                Board
-              </Link>
-            </nav>}
           </header>
 
           {mobileSearchOpen && (
