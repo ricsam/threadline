@@ -3,7 +3,7 @@
 
 import { brand, contrast, ink, night, semantic, state, tone, type, violet } from "./tokens.mjs";
 import { GRID, MARK, U, markShapes } from "./logo.mjs";
-import { icon } from "./icons.mjs";
+import { icon, stateIcon } from "./icons.mjs";
 
 const VERSION = "2.0";
 
@@ -162,10 +162,14 @@ function pairings() {
 }
 
 const stateNames = { open: "Open", closed: "Closed", "not-planned": "Not planned", draft: "Draft", warning: "Warning", danger: "Danger", info: "Info" };
+// An issue state's pill carries the state's icon before its name, as in the app; the other statuses have none.
+const stateKinds = { open: "open", closed: "completed", "not-planned": "not_planned", draft: "draft" };
 const pill = (name, tones, dark = false) => {
   const pick = (key) => tones[dark ? `${key}-dark` : key];
-  return `<span class="state" style="color:${pick("text")};background:${pick("surface")};border-color:${pick("border")}">${stateNames[name]}</span>`;
+  const kind = stateKinds[name];
+  return `<span class="state${kind ? " has-icon" : ""}" style="color:${pick("text")};background:${pick("surface")};border-color:${pick("border")}">${kind ? stateIcon(kind, { size: 14 }) : ""}${stateNames[name]}</span>`;
 };
+const closedTag = (cls, size) => `<span class="${cls} closed-tag">${stateIcon("completed", { size })}Closed</span>`;
 
 function colorSection() {
   const uses = { open: "Open issues, success", closed: "Issues closed as completed", "not-planned": "Not planned, duplicate", draft: "Drafts", warning: "Deadlines soon, work in progress", danger: "Overdue, errors, what cannot be undone", info: "Notices and hints" };
@@ -190,7 +194,7 @@ function colorSection() {
     <div class="grid two align-start">
       <div><h3 class="sub">State and status</h3><div class="status-row state-row">${Object.entries(state).map(([name, tones]) =>
         `<div><span class="pills">${pill(name, tones)}<span class="night-chip">${pill(name, tones, true)}</span></span><b>${stateNames[name]}</b><small>${uses[name]}</small><code>text ${tones.text} / ${tones["text-dark"]}</code><code>tint ${tones.surface} / ${tones["surface-dark"]}</code></div>`).join("")}</div>
-        <p class="note">State colours carry meaning only. An issue’s state is a tinted pill without an icon: green for Open, violet for Closed, grey for Not planned and Duplicate, lavender grey for a draft. Warning, danger and info tint deadlines, notices and errors. None of them is decoration.</p></div>
+        <p class="note">State colours carry meaning only. An issue’s state is a tinted pill with its icon before the word: a circle with a dot for Open, in green; a ticked circle for Closed, in violet; a slashed circle for Not planned and Duplicate, in grey; a padlock for a draft. Warning, danger and info tint deadlines, notices and errors. None of them is decoration.</p></div>
       <div><h3 class="sub">Dark theme</h3><div class="status-row night-row">${layers.map(([name, hex, use]) =>
         `<div><i style="background:${hex}"></i><b>${name}</b><span>${use}</span><code>${hex}</code></div>`).join("")}</div>
         <p class="note">Dark mode is purple-black, composed rather than inverted: the page is the darkest layer, cards and menus sit a step above it and the sidebar and lanes another, and one <code>${night.border}</code> hairline edges them. Text is <code>${night.text}</code>, links and selection turn to <code>${semantic.dark.accent}</code>, and the mark on dark is Lilac.</p></div>
@@ -248,10 +252,10 @@ function uiSample(theme) {
     const [fill, text] = tone[name][dark ? "dark" : "light"];
     return `<i class="ui-avatar" style="background:${fill};color:${text}">${initial}</i>`;
   };
-  const card = ({ key, title, tags, comments, person, hover }) => `<div class="ui-card${hover ? " is-hover" : ""}">
+  const card = ({ key, title, tags, comments, person, hover, closed }) => `<div class="ui-card${hover ? " is-hover" : ""}${closed ? " is-closed" : ""}">
       <div class="ui-card-top">${hover ? `<span class="ui-check"></span>` : ""}<span>${key}</span>${hover ? `<span class="ui-card-actions">${icon("grip", { size: 13 })}${icon("ellipsis", { size: 13 })}</span>` : ""}</div>
       <p>${title}</p>
-      <div class="ui-tags">${tags.map((tag) => `<span class="ui-tag">${tag}</span>`).join("")}</div>
+      <div class="ui-tags">${closed ? closedTag("ui-tag", 10) : ""}${tags.map((tag) => `<span class="ui-tag">${tag}</span>`).join("")}</div>
       <div class="ui-card-foot">${comments ? `<span>${icon("comment", { size: 12, stroke: 1.9 })}${comments}</span>` : "<span></span>"}${avatar(...person)}</div>
     </div>`;
   const laneHead = (dot, name, count) => `<div class="ui-lane-head"><i class="ui-dot" style="background:var(--tl-lane-${dot}-dot)"></i><b>${name}</b><span class="ui-count">${count}</span>${icon("plus", { size: 13 })}${icon("ellipsis", { size: 13 })}</div>`;
@@ -275,7 +279,7 @@ function uiSample(theme) {
           ${card({ key: "!135", title: "Export a view as CSV", tags: ["list"], person: ["A", "amber"] })}
         </div>
         <div class="ui-lane">${laneHead("done", "Done", 1)}
-          ${card({ key: "!131", title: "Keep lane order across reloads", tags: ["board"], comments: 1, person: ["J", "green"] })}
+          ${card({ key: "!131", title: "Keep lane order across reloads", tags: ["board"], comments: 1, person: ["J", "green"], closed: true })}
         </div>
       </div>
     </div>
@@ -286,7 +290,7 @@ function languageSection() {
   const { light } = semantic;
   const avatar = (initial, name) => `<i style="background:${tone[name].light[0]};color:${tone[name].light[1]}">${initial}</i>`;
   const laneLabel = (dot, text) => `<span class="lane-label"><i style="background:${light[`lane-${dot}-dot`]}"></i>${text}<span class="counter">${{ todo: 5, progress: 3, done: 2 }[dot]}</span></span>`;
-  const shapes = [["4 px", 4, "Tags, checkboxes"], ["7 px", 7, "Buttons, fields, cards"], ["8 px", 8, "Board lanes"], ["12 px", 12, "Menus, popovers, dialogs"], ["Pill", 999, "State badges"]];
+  const shapes = [["4 px", 4, "Tags, checkboxes"], ["7 px", 7, "Buttons, fields, cards"], ["8 px", 8, "Board lanes"], ["10 px", 10, "Menus, popovers, toasts"], ["12 px", 12, "Dialogs, bottom sheets"], ["Pill", 999, "State badges"]];
   return section("language", "04 — Design language", "Soft surfaces, one violet.", "The interface is calm and a little warm: lavender-tinted neutrals, white cards with soft borders, rounded corners and gentle shadows. Violet is kept for acting and for the brand, in light mode and in the purple-black dark mode.", `
     <div class="grid two align-start">
       <div>
@@ -294,23 +298,24 @@ function languageSection() {
         <div class="panel pad depth">
           <div class="depth-lane"><b>Lane</b><span>a lavender well that holds cards</span></div>
           <div class="depth-card"><b>Card</b><span>white, a soft lavender edge</span></div>
-          <div class="depth-overlay"><b>Overlay</b><span>menus, popovers, dialogs</span></div>
+          <div class="depth-menu"><b>Menu</b><span>menus, popovers, toasts</span></div>
+          <div class="depth-dialog"><b>Dialog</b><span>dialogs, bottom sheets</span></div>
         </div>
-        <p class="note">The page is <code>${ink.page}</code>, or <code>${night.page}</code> in dark. Cards and boxes are white with a 1&nbsp;px lavender border; the board’s lanes are lavender wells without one. Shadows are soft and tinted violet: a faint one under cards, a deeper one under menus, popovers and dialogs.</p>
+        <p class="note">The page is <code>${ink.page}</code>, or <code>${night.page}</code> in dark. Cards and boxes are white with a 1&nbsp;px lavender border; the board’s lanes are lavender wells without one. Shadows are soft and tinted violet: faint under cards, deeper under menus, popovers and toasts, deepest under dialogs.</p>
         <h3 class="sub">State, tags and lanes</h3>
         <div class="panel pad chips">
           <div>${["open", "closed", "not-planned", "draft"].map((name) => pill(name, state[name])).join("")}</div>
-          <div><span class="tag">design</span><span class="tag">accessibility</span><span class="counter">12</span><span class="avatars">${avatar("M", "violet")}${avatar("J", "green")}${avatar("A", "amber")}<i class="more">+2</i></span></div>
+          <div>${closedTag("tag", 11)}<span class="tag">design</span><span class="tag">accessibility</span><span class="counter">12</span><span class="avatars">${avatar("M", "violet")}${avatar("J", "green")}${avatar("A", "amber")}<i class="more">+2</i></span></div>
           <div>${laneLabel("todo", "Todo")}${laneLabel("progress", "In progress")}${laneLabel("done", "Done")}</div>
         </div>
-        <p class="note">An issue’s state is a tinted pill with no icon: green for Open, violet for Closed. Tags are small lavender chips, counts sit in lavender chips, and people are round avatars in soft tones. A lane is marked by a small coloured dot before its name, and its count.</p>
+        <p class="note">An issue’s state is a tinted pill with its icon before the word: green for Open, violet for Closed, grey for Not planned and Duplicate. Among a closed card’s tags, a small Closed tag carries the same icon. Tags are small lavender chips, counts sit in lavender chips, and people are round avatars in soft tones. A lane is marked by a small coloured dot before its name, and its count.</p>
       </div>
       <div>
         <h3 class="sub">Shape</h3>
         <div class="panel pad shapes">
           ${shapes.map(([name, value, use]) => `<div><i style="border-radius:${value}px${value === 999 ? ";height:28px;margin-top:20px" : ""}"></i><b>${name}</b><span>${use}</span></div>`).join("")}
         </div>
-        <p class="note">Corners are soft: 7&nbsp;px for buttons, fields and cards, 4&nbsp;px for tags and checkboxes, 8&nbsp;px for lanes, 10&nbsp;px for project cards and 12&nbsp;px for what floats; state badges are pills. Space is on a 4&nbsp;px grid. Controls are 32&nbsp;px high, 28 and 24&nbsp;px in dense rows.</p>
+        <p class="note">Corners are soft: 7&nbsp;px for buttons, fields and cards, 4&nbsp;px for tags and checkboxes, 8&nbsp;px for lanes, 10&nbsp;px for menus, popovers, toasts and project cards, and 12&nbsp;px for dialogs, the search dialog and bottom sheets; state badges are pills. Space is on a 4&nbsp;px grid. Controls are 32&nbsp;px high, 28 and 24&nbsp;px in dense rows.</p>
         <h3 class="sub">Controls</h3>
         <div class="panel pad controls">
           <span class="ui-button primary">${icon("plus", { size: 14 })}Create issue</span><span class="ui-button">Cancel</span><span class="ui-button ghost">Edit</span><span class="ui-button danger">Delete</span>
@@ -542,15 +547,19 @@ h3.sub { margin: 44px 0 14px; }
 .rules b { color: ${ink.text}; display: block; margin-bottom: 2px; }
 
 /* language */
-.depth { display: flex; gap: 18px; background: #FFFFFF; }
+.depth { display: flex; gap: 14px; background: #FFFFFF; }
 .depth > div { flex: 1; padding: 14px; font-size: 12px; color: ${ink.secondary}; }
 .depth b { display: block; color: ${ink.text}; font-size: 13px; }
 .depth > .depth-lane { border-radius: 8px; background: var(--tl-surface-inset); }
 .depth > .depth-card { border-radius: 7px; border: 1px solid var(--tl-border); background: var(--tl-surface-card); box-shadow: var(--tl-elevation-raised); }
-.depth > .depth-overlay { border-radius: 12px; background: var(--tl-surface-overlay); box-shadow: var(--tl-elevation-overlay); }
+.depth > .depth-menu { border-radius: 10px; background: var(--tl-surface-overlay); box-shadow: var(--tl-elevation-overlay); }
+.depth > .depth-dialog { border-radius: 12px; background: var(--tl-surface-overlay); box-shadow: var(--tl-elevation-dialog); }
 .chips { display: flex; flex-direction: column; gap: 14px; }
 .chips > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.state { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border: 1px solid; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.state { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 9px; border: 1px solid; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.state.has-icon { padding-left: 7px; }
+.state svg, .closed-tag svg { flex: none; }
+.tag.closed-tag, .ui-tag.closed-tag { gap: 3px; color: var(--tl-status-done); background: var(--tl-status-done-surface); border-color: var(--tl-status-done-border); }
 .tag { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border: 1px solid var(--tl-tag-border); border-radius: 4px; background: var(--tl-tag-bg); color: var(--tl-tag-fg); font-size: 11px; font-weight: 500; }
 .counter { display: inline-grid; place-items: center; min-width: 20px; height: 18px; padding: 0 6px; border: 1px solid var(--tl-border-subtle); border-radius: 6px; background: var(--tl-fill-neutral); color: var(--tl-text-muted); font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .avatars { display: inline-flex; margin-left: 6px; }
@@ -604,6 +613,7 @@ h3.sub { margin: 44px 0 14px; }
 .ui-check { width: 13px; height: 13px; flex: none; border: 1px solid var(--tl-border-input); border-radius: 4px; background: var(--tl-surface-input); }
 .ui-card-actions { display: inline-flex; gap: 6px; margin-left: auto; color: var(--tl-control-icon); }
 .ui-card p { margin: 3px 0 7px; font-size: 12.5px; line-height: 1.35; font-weight: 500; }
+.ui-card.is-closed p { color: var(--tl-text-muted); }
 .ui-tags { display: flex; gap: 4px; }
 .ui-tag { display: inline-flex; align-items: center; height: 18px; padding: 0 5px; border: 1px solid var(--tl-tag-border); border-radius: 4px; background: var(--tl-tag-bg); color: var(--tl-tag-fg); font-size: 10.5px; font-weight: 500; }
 .ui-card-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; font-size: 11px; color: var(--tl-text-muted); }

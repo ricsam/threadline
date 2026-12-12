@@ -111,7 +111,7 @@ export const semantic = {
     "quiet-accent-fg": "#6A4FB0",
     "accent-emphasis-border": "#7050D9",
     "on-accent": "#FFFFFF",
-    "focus-ring": "#A48BE7",
+    "focus-ring": "#9478E0",
     "focus-glow": "#7957D51F",
     "selection-bg": "#7050D93D",
     "selection-fg": "#282735",

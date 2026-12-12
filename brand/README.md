@@ -81,9 +81,9 @@ Both are open source (SIL Open Font License). The app asks for Inter by name and
 
 Soft surfaces, one violet. The interface is calm and a little warm: lavender-tinted neutrals, white cards with soft borders, rounded corners and gentle shadows, in light mode and in a purple-black dark mode. [The design system](../docs/development/design-system.md) has the details.
 
-- **Surfaces.** Cards and boxes are white with a 1 px lavender border and 7 px corners; the board's lanes are lavender wells with 8 px corners that hold the cards. Shadows are soft and tinted violet: faint under cards, deeper under menus, popovers and dialogs, which float at 12 px corners.
+- **Surfaces.** Cards and boxes are white with a 1 px lavender border and 7 px corners; the board's lanes are lavender wells with 8 px corners that hold the cards. Shadows are soft and tinted violet: faint under cards, deeper under menus, popovers and toasts, which float at 10 px corners, and deepest under dialogs, the search dialog and bottom sheets, at 12 px.
 - **Buttons and fields.** One primary button a view, in Thread Violet with a white label. Secondary buttons are white with a soft border, quiet buttons have no fill until hovered, and the solid red button is kept for what cannot be undone. List and Board are a segmented switch. Fields keep a firmer 3:1 edge and take a violet edge and a soft violet halo when focused.
-- **State, tags and people.** An issue's state is a tinted pill with no icon: green for Open, violet for Closed, grey for Not planned and Duplicate. Tags are small lavender chips, counts sit in lavender chips, and people are round avatars in soft tones. A lane is marked by a small coloured dot before its name, and its count.
+- **State, tags and people.** An issue's state is a tinted pill with its icon before the word: a circle with a dot for Open, in green; a ticked circle for Closed, in violet; a slashed circle for Not planned and Duplicate, in grey; a padlock for a draft. Among a closed card's tags on the board, a small Closed tag carries the same icon. Tags are small lavender chips, counts sit in lavender chips, and people are round avatars in soft tones. A lane is marked by a small coloured dot before its name, and its count.
 - **Violet means act or brand.** Primary buttons, links, the current selection and focus are violet, and so are the logo and the app icon. The one violet state is Closed, as a tint.
 
 The mark's line, thread and knot belong to the logo and to the brand's own pictures: the thread illustration on the social cards and the thread motif on the sign-in page. Inside the working interface they are not drawn as connectors, dividers or decoration.
@@ -170,7 +170,7 @@ Everything here is generated from [`src/`](src), so the files cannot drift apart
 - [`src/logo.mjs`](src/logo.mjs): the mark's geometry and the lockups.
 - [`src/tokens.mjs`](src/tokens.mjs): colours, type, radii, shadows, motion. Its semantic roles are the app's own, role for role: when `src/theme.css` changes, change them with it. Ink, Night, the state colours and the tones are taken from those roles.
 - [`src/sheet.mjs`](src/sheet.mjs), [`src/social.mjs`](src/social.mjs): the brand sheet and the social cards.
-- [`src/icons.mjs`](src/icons.mjs): the few Lucide icons that the sheet draws.
+- [`src/icons.mjs`](src/icons.mjs): the issue state icons and the few other Lucide icons that the sheet draws.
 - [`src/wordmark.json`](src/wordmark.json): the wordmark's outline, written by [`tools/outline-wordmark.py`](tools/outline-wordmark.py).
 
 ```sh
