@@ -225,7 +225,7 @@ function typeSection() {
     `<tr><td><b>${label(name)}</b><span>${size(style)}</span></td>
       <td><div style="font-family:${name === "code" ? "var(--tl-font-mono)" : "var(--tl-font-sans)"};font-size:${style.size}px;line-height:${style.line};letter-spacing:${style.tracking}em;font-weight:${style.weight};${name === "display" ? 'font-variation-settings:"opsz" 32;' : ""}">${samples[name]}</div></td><td>${style.use}</td></tr>`).join("");
   const stack = [["Inter", "Wherever it is installed"], ["San Francisco", "Otherwise on macOS, iOS and iPadOS"], ["Segoe UI", "Otherwise on Windows"], ["system-ui", "Otherwise the system’s own face, on Linux and Android"], ["ui-monospace", "Code: SF Mono, Menlo, Consolas, Liberation Mono"]];
-  return section("type", "03 — Type", "Inter, from the logo to the app.", "The logo, this kit and the social cards are set in Inter, with JetBrains Mono for code. The app asks for Inter too: where it is installed the app is set in it, and elsewhere in the system’s own face, so it downloads no fonts.", `
+  return section("type", "03 — Type", "Inter, from the logo to the app.", "The logo, this kit and the social cards are set in Inter, with JetBrains Mono for code. The app ships Inter too, so it is set in Inter on every device, with the system’s own face standing in until it loads.", `
     <div class="grid two specimen">
       <div class="panel pad"><span class="eyebrow">Inter Variable · the brand</span>
         <div class="glyphs sans">Aa</div>
@@ -322,7 +322,7 @@ function languageSection() {
           <span class="ui-segment"><span class="current">${icon("list", { size: 13 })}List</span><span>${icon("columns", { size: 13 })}Board</span></span>
           <span class="ui-field">${icon("search", { size: 14 })}Search issues…</span><span class="ui-field is-focused">Lanes forget their order<i class="caret"></i></span>
         </div>
-        <p class="note">One primary button a view, in Thread Violet with a white label. Secondary buttons are white with a soft border, quiet buttons have no fill until hovered, and the solid red button is kept for what cannot be undone. List and Board are a segmented switch. Fields keep a firmer 3:1 edge and take a violet edge and a soft violet halo when focused. Icons are <a href="https://lucide.dev">Lucide</a> at 16&nbsp;px.</p>
+        <p class="note">One primary button a view, in Thread Violet with a white label. Secondary buttons are white with a soft border, quiet buttons have no fill until hovered, and the solid red button is kept for what cannot be undone. List and Board are a segmented switch. Fields have a soft lavender edge and take a violet edge and a soft violet halo when focused; checkboxes have a firmer 3:1 edge. Icons are <a href="https://lucide.dev">Lucide</a> at 16&nbsp;px.</p>
       </div>
     </div>
     <h3 class="sub">In the interface</h3>
@@ -610,7 +610,7 @@ h3.sub { margin: 44px 0 14px; }
 .ui-card { margin-bottom: 6px; padding: 7px 9px 8px 10px; border: 1px solid var(--tl-border); border-radius: 7px; background: var(--tl-surface-card); box-shadow: var(--tl-elevation-raised); }
 .ui-card.is-hover { border-color: var(--tl-border-strong); box-shadow: var(--tl-elevation-hover); }
 .ui-card-top { display: flex; align-items: center; gap: 6px; height: 18px; font-size: 11px; font-weight: 500; color: var(--tl-text-muted); }
-.ui-check { width: 13px; height: 13px; flex: none; border: 1px solid var(--tl-border-input); border-radius: 4px; background: var(--tl-surface-input); }
+.ui-check { width: 13px; height: 13px; flex: none; border: 1px solid var(--tl-border-check); border-radius: 4px; background: var(--tl-surface-input); }
 .ui-card-actions { display: inline-flex; gap: 6px; margin-left: auto; color: var(--tl-control-icon); }
 .ui-card p { margin: 3px 0 7px; font-size: 12.5px; line-height: 1.35; font-weight: 500; }
 .ui-card.is-closed p { color: var(--tl-text-muted); }

@@ -352,7 +352,7 @@
   top: 5px;
   width: 15px;
   height: 15px;
-  border: 1px solid var(--border-input);
+  border: 1px solid var(--border-check);
   border-radius: var(--radius-xs);
   background: var(--surface-input) center / 12px 12px no-repeat;
   cursor: pointer;

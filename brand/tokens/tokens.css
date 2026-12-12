@@ -19,7 +19,8 @@
   --tl-ink-hover: #EEEBF4;
   --tl-ink-border: #E6E2ED;
   --tl-ink-strong: #CBBCE7;
-  --tl-ink-input: #958AA6;
+  --tl-ink-input: #DEDDE5;
+  --tl-ink-check: #958AA6;
   --tl-ink-muted: #6E677D;
   --tl-ink-secondary: #625970;
   --tl-ink-text: #282735;
@@ -31,7 +32,8 @@
   --tl-night-hover: #342E41;
   --tl-night-border: #40384D;
   --tl-night-strong: #77658F;
-  --tl-night-input: #6B5F80;
+  --tl-night-input: #40384D;
+  --tl-night-check: #6B5F80;
   --tl-night-muted: #AFA3BF;
   --tl-night-secondary: #CCC3D9;
   --tl-night-text: #EEEAF5;
@@ -125,7 +127,7 @@
 
   --tl-font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --tl-font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --tl-font-app: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --tl-font-app: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --tl-font-app-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --tl-text-display-size: 54px;
   --tl-text-display-line: 1.08;
@@ -267,7 +269,8 @@
   --tl-border: #E6E2ED;
   --tl-border-subtle: #EEE8F4;
   --tl-border-strong: #CBBCE7;
-  --tl-border-input: #958AA6;
+  --tl-border-input: #DEDDE5;
+  --tl-border-check: #958AA6;
   --tl-brand-mark: #7050D9;
   --tl-brand-line: #7050D9;
   --tl-brand-wordmark: #09090B;
@@ -419,7 +422,8 @@
   --tl-border: #40384D;
   --tl-border-subtle: #40384DB3;
   --tl-border-strong: #77658F;
-  --tl-border-input: #6B5F80;
+  --tl-border-input: #40384D;
+  --tl-border-check: #6B5F80;
   --tl-brand-mark: #7050D9;
   --tl-brand-line: #A796FA;
   --tl-brand-wordmark: #FAFAFA;

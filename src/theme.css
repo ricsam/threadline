@@ -9,8 +9,10 @@
 :root {
   color-scheme: light;
 
-  /* Typography: Inter where it is installed, otherwise the system's own face. Nothing is downloaded. */
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  /* Typography: Inter, the face the old design names, ships with the app (Inter Variable, one file per
+     script, so a page fetches only the Latin one), so every device shows it; the system's face stands in
+     until it loads. */
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --font-title-large: 650 26px/34px var(--font-sans);
   --font-heading-large: 650 20px/28px var(--font-sans);
@@ -114,7 +116,8 @@
   --border: #e6e2ed;
   --border-subtle: #eee8f4;           /* rules inside a box or a menu */
   --border-strong: #cbbce7;           /* a card or tile under the pointer */
-  --border-input: #958aa6;            /* text fields, checkboxes and radios keep a 3:1 boundary */
+  --border-input: #dedde5;            /* text fields, text areas and selects: the old soft lavender edge */
+  --border-check: #958aa6;            /* checkboxes and radios: a 3:1 edge, as dark as the native boxes they replace */
 
   /* Brand: the logo keeps its own colours, as in brand/logo (Thread Violet, its ink, the knot) */
   --brand-mark: #7050d9;
@@ -301,7 +304,8 @@
   --border: #40384d;
   --border-subtle: #40384db3;
   --border-strong: #77658f;
-  --border-input: #6b5f80;
+  --border-input: #40384d;
+  --border-check: #6b5f80;
 
   --brand-mark: #7050d9;
   --brand-line: #a796fa;
