@@ -94,7 +94,8 @@ export const semantic = {
     "border": "#E6E2ED",
     "border-subtle": "#EEE8F4",
     "border-strong": "#CBBCE7",
-    "border-input": "#958AA6",
+    "border-input": "#DEDDE5",
+    "border-check": "#958AA6",
 
     "brand-mark": "#7050D9",
     "brand-line": "#7050D9",
@@ -266,7 +267,8 @@ export const semantic = {
     "border": "#40384D",
     "border-subtle": "#40384DB3",
     "border-strong": "#77658F",
-    "border-input": "#6B5F80",
+    "border-input": "#40384D",
+    "border-check": "#6B5F80",
 
     "brand-mark": "#7050D9",
     "brand-line": "#A796FA",
@@ -379,6 +381,7 @@ const neutrals = (theme) => ({
   border: theme.border,
   strong: theme["border-strong"],
   input: theme["border-input"],
+  check: theme["border-check"],
   muted: theme["text-muted"],
   secondary: theme["text-secondary"],
   text: theme["text-primary"],
@@ -435,9 +438,9 @@ export const brand = {
 export const font = {
   sans: '"Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
   mono: '"JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
-  // The app's own stacks (src/theme.css): Inter where it is installed, otherwise the system's face, and the system
-  // monospace. The app downloads no fonts.
-  app: '"Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+  // The app's own stacks (src/theme.css): Inter Variable, which the app ships, with the system's face standing in
+  // until it loads, and the system monospace.
+  app: '"Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
   "app-mono": 'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace',
 };
 

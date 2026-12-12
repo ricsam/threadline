@@ -33,7 +33,7 @@ Non-goals
 The values come from the web app as it was at legacy commit `fcf7e18` (before PR #139, December 2026), where they sat inline in each stylesheet as light and dark pairs. They are gathered here into named roles. A few were adjusted so the interface meets WCAG 2.2 AA, which the old values did not everywhere:
 
 - Muted text is `#6E677D` rather than `#817B8E`, so metadata keeps 4.5:1 on every light surface.
-- Text fields, checkboxes and radios keep a 3:1 edge (`#958AA6`, `#6B5F80` in dark) rather than the old `#DEDDE5`; the rest of the interface keeps its soft lavender lines.
+- Checkboxes and radios are drawn with a 3:1 edge (`#958AA6`, `#6B5F80` in dark), as dark as the native boxes they replace. Text fields keep the old soft `#DEDDE5` edge (see [section 13](#13-accessibility)).
 - The focus ring is `#9478E0` rather than `#A48BE7`, for 3:1 against the page.
 - Tag text is `#76608F` rather than `#9E87B5`.
 
@@ -152,7 +152,8 @@ The structures that arrived after PR #139 (the Display menu, the floating select
 | `--border` | `#E6E2ED` | `#40384D` | Boxes, cards, the list, buttons, table rules. |
 | `--border-subtle` | `#EEE8F4` | `#40384DB3` | Rules inside a box or a menu, the header's hairline, comment dividers. |
 | `--border-strong` | `#CBBCE7` | `#77658F` | A card or tile under the pointer; the resize handles. |
-| `--border-input` | `#958AA6` | `#6B5F80` | Text fields, checkboxes and radios: the one edge kept at 3:1 against the page. |
+| `--border-input` | `#DEDDE5` | `#40384D` | Text fields, text areas and selects: the old soft edge. |
+| `--border-check` | `#958AA6` | `#6B5F80` | Checkboxes, radios and the editor's task boxes: an edge kept at 3:1 against the page. |
 
 ### Brand and accent
 
@@ -264,7 +265,7 @@ Six soft pairs for avatars and project icons. Each person and each project takes
 
 ## 6. Typography
 
-The interface asks for **Inter** first and falls back to the system's own face: `"Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`. With Inter installed you see Inter; otherwise San Francisco on Apple systems and Segoe UI on Windows. Code is set in `ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace`. Nothing is downloaded.
+The interface is set in **Inter**, which ships with the app, so every device shows it. `src/main.tsx` imports `@fontsource-variable/inter`, which registers *Inter Variable* in one file per script: a page loads only the Latin file (48 KB) unless it shows other scripts. The stack is `"Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`; the system's own face (San Francisco on Apple systems, Segoe UI on Windows) stands in until Inter has loaded. Vite keeps the font files as files, so the server's `font-src 'self'` policy allows them. Code is set in `ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace`, which downloads nothing.
 
 | Token | Size / line | Weight | Used for |
 | --- | --- | --- | --- |
@@ -350,11 +351,11 @@ Sizes are in px. Focus is a ring in `--focus-ring`: 3 px, 2 px outside the eleme
 
 ### Text field, text area, select
 
-32 tall, padding 5 × 12, radius 7, white, a 1 px `--border-input` edge, 14/20. Placeholder in muted ink. Focus: the edge turns `--focus-ring` with a 3 px `--focus-glow` halo. Disabled: `--fill-disabled` with a `--border` edge and disabled ink. Read-only: `--surface-subtle`. The label sits 8 above, 13/20 at 550. A search field has its icon 8 from the left and a clear button on the right. Selects carry a lavender chevron; the filter and sort selects on the projects page look like secondary buttons. On phones and touch devices fields are 16 px, so that iOS does not zoom.
+32 tall, padding 5 × 12, radius 7, white, a 1 px `--border-input` edge, 14/20. Placeholder in muted ink. Focus: the edge turns `--focus-ring` with a 3 px `--focus-glow` halo. Disabled: `--fill-disabled` with a `--border` edge and disabled ink. Read-only: `--surface-subtle`. The label sits 8 above, 13/20 at 550. A search field has its icon 8 from the left and a clear button on the right. Selects carry a lavender chevron and look like the fields beside them, the filter and sort selects on the projects page included. On phones and touch devices fields are 16 px, so that iOS does not zoom.
 
 ### Checkbox and radio
 
-16 × 16, radius 4 (round for a radio), 1 px `--border-input`, white. Hover: a violet edge. Checked: `--accent-solid` with a white tick; indeterminate: a white dash. Disabled at half opacity. Drawn by the stylesheet so both themes match; in forced-colours mode the native control returns. A checkbox with its label is `.checkbox-label`: 8 between box and text.
+16 × 16, radius 4 (round for a radio), 1 px `--border-check`, white. Hover: a violet edge. Checked: `--accent-solid` with a white tick; indeterminate: a white dash. Disabled at half opacity. Drawn by the stylesheet so both themes match; in forced-colours mode the native control returns. A checkbox with its label is `.checkbox-label`: 8 between box and text.
 
 ### Form
 
@@ -516,7 +517,7 @@ The page is built from white boxes. A metric is a label in muted ink, a 32/40 fi
 Dark is a purple-black theme with the same structure:
 
 - **Surfaces.** The page `#17151D`; the sidebar, lanes and quiet panels `#282431`; cards, boxes, fields and overlays `#211E29`; hover `#342E41`; the current item `#3C3054`.
-- **Borders** are `#40384D`; strong edges `#77658F`; fields keep 3:1 with `#6B5F80`.
+- **Borders** are `#40384D`, fields included; strong edges `#77658F`; checkboxes and radios keep 3:1 with `#6B5F80`.
 - **Ink** is `#EEEAF5` for text, `#CCC3D9` secondary and `#AFA3BF` muted.
 - **Violet.** Links, the current item and the chosen tab are `#BEA4FF`; the primary button, checked boxes and the unread count are `#7954D5`; focus is `#BD9CF4`.
 - **States and tones** are lighter on dark tints: open `#83D9B5`, closed `#BEA4FF`, not planned `#BDC6D2`.
@@ -546,10 +547,12 @@ Contrast ratios (WCAG 2.2: 4.5:1 for text, 3:1 for the boundaries of controls, f
 | Text on an error / a warning / an information notice | 5.8 / 4.6 / 6.3 | 6.6 / 7.5 / 6.8 |
 | Tooltip text | 15.5 | 13.8 |
 | Focus ring against the page | 3.4 | 7.9 |
-| Text field, checkbox and radio boundary against the page | 3.1 | 3.0 |
+| Checkbox and radio boundary against the page | 3.1 | 3.0 |
+| Text field edge against the page (below 3:1, see below) | 1.3 | 1.6 |
 | Avatar initials on the six tones | 4.5 to 5.2 | 7.5 to 8.1 |
 
 - **Focus** is visible on every interactive element: a lavender ring outside most controls, inside rows and menu items, or the field's own violet edge and halo.
+- **Text fields** keep the old soft edge, which is below 3:1 against the page: the owner chose the old look for them on 12 December. Each field is named by its visible label, or in a toolbar by its placeholder and icon, and a focused field's violet edge meets 3:1.
 - **Colour is never the only signal.** State pills say the state in words and carry an icon of their own shape; a closed card carries a closed tag; an excluded tag is struck through; the selected row and card have a bar; the current sidebar item and segment are set apart by a tint as well as by colour.
 - **Targets.** 32 px controls; 28 and 24 px in dense rows, which meet the 24 px minimum; 44 px menu items on touch devices.
 - **Order.** Where buttons are laid out primary first, they are in that order in the markup too, so the tab order follows the eye. A board card's actions come before its title in the markup, as they do on screen.
@@ -585,13 +588,13 @@ Decided by the project's owner on 12 December 2026, when the interface returned 
 3. Pieces that came with the Atlassian and GitHub looks go back to their earlier forms: the issue page and its comments, lane dots instead of status rings, state pills instead of state icons, the List/Board switch instead of underline tabs, and lavender tag chips.
 4. Today's sizes stay: 32 px controls, today's spacing and icon sizes.
 5. The logo and the brand kit are Thread Violet again, as on 7 December 2026.
+6. Later that day, after seeing the restored look on a phone: Inter ships with the app, so every device shows the font the old design names, and text fields, text areas and selects take the old soft edge again. The 3:1 boundary for text fields that came with the Atlassian look is retired; checkboxes and radios keep a 3:1 edge.
 
-Still in force from earlier decisions: a board card's actions (select, drag, menu) sit in its top row and the rank in its footer (10 December); a card shows the people tagged on the issue, up to three avatars and a count (9 December); a collection keeps 16 px gutters and 12 px above the header whether or not the issue panel is open, and the selection bar sits between the navigation and the panel (11 December); text fields keep a 3:1 boundary; the base size is 14 px; Tailwind stays for now.
+Still in force from earlier decisions: a board card's actions (select, drag, menu) sit in its top row and the rank in its footer (10 December); a card shows the people tagged on the issue, up to three avatars and a count (9 December); a collection keeps 16 px gutters and 12 px above the header whether or not the issue panel is open, and the selection bar sits between the navigation and the panel (11 December); the base size is 14 px; Tailwind stays for now.
 
 Settled while building it:
 
-- Muted ink, the focus ring, tag text and the field edge are a shade deeper than before PR #139, to meet WCAG 2.2 AA (see [section 2](#2-where-it-comes-from)).
-- The fonts are named as before and not bundled: Inter where it is installed, otherwise the system face.
+- Muted ink, the focus ring and tag text are a shade deeper than before PR #139, to meet WCAG 2.2 AA, and checkboxes and radios have a 3:1 edge (see [section 2](#2-where-it-comes-from)).
 - The sign-in page has its two halves again, with the brand kit's thread motif.
 - The Details panel also lists the people tagged on the issue.
 - Closed issues show a closed tag on board cards; the list shows the state in its State column only.

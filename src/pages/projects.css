@@ -18,23 +18,10 @@
   gap: 8px;
   margin-left: auto;
 }
+/* The filter and sort selects are plain fields, like the search beside them. */
 .projects-toolbar-controls select {
   width: auto;
   max-width: 200px;
-}
-/* Filter and sort selects read as white secondary buttons; form selects keep the field look. */
-.projects-toolbar-controls select {
-  border-color: var(--control-border);
-  background-color: var(--control-bg);
-  box-shadow: var(--control-shadow);
-  font: var(--font-ui);
-  color: var(--control-fg);
-}
-.projects-toolbar-controls select:hover:not(:focus):not(:disabled) {
-  background-color: var(--control-bg-hover);
-}
-.projects-toolbar-controls select:focus {
-  background-color: var(--control-bg);
 }
 .view-toggle button {
   display: inline-flex;

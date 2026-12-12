@@ -73,7 +73,7 @@ The violet scale, the app's neutrals (Ink for light, Night for dark, named by wh
 - **Inter** for the brand and the app. The wordmark is Inter Display (`opsz 32`) at weight 650, and this kit and the social cards are set in Inter Variable.
 - **JetBrains Mono Variable** for code in the kit.
 
-Both are open source (SIL Open Font License). The app asks for Inter by name and downloads no fonts: where Inter is installed the app is set in it, and elsewhere in the system's own face (San Francisco on Apple systems, Segoe UI on Windows), with the system monospace for code. Its scale is short, 11 to 26 px with weights from 400 to 650, and hierarchy comes from weight before size; see [the design system](../docs/development/design-system.md).
+Both are open source (SIL Open Font License). The app ships Inter as well (Inter Variable, from the same `@fontsource-variable/inter` package), so it is set in Inter on every device, with the system's own face (San Francisco on Apple systems, Segoe UI on Windows) standing in until it loads and the system monospace for code. Its scale is short, 11 to 26 px with weights from 400 to 650, and hierarchy comes from weight before size; see [the design system](../docs/development/design-system.md).
 
 ![Type specimen and scale](preview/type.png)
 
@@ -82,7 +82,7 @@ Both are open source (SIL Open Font License). The app asks for Inter by name and
 Soft surfaces, one violet. The interface is calm and a little warm: lavender-tinted neutrals, white cards with soft borders, rounded corners and gentle shadows, in light mode and in a purple-black dark mode. [The design system](../docs/development/design-system.md) has the details.
 
 - **Surfaces.** Cards and boxes are white with a 1 px lavender border and 7 px corners; the board's lanes are lavender wells with 8 px corners that hold the cards. Shadows are soft and tinted violet: faint under cards, deeper under menus, popovers and toasts, which float at 10 px corners, and deepest under dialogs, the search dialog and bottom sheets, at 12 px.
-- **Buttons and fields.** One primary button a view, in Thread Violet with a white label. Secondary buttons are white with a soft border, quiet buttons have no fill until hovered, and the solid red button is kept for what cannot be undone. List and Board are a segmented switch. Fields keep a firmer 3:1 edge and take a violet edge and a soft violet halo when focused.
+- **Buttons and fields.** One primary button a view, in Thread Violet with a white label. Secondary buttons are white with a soft border, quiet buttons have no fill until hovered, and the solid red button is kept for what cannot be undone. List and Board are a segmented switch. Fields have a soft lavender edge and take a violet edge and a soft violet halo when focused; checkboxes have a firmer 3:1 edge.
 - **State, tags and people.** An issue's state is a tinted pill with its icon before the word: a circle with a dot for Open, in green; a ticked circle for Closed, in violet; a slashed circle for Not planned and Duplicate, in grey; a padlock for a draft. Among a closed card's tags on the board, a small Closed tag carries the same icon. Tags are small lavender chips, counts sit in lavender chips, and people are round avatars in soft tones. A lane is marked by a small coloured dot before its name, and its count.
 - **Violet means act or brand.** Primary buttons, links, the current selection and focus are violet, and so are the logo and the app icon. The one violet state is Closed, as a tint.
 
