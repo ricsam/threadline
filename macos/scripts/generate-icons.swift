@@ -2,7 +2,7 @@ import AppKit
 
 // Threadline brand mark (brand/src/logo.mjs): a line, a thread, and a knot
 // on a 48-unit grid (module u = 6, stroke = 6, round caps).
-// App icon: brand blue (#0C66E4) tile, white line and thread, light-blue knot (#CCE0FF).
+// App icon: Thread Violet (#7050D9) tile, white line and thread, pale violet knot (#DDD5FE).
 // Menu bar template: monochrome black mark for automatic light/dark adaptation.
 // Vector paths are rendered at every native icon size, never upscaled from a small PNG.
 func markStrokes() -> NSBezierPath {
@@ -34,8 +34,8 @@ func render(pixels: Int, template: Bool, to url: URL) throws {
     NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: false)
     let size = CGFloat(pixels)
     if !template {
-        // Brand blue (#0C66E4) rounded tile following macOS icon margins (80% tile, ~22% corner radius).
-        NSColor(srgbRed: 12/255, green: 102/255, blue: 228/255, alpha: 1).setFill()
+        // Thread Violet (#7050D9) rounded tile following macOS icon margins (80% tile, ~22% corner radius).
+        NSColor(srgbRed: 112/255, green: 80/255, blue: 217/255, alpha: 1).setFill()
         NSBezierPath(roundedRect: NSRect(x: size * 0.10, y: size * 0.10, width: size * 0.80, height: size * 0.80),
                      xRadius: size * 0.18, yRadius: size * 0.18).fill()
     }
@@ -52,8 +52,8 @@ func render(pixels: Int, template: Bool, to url: URL) throws {
     if template {
         NSColor.black.setFill()
     } else {
-        // Knot (#CCE0FF): light blue only inside the app icon.
-        NSColor(srgbRed: 204/255, green: 224/255, blue: 255/255, alpha: 1).setFill()
+        // Knot (#DDD5FE): pale violet only inside the app icon.
+        NSColor(srgbRed: 221/255, green: 213/255, blue: 254/255, alpha: 1).setFill()
     }
     markKnot().fill()
     NSGraphicsContext.restoreGraphicsState()

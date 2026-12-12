@@ -4,8 +4,8 @@
   "description": "A small, self-hosted issue tracker for projects, conversations and progress.",
   "start_url": "/",
   "display": "standalone",
-  "theme_color": "#0C66E4",
-  "background_color": "#0D1117",
+  "theme_color": "#7050D9",
+  "background_color": "#17151D",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
