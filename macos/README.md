@@ -23,7 +23,7 @@ The script builds for the current Mac. To build for both Apple Silicon and Intel
 UNIVERSAL=1 bash macos/scripts/build-app.sh
 ```
 
-The build generates a full-resolution `.icns` app icon (brand blue `#0C66E4` tile, white line and thread, light-blue `#CCE0FF` knot) and a light/dark-adaptive menu-bar template from the Threadline brand mark (`brand/src/logo.mjs`). The vector generator is `scripts/generate-icons.swift`.
+The build generates a full-resolution `.icns` app icon (Thread Violet `#7050D9` tile, white line and thread, pale violet `#DDD5FE` knot) and a light/dark-adaptive menu-bar template from the Threadline brand mark (`brand/src/logo.mjs`). The vector generator is `scripts/generate-icons.swift`.
 
 Build output and Swift caches are ignored by Git. The stable bundle identifier is `app.threadline.macos`; keep it stable to retain settings and WebKit storage between upgrades.
 

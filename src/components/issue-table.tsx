@@ -262,8 +262,6 @@ export function IssueTable({
     <Avatar name={member?.name} id={member?.id ?? null} size="small" /><span>{member?.name || "Unknown user"}</span>
   </span>;
   const visibleColumns = columnPreferences.filter(({ visible }) => visible).map(({ key }) => issueTableColumns.find((column) => column.key === key)!);
-  // The title leads with the state icon, as GitHub lists issues, unless the State column already says it.
-  const showsStateColumn = visibleColumns.some((column) => column.key === "state");
   const cellContent = (issue: Issue, key: IssueColumn) => {
     switch (key) {
       case "timeLeft":
@@ -274,8 +272,8 @@ export function IssueTable({
       }
       case "number": return <>!{issue.number}</>;
       case "rank": return <IssueVote issue={issue} />;
-      case "state": return <IssueStateBadge state={issue.state} closeReason={issue.closeReason} variant="inline" />;
-      case "title": return <><Link ref={(node) => { if (node) links.current.set(issue.id, node); else links.current.delete(issue.id); }} data-issue-id={issue.id} data-issue-hover-card="off" className="issue-link" to={issuePath(issue)} onClick={(event) => { if (!event.altKey && !event.ctrlKey && !event.metaKey && event.button === 0) { activeId.current = issue.id; range.current = { key: orderKey, anchor: issue.id, base: [...selected] }; } onOpen(event, issue); }} aria-current={selectedId === issue.id ? "true" : undefined} aria-controls={controls} aria-label={`!${issue.number} ${issue.title}`}>{!showsStateColumn && <IssueStateIcon kind={issueStateKind(issue.state, issue.closeReason)} />}<strong>{issue.title}</strong></Link><ExternalLinks issue={issue} compact onLinksChange={clipboard.onExternalLinksChange} /></>;
+      case "state": return <IssueStateBadge state={issue.state} closeReason={issue.closeReason} />;
+      case "title": return <><Link ref={(node) => { if (node) links.current.set(issue.id, node); else links.current.delete(issue.id); }} data-issue-id={issue.id} data-issue-hover-card="off" className="issue-link" to={issuePath(issue)} onClick={(event) => { if (!event.altKey && !event.ctrlKey && !event.metaKey && event.button === 0) { activeId.current = issue.id; range.current = { key: orderKey, anchor: issue.id, base: [...selected] }; } onOpen(event, issue); }} aria-current={selectedId === issue.id ? "true" : undefined} aria-controls={controls} aria-label={`!${issue.number} ${issue.title}`}><strong>{issue.title}</strong></Link><ExternalLinks issue={issue} compact onLinksChange={clipboard.onExternalLinksChange} /></>;
       case "project": {
         const project = projects?.find((candidate) => candidate.id === issue.projectId);
         return issue.projectId ? project ? <Link to={projectPath(project)}>{project.name}{project.archivedAt && <small className="muted"> (archived)</small>}</Link> : "Unknown project" : <span className="muted">No project</span>;
@@ -401,7 +399,7 @@ export function IssueTable({
       </table>
     </div>
 
-    {/* Mobile scannable Linear-style cards (<= 767px, zero horizontal scroll) */}
+    {/* Phone rows: scannable cards at 767 px and below, without sideways scrolling */}
     <div className="issue-mobile-list" role="list" aria-label="Issues">
       {rows.map((issue) => {
         const lane = boardLanes.get(issue.id);

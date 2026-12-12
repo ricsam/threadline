@@ -1,27 +1,17 @@
-/* The rank: arrows round a count, drawn as a reaction pill once it has a score. */
+/* The rank: up and down arrows round the count, in a small white pill with a soft edge. */
 .issue-vote {
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
-  gap: 0;
+  gap: 1px;
   height: var(--control-height-xsmall);
   padding: 0 1px;
-  border: 1px solid transparent;
+  border: 1px solid var(--border);
   border-radius: var(--radius-full);
-  background: transparent;
+  background: var(--surface-panel);
   white-space: nowrap;
   vertical-align: middle;
   user-select: none;
-  transition: opacity 80ms ease, background-color 80ms ease, border-color 80ms ease;
-}
-.issue-vote:hover,
-.issue-vote:focus-within {
-  background: var(--surface-hover);
-}
-.issue-vote[data-rank="positive"],
-.issue-vote[data-rank="negative"] {
-  border-color: var(--border);
-  background: var(--surface-subtle);
 }
 .issue-vote-button {
   display: inline-flex;
@@ -35,21 +25,21 @@
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
-  transition: background-color 80ms ease, color 80ms ease;
+  transition: background-color 0.15s, color 0.15s;
 }
 .issue-vote-button svg {
   transition: transform 80ms ease-out;
 }
 .issue-vote-up:not([aria-disabled="true"]):hover {
-  background: var(--surface-active);
-  color: var(--text-primary);
+  background: var(--accent-surface);
+  color: var(--accent);
 }
 .issue-vote-down:not([aria-disabled="true"]):hover {
-  background: var(--surface-active);
-  color: var(--text-primary);
+  background: var(--status-info-surface);
+  color: var(--status-info);
 }
 .issue-vote-button:not([aria-disabled="true"]):active svg {
-  transform: scale(0.84);
+  transform: scale(0.82);
 }
 .issue-vote-button:focus-visible {
   outline: 2px solid var(--focus-ring);
@@ -57,36 +47,20 @@
 }
 .issue-vote-button[aria-disabled="true"] {
   cursor: default;
-  opacity: 0.4;
+  opacity: 0.45;
 }
 .issue-vote-rank {
-  min-width: 1.5ch;
+  min-width: 2ch;
   padding: 0 2px;
   text-align: center;
-  font: 500 12px/18px var(--font-sans);
+  font: 650 12px/18px var(--font-sans);
   font-variant-numeric: tabular-nums;
-  color: var(--text-muted);
-}
-.issue-vote[data-rank="positive"] .issue-vote-rank {
   color: var(--text-primary);
-  font-weight: 600;
 }
 .issue-vote[data-rank="negative"] .issue-vote-rank {
   color: var(--status-info);
-  font-weight: 600;
 }
 /* Counted at once, confirmed by the server shortly after. */
 .issue-vote[data-pending] .issue-vote-rank {
   color: var(--accent);
-}
-/* Quiet progressive disclosure on Kanban cards when score is zero. */
-@media (hover: hover) {
-  .board-card .issue-vote[data-rank="zero"] {
-    opacity: 0.6;
-  }
-  .board-card:hover .issue-vote[data-rank="zero"],
-  .board-card:focus-within .issue-vote[data-rank="zero"],
-  .board-card.is-selected .issue-vote[data-rank="zero"] {
-    opacity: 1;
-  }
 }

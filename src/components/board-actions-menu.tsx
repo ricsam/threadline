@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Tooltip } from "./ui/tooltip";
-import { Check, ChevronDown, CircleCheck, Columns3, Ellipsis, RotateCcw, X } from "lucide-react";
+import { Check, ChevronDown, CircleCheck, Columns3, EllipsisVertical, RotateCcw, X } from "lucide-react";
 import type { BoardLane, Lane } from "../../shared/types";
 import type { BoardOrderAction } from "../lib/board-order";
 
@@ -95,7 +95,7 @@ export function BoardActionsMenu({ label, text, buttonVariant = "secondary", cou
           event.preventDefault(); panel.current?.showPopover();
         }
       }}>
-      {text ? <><Columns3 size={14} strokeWidth={1.8} aria-hidden="true" /><span>{text}</span><ChevronDown size={13} strokeWidth={1.85} aria-hidden="true" /></> : <Ellipsis size={16} />}
+      {text ? <><Columns3 size={14} strokeWidth={1.8} aria-hidden="true" /><span>{text}</span><ChevronDown size={13} strokeWidth={1.85} aria-hidden="true" /></> : <EllipsisVertical size={16} />}
     </button></Tooltip>
     <div ref={panel} id={id} popover="auto" role="menu" aria-label={label} className="board-actions-menu"
       onToggle={(event) => setOpen(event.newState === "open")} onKeyDown={keyDown}>

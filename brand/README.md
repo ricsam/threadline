@@ -46,49 +46,49 @@ PNG versions of the logos and marks are in [`logo/png/`](logo/png). Prefer the S
 - Keep clear space of at least the knot's diameter (a third of the mark's height) on every side.
 - Minimum size: the logo 16 px high, the mark 12 px, the app icon 16 px (below 48 px use `favicon/favicon.svg`, which draws the mark larger).
 - Don't stretch, rotate or recolour it, don't retype the wordmark, don't drop or move the knot, and don't place it on busy or low-contrast backgrounds.
-- The knot is light blue only inside the app icon. Everywhere else the mark is a single colour.
+- The knot is pale violet only inside the app icon. Everywhere else the mark is a single colour.
 
 ## Colour
 
-Blue for the brand and for action. The logo, the app icon and the primary buttons are Blue. Everything else takes GitHub's look: the app's neutrals, borders, links and state colours come from GitHub's Primer design system (see [the design system](../docs/development/design-system.md)), and the kit uses the same greys, so its Ink and Night are GitHub's text colour and dark page. The logo keeps its own ink.
+One violet and a lot of quiet. Thread Violet is the brand and the colour of action: the logo, the app icon, primary buttons, links, the current selection and focus. Everything else stays quiet: neutrals with a lavender tint on a near-white page, a purple-black page in dark mode, and soft state colours that carry meaning only. The kit's Ink and Night are the app's own neutrals; the logo keeps its own ink.
 
 | Name | Hex | Role |
 | --- | --- | --- |
-| Blue | `#0C66E4` | Brand: the logo, the app icon, primary buttons (5.2:1 on white) |
-| Blue 400 | `#579DFF` | The mark on dark surfaces (6.9:1 on Night) |
-| Knot | `#CCE0FF` | The knot inside the app icon |
-| Ink | `#1F2328` | The kit's text: GitHub's text colour (15.7:1 on white) |
-| Logo ink | `#172B4D` | The wordmark and the one-colour logo (14.1:1 on white) |
-| Paper | `#FFFFFF` | Light surfaces |
-| Night | `#0D1117` | The kit's dark background: GitHub's dark page |
+| Thread Violet | `#7050D9` | Brand: the logo, the app icon, primary buttons, links and focus (5.4:1 on white) |
+| Lilac | `#A796FA` | The mark on dark surfaces (7.2:1 on Night) |
+| Knot | `#DDD5FE` | The knot inside the app icon |
+| Ink | `#282735` | The app's text (14.6:1 on white) |
+| Paper | `#FFFFFF` | Cards and panels |
+| Night | `#17151D` | The app's dark page |
+| Logo ink | `#09090B` | The wordmark and the one-colour logo (19.8:1 on white) |
 
-On dark backgrounds the mark takes Blue 400 and the wordmark `#F7F8F8`. In the app, the primary button stays `#0C66E4` with a white label in both themes, and links, focus and selection take GitHub's accent blue (`#0969DA`, `#4493F8` on dark).
+On dark backgrounds the mark takes Lilac and the wordmark `#FAFAFA`. In the app, the primary button is Thread Violet with a white label (`#7954D5` in dark mode), and links, focus and selection are violet: `#7050D9` on light, `#BEA4FF` on dark. The page is `#FCFCFD`, cards and panels white, and the sidebar and board lanes a pale lavender; in dark mode the page is `#17151D`, with cards at `#211E29` and the sidebar and lanes at `#282431`.
 
-The blue scale, Primer's neutral scales (Ink for light, Night for dark), GitHub's state colours and the contrast of every recommended pairing are in the brand sheet and in `tokens/`. The app has its own tokens in `src/theme.css`, which `tokens/tokens.css` mirrors; [`docs/development/design-system.md`](../docs/development/design-system.md) describes every token and component.
+The violet scale, the app's neutrals (Ink for light, Night for dark, named by what they do), the state colours and the contrast of every recommended pairing are in the brand sheet and in `tokens/`. The app has its own tokens in `src/theme.css`; the semantic roles in `tokens/tokens.css` mirror them role for role, under the same names. [`docs/development/design-system.md`](../docs/development/design-system.md) describes every token and component.
 
 ![Colour palette, scales and accessible pairings](preview/color.png)
 
 ## Type
 
-- **Inter Variable** for the brand: the wordmark is Inter Display (`opsz 32`) at weight 650, and this kit and the social cards are set in Inter.
+- **Inter** for the brand and the app. The wordmark is Inter Display (`opsz 32`) at weight 650, and this kit and the social cards are set in Inter Variable.
 - **JetBrains Mono Variable** for code in the kit.
 
-Both are open source (SIL Open Font License). The app itself is set in GitHub's system font stacks (San Francisco on Apple systems, Segoe UI on Windows) and downloads no fonts; see [the design system](../docs/development/design-system.md#6-typography).
+Both are open source (SIL Open Font License). The app asks for Inter by name and downloads no fonts: where Inter is installed the app is set in it, and elsewhere in the system's own face (San Francisco on Apple systems, Segoe UI on Windows), with the system monospace for code. Its scale is short, 11 to 26 px with weights from 400 to 650, and hierarchy comes from weight before size; see [the design system](../docs/development/design-system.md).
 
 ![Type specimen and scale](preview/type.png)
 
 ## Design language
 
-Familiar, GitHub-style surfaces and controls. The interface takes its look from GitHub in light and dark mode, and it is built from standard parts used the same way everywhere. [The design system](../docs/development/design-system.md) has the details.
+Soft surfaces, one violet. The interface is calm and a little warm: lavender-tinted neutrals, white cards with soft borders, rounded corners and gentle shadows, in light mode and in a purple-black dark mode. [The design system](../docs/development/design-system.md) has the details.
 
-- **Surfaces.** Boxes and hairlines: boxes, cards, lanes and fields have a 1 px border and 6 px corners. Board lanes are bordered wells and their cards bordered boxes, as in GitHub Projects. Menus, popovers and dialogs float at 12 px corners.
-- **Buttons.** One primary button a view, in Blue. The default button is a light fill with a border, the invisible button has no fill until hovered, and the danger button is red text that turns solid red to confirm something irreversible.
-- **State, tags and people.** An issue's state is a pill with an icon, as on GitHub: Open is green, Closed purple, Not planned and Duplicate grey. Tags are neutral outlined pills, and people are round avatars with initials. A lane is marked by a small status ring.
-- **Blue means brand or act.** Primary buttons are Blue; links, focus and selection take GitHub's accent blue.
+- **Surfaces.** Cards and boxes are white with a 1 px lavender border and 7 px corners; the board's lanes are lavender wells with 8 px corners that hold the cards. Shadows are soft and tinted violet: faint under cards, deeper under menus, popovers and toasts, which float at 10 px corners, and deepest under dialogs, the search dialog and bottom sheets, at 12 px.
+- **Buttons and fields.** One primary button a view, in Thread Violet with a white label. Secondary buttons are white with a soft border, quiet buttons have no fill until hovered, and the solid red button is kept for what cannot be undone. List and Board are a segmented switch. Fields keep a firmer 3:1 edge and take a violet edge and a soft violet halo when focused.
+- **State, tags and people.** An issue's state is a tinted pill with its icon before the word: a circle with a dot for Open, in green; a ticked circle for Closed, in violet; a slashed circle for Not planned and Duplicate, in grey; a padlock for a draft. Among a closed card's tags on the board, a small Closed tag carries the same icon. Tags are small lavender chips, counts sit in lavender chips, and people are round avatars in soft tones. A lane is marked by a small coloured dot before its name, and its count.
+- **Violet means act or brand.** Primary buttons, links, the current selection and focus are violet, and so are the logo and the app icon. The one violet state is Closed, as a tint.
 
-The mark's line, thread and knot belong to the logo. They are not drawn into the interface as connectors, dividers or decoration.
+The mark's line, thread and knot belong to the logo and to the brand's own pictures: the thread illustration on the social cards and the thread motif on the sign-in page. Inside the working interface they are not drawn as connectors, dividers or decoration.
 
-![Design language: surfaces, shape, state labels, controls and the board in light and dark](preview/language.png)
+![Design language: surfaces, shape, state, tags, controls and the board in light and dark](preview/language.png)
 
 ## Voice
 
@@ -108,7 +108,7 @@ Favicon and app icons (copy the files from `favicon/` to the site root):
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="theme-color" content="#0C66E4">
+<meta name="theme-color" content="#7050D9">
 ```
 
 Web app manifest icons:
@@ -156,11 +156,11 @@ Where the kit is applied across the product:
 
 | Surface | Files | Assets used |
 | --- | --- | --- |
-| App sidebar and sign-in | `src/components/brand.tsx`, `src/App.tsx`, `src/pages/auth.tsx` | App icon tile (sidebar), horizontal logo lockup (sign-in) |
+| App sidebar and sign-in | `src/components/brand.tsx`, `src/App.tsx`, `src/pages/auth.tsx` | App icon tile (sidebar), horizontal logo lockup and thread motif (sign-in) |
 | App favicon, manifest and link previews | `index.html`, `public/` | `favicon/` (`favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, PWA icons), `social/og-card.png` |
-| App theme tokens | `src/theme.css` | Blue `#0C66E4` for the primary button and the sidebar tile, the logo's own colours for the sign-in lockup (`--brand-*`), and Primer's neutrals, which `tokens/tokens.css` mirrors |
-| Docs | `docs/logo/`, `docs/favicon.svg`, `docs/docs.json` | `logo/threadline-logo.svg`, `-dark.svg`, `favicon/favicon.svg`, `#0C66E4` / `#579DFF` / `#0055CC` |
-| macOS app | `macos/scripts/generate-icons.swift`, `macos/Sources/Threadline/BrandMark.swift` | The mark's three shapes on `#0C66E4` with `#CCE0FF` knot, monochrome menu-bar template and toolbar mark |
+| App theme tokens | `src/theme.css` | Thread Violet `#7050D9` for the primary button, links and focus; the logo's own colours for the sidebar tile and the sign-in lockup (`--brand-*`); and the app's lavender neutrals, which `tokens/tokens.css` mirrors |
+| Docs | `docs/logo/`, `docs/favicon.svg`, `docs/docs.json` | `logo/threadline-logo.svg`, `-dark.svg`, `favicon/favicon.svg`, `#7050D9` / `#A796FA` / `#5838B4` |
+| macOS app | `macos/scripts/generate-icons.swift`, `macos/Sources/Threadline/BrandMark.swift` | The mark's three shapes on `#7050D9` with a `#DDD5FE` knot, monochrome menu-bar template and toolbar mark |
 | Repository README | `README.md` | `logo/threadline-logo.svg`, `-dark.svg` |
 
 ## Changing the kit
@@ -168,9 +168,9 @@ Where the kit is applied across the product:
 Everything here is generated from [`src/`](src), so the files cannot drift apart:
 
 - [`src/logo.mjs`](src/logo.mjs): the mark's geometry and the lockups.
-- [`src/tokens.mjs`](src/tokens.mjs): colours, type, radii, shadows, motion. Keep them equal to `src/theme.css`, which the app reads.
+- [`src/tokens.mjs`](src/tokens.mjs): colours, type, radii, shadows, motion. Its semantic roles are the app's own, role for role: when `src/theme.css` changes, change them with it. Ink, Night, the state colours and the tones are taken from those roles.
 - [`src/sheet.mjs`](src/sheet.mjs), [`src/social.mjs`](src/social.mjs): the brand sheet and the social cards.
-- [`src/icons.mjs`](src/icons.mjs): the issue state icons and the few Lucide icons that the sheet and the social cards draw.
+- [`src/icons.mjs`](src/icons.mjs): the issue state icons and the few other Lucide icons that the sheet draws.
 - [`src/wordmark.json`](src/wordmark.json): the wordmark's outline, written by [`tools/outline-wordmark.py`](tools/outline-wordmark.py).
 
 ```sh

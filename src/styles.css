@@ -3,8 +3,8 @@
 @theme {
   --color-primary: var(--accent);
   --font-sans:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial,
-    sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+    "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
   --font-mono:
     ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono",
     monospace;
@@ -15,9 +15,8 @@
   background: var(--surface-page);
   font-size: 14px;
   line-height: 20px;
+  font-synthesis: none;
   text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb) transparent;
 }
@@ -72,7 +71,7 @@ button {
 }
 button:disabled {
   cursor: not-allowed;
-  opacity: 0.5;
+  opacity: 0.55;
 }
 a {
   color: inherit;
@@ -95,9 +94,11 @@ p {
 }
 h1 {
   font: var(--font-heading-large);
+  letter-spacing: -0.5px;
 }
 h2 {
   font: var(--font-heading-medium);
+  letter-spacing: -0.3px;
 }
 h3 {
   font: var(--font-heading-small);
@@ -115,7 +116,7 @@ small {
 label,
 .field-label {
   display: block;
-  font: var(--font-heading-xsmall);
+  font: 550 13px/20px var(--font-sans);
   color: var(--text-primary);
 }
 input:not([type="checkbox"]):not([type="radio"]),
@@ -169,15 +170,14 @@ label > small {
 textarea {
   resize: vertical;
 }
-/* Primer's focus: the border takes the accent and a 2 px outline sits on it. */
+/* A focused field: a violet edge with a soft halo. */
 input:not([type="checkbox"]):not([type="radio"]):focus,
 textarea:focus,
 select:focus {
   background-color: var(--surface-input);
   border-color: var(--focus-ring);
-  outline: 2px solid var(--focus-ring);
-  outline-offset: -1px;
-  box-shadow: none;
+  outline: none;
+  box-shadow: 0 0 0 3px var(--focus-glow);
 }
 input[readonly] {
   background: var(--surface-subtle);
@@ -203,7 +203,7 @@ input:where([type="checkbox"], [type="radio"]) {
   min-width: 16px;
   min-height: 16px;
   margin: 0;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border-input);
   border-radius: var(--radius-xs);
   background: var(--surface-input) center / 12px 12px no-repeat;
   vertical-align: middle;
@@ -214,7 +214,7 @@ input:where([type="radio"]) {
   border-radius: 50%;
 }
 input:where([type="checkbox"], [type="radio"]):hover:not(:disabled) {
-  border-color: var(--text-muted);
+  border-color: var(--accent);
 }
 input:where([type="checkbox"], [type="radio"]):focus {
   box-shadow: none;
@@ -278,16 +278,22 @@ legend {
   color: var(--text-primary);
 }
 :focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+/* Rows and menu items sit inside scrolling boxes: their ring stays inside them. */
+:where(.nav-item, .issue-row, [role="menuitem"], [role="option"], [role="menuitemcheckbox"], [role="menuitemradio"]):focus-visible {
+  outline-width: 2px;
   outline-offset: -2px;
 }
-/* Small controls and links in running text keep their ring outside. */
+/* Small controls and links in running text keep their ring close. */
 input:where([type="checkbox"], [type="radio"]):focus-visible,
 :where(p, li) a:focus-visible,
 :where(.link, .markdown-content a, .breadcrumbs a):focus-visible {
+  outline-width: 2px;
   outline-offset: 2px;
 }
-/* Buttons: Primer's default, primary (green), invisible and danger buttons. */
+/* Buttons: violet primary, white secondary, quiet ghost and solid danger buttons. */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -301,9 +307,10 @@ input:where([type="checkbox"], [type="radio"]):focus-visible,
   white-space: nowrap;
   user-select: none;
   transition:
-    background-color 80ms ease,
-    border-color 80ms ease,
-    color 80ms ease;
+    background-color 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s,
+    color 0.15s;
 }
 .btn > svg {
   color: var(--btn-icon, currentColor);
@@ -312,7 +319,7 @@ input:where([type="checkbox"], [type="radio"]):focus-visible,
   background: var(--button-primary-bg);
   border-color: var(--button-primary-border);
   color: var(--button-primary-fg);
-  box-shadow: var(--control-shadow);
+  box-shadow: var(--button-primary-shadow);
 }
 .btn-primary:hover:not(:disabled) {
   background: var(--button-primary-bg-hover);
@@ -334,9 +341,9 @@ input:where([type="checkbox"], [type="radio"]):focus-visible,
   background: var(--control-bg-active);
 }
 .btn-ghost {
-  --btn-icon: var(--control-icon);
+  --btn-icon: currentColor;
   background: transparent;
-  color: var(--control-fg);
+  color: var(--text-secondary);
 }
 .btn-ghost:hover:not(:disabled) {
   background: var(--surface-hover);
@@ -344,39 +351,21 @@ input:where([type="checkbox"], [type="radio"]):focus-visible,
 .btn-ghost:active:not(:disabled) {
   background: var(--surface-active);
 }
-/* Danger: red text on a default button that turns solid red under the pointer. */
+/* Danger: a solid red button, only for confirming what cannot be undone. */
 .btn-danger {
-  background: var(--control-bg);
-  border-color: var(--control-border);
-  color: var(--button-danger-fg);
-  box-shadow: var(--control-shadow);
-}
-.btn-danger:hover:not(:disabled) {
   background: var(--danger-solid);
-  border-color: var(--button-primary-border);
+  border-color: var(--danger-solid-border);
   color: var(--on-danger);
+  box-shadow: var(--button-primary-shadow);
 }
+.btn-danger:hover:not(:disabled),
 .btn-danger:active:not(:disabled) {
   background: var(--danger-solid-hover);
-  color: var(--on-danger);
 }
-/* Disabled buttons keep their shape and lose their colour. */
+/* Disabled buttons fade, as every button did before. */
 .btn:disabled {
-  --btn-icon: currentColor;
-  background: var(--fill-disabled);
-  border-color: var(--border-subtle);
-  color: var(--text-disabled);
   box-shadow: none;
-  opacity: 1;
-}
-.btn-primary:disabled {
-  background: var(--button-primary-bg-disabled);
-  border-color: var(--button-primary-border);
-  color: var(--button-primary-fg-disabled);
-}
-.btn-ghost:disabled {
-  background: transparent;
-  border-color: transparent;
+  opacity: 0.55;
 }
 .icon-button {
   display: inline-flex;
@@ -389,11 +378,11 @@ input:where([type="checkbox"], [type="radio"]):focus-visible,
   border: 0;
   border-radius: var(--radius-sm);
   color: var(--control-icon);
-  transition: background-color 80ms ease, color 80ms ease;
+  transition: background-color 0.15s, color 0.15s;
 }
 .icon-button:hover:not(:disabled) {
   background: var(--surface-hover);
-  color: var(--text-primary);
+  color: var(--text-secondary);
 }
 .icon-button:active:not(:disabled) {
   background: var(--surface-active);
@@ -401,9 +390,9 @@ input:where([type="checkbox"], [type="radio"]):focus-visible,
 /* Small density (28 px) for controls inside dense rows: filters, cards, pagination. */
 .btn.is-compact {
   min-height: var(--control-height-compact);
-  padding: 0 8px;
-  gap: 4px;
-  font: 500 12px/18px var(--font-sans);
+  padding: 0 9px;
+  gap: 5px;
+  font: 550 12px/18px var(--font-sans);
 }
 .icon-button.is-compact {
   width: var(--control-height-compact);
@@ -412,7 +401,7 @@ input:where([type="checkbox"], [type="radio"]):focus-visible,
 .muted {
   color: var(--text-muted);
 }
-/* Counter: Primer's neutral pill. */
+/* Counter: a small lavender box. */
 .count {
   display: inline-flex;
   align-items: center;
@@ -420,22 +409,22 @@ input:where([type="checkbox"], [type="radio"]):focus-visible,
   min-width: 20px;
   height: 18px;
   background: var(--fill-neutral);
-  border: 0;
-  border-radius: var(--radius-full);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
   padding: 0 6px;
-  font: 500 12px/18px var(--font-sans);
+  font: 500 11px/16px var(--font-sans);
   font-variant-numeric: tabular-nums;
-  color: var(--text-primary);
+  color: var(--text-muted);
   vertical-align: middle;
   letter-spacing: 0;
 }
-/* Flash: a tinted box with a hairline in the tone. */
+/* Notices: a tinted box with an edge in the tone. */
 .error {
   background: var(--status-danger-surface);
   border: 1px solid var(--status-danger-border);
-  border-radius: var(--radius-sm);
-  padding: 12px 16px;
-  color: var(--text-primary);
+  border-radius: var(--radius-md);
+  padding: 12px 15px;
+  color: var(--status-danger);
   margin-bottom: 16px;
   overflow-wrap: anywhere;
 }
@@ -465,8 +454,9 @@ input:where([type="checkbox"], [type="radio"]):focus-visible,
 .brand {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font: var(--font-heading-small);
+  gap: 10px;
+  font: 750 20px/28px var(--font-sans);
+  letter-spacing: -0.6px;
   color: var(--text-primary);
 }
 .brand-mark {
@@ -516,23 +506,16 @@ input:where([type="checkbox"], [type="radio"]):focus-visible,
   content: "";
   position: absolute;
   left: 2px;
-  top: calc(50% - 18px);
-  height: 36px;
+  top: calc(50% - 20px);
+  height: 40px;
   width: 4px;
   border-radius: var(--radius-full);
   background: var(--border-strong);
-  opacity: 0;
-  transition: opacity 140ms ease;
 }
 .navigation-resizer:hover::after,
 .navigation-resizer:focus-visible::after,
 .is-resizing-navigation .navigation-resizer::after {
-  background: var(--accent);
-}
-.navigation-resizer:hover::before,
-.navigation-resizer:focus-visible::before,
-.is-resizing-navigation .navigation-resizer::before {
-  opacity: 1;
+  background: var(--focus-ring);
 }
 .app-shell.is-resizing-navigation {
   cursor: col-resize;
@@ -548,9 +531,8 @@ input:where([type="checkbox"], [type="radio"]):focus-visible,
   margin-bottom: 12px;
 }
 .sidebar-header .brand {
-  gap: 8px;
-  font: var(--font-heading-xsmall);
-  font-size: 16px;
+  gap: 7px;
+  font-size: 18px;
 }
 .sidebar-header .brand-mark {
   width: 24px;
@@ -569,23 +551,22 @@ input:where([type="checkbox"], [type="radio"]):focus-visible,
   gap: 8px;
   margin: 0 4px 12px;
 }
-/* Primer NavList: default ink, a quiet hover, and the current item with a blue bar at its left edge. */
+/* Navigation rows: secondary ink, a lavender hover, and the current item in violet on a lavender tint. */
 .nav-item {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   height: 32px;
-  color: var(--text-primary);
+  color: var(--text-secondary);
   padding: 0 8px;
   border-radius: var(--radius-sm);
-  font: var(--font-body);
+  font: 500 14px/20px var(--font-sans);
   margin: 0 4px 2px;
-  transition: background-color 80ms ease, color 80ms ease;
+  transition: background-color 0.15s, color 0.15s;
 }
 .nav-item > svg {
-  color: var(--text-muted);
-  transition: color 80ms ease;
+  color: inherit;
 }
 .nav-item span {
   overflow: hidden;
@@ -598,23 +579,22 @@ input:where([type="checkbox"], [type="radio"]):focus-visible,
   height: 32px;
   padding: 0 8px 0 12px;
   margin: 0;
-  border: 1px solid var(--control-border);
+  border: 1px solid var(--quiet-accent-border);
   border-radius: var(--radius-sm);
-  background: var(--control-bg);
-  box-shadow: var(--control-shadow);
-  color: var(--control-fg);
-  font: var(--font-ui);
+  background: var(--quiet-accent-bg);
+  color: var(--quiet-accent-fg);
+  font: 500 14px/20px var(--font-sans);
   text-align: left;
 }
 .sidebar-create-issue:hover {
-  background: var(--control-bg-hover);
-  color: var(--control-fg);
+  background: var(--surface-current);
+  color: var(--text-selected);
 }
 .sidebar-create-issue:active {
-  background: var(--control-bg-active);
+  background: var(--surface-active);
 }
 .sidebar-create-issue > svg {
-  color: var(--control-icon);
+  color: inherit;
 }
 .sidebar-create-issue kbd {
   margin-left: auto;
@@ -628,26 +608,14 @@ input:where([type="checkbox"], [type="radio"]):focus-visible,
 .nav-item.active {
   background: var(--surface-current);
   color: var(--text-selected);
-  font-weight: 600;
-}
-.nav-item.active::after {
-  content: "";
-  position: absolute;
-  top: calc(50% - 12px);
-  left: -8px;
-  width: 4px;
-  height: 24px;
-  border-radius: var(--radius-sm);
-  background: var(--nav-current-indicator);
-}
-.nav-item.active > svg {
-  color: var(--text-primary);
 }
 .nav-label {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font: var(--font-heading-xxsmall);
+  font: 600 10px/16px var(--font-sans);
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
   color: var(--text-muted);
   padding: 16px 12px 6px;
 }
@@ -669,7 +637,7 @@ input:where([type="checkbox"], [type="radio"]):focus-visible,
   border-top: 1px solid var(--border-subtle);
   padding: 8px 0;
 }
-/* People: circles with a hairline ring, as Primer draws avatars. */
+/* People: soft pastel circles with the initial. */
 .avatar {
   display: inline-grid;
   place-items: center;
@@ -677,10 +645,9 @@ input:where([type="checkbox"], [type="radio"]):focus-visible,
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: var(--tone-bg, var(--fill-neutral-hover));
+  background: var(--tone-bg, var(--tone-violet-bg));
   border: 0;
-  box-shadow: inset 0 0 0 1px var(--avatar-border);
-  color: var(--tone-fg, var(--text-primary));
+  color: var(--tone-fg, var(--tone-violet-fg));
   font: 600 11px/1 var(--font-sans);
   text-transform: uppercase;
 }
@@ -702,30 +669,30 @@ input:where([type="checkbox"], [type="radio"]):focus-visible,
   padding-left: 2px;
 }
 .avatar-stack > .avatar {
-  box-shadow: inset 0 0 0 1px var(--avatar-border), 0 0 0 2px var(--avatar-ring, var(--surface-card));
+  box-shadow: 0 0 0 2px var(--avatar-ring, var(--surface-card));
 }
 .avatar-stack > .avatar + .avatar {
   margin-left: -4px;
 }
 .avatar-more {
-  background: var(--control-bg-active);
-  color: var(--text-primary);
+  background: var(--fill-neutral-hover);
+  color: var(--text-secondary);
   letter-spacing: -0.02em;
 }
-/* Six accent pairs (ADS accent subtler / bolder): an avatar's by its user, a project icon's by its project,
-   each from a stable hash of the id, so a person or project keeps one colour everywhere. They carry no meaning. */
-[data-tone="0"] { --tone-bg: var(--tone-blue-bg); --tone-fg: var(--tone-blue-fg); --tone-icon: var(--tone-blue-icon); }
-[data-tone="1"] { --tone-bg: var(--tone-teal-bg); --tone-fg: var(--tone-teal-fg); --tone-icon: var(--tone-teal-icon); }
-[data-tone="2"] { --tone-bg: var(--tone-green-bg); --tone-fg: var(--tone-green-fg); --tone-icon: var(--tone-green-icon); }
-[data-tone="3"] { --tone-bg: var(--tone-lime-bg); --tone-fg: var(--tone-lime-fg); --tone-icon: var(--tone-lime-icon); }
-[data-tone="4"] { --tone-bg: var(--tone-orange-bg); --tone-fg: var(--tone-orange-fg); --tone-icon: var(--tone-orange-icon); }
-[data-tone="5"] { --tone-bg: var(--tone-magenta-bg); --tone-fg: var(--tone-magenta-fg); --tone-icon: var(--tone-magenta-icon); }
+/* Six soft pairs: an avatar's by its user, a project icon's by its project, each from a stable hash
+   of the id, so a person or project keeps one colour everywhere. They carry no meaning. */
+[data-tone="0"] { --tone-bg: var(--tone-violet-bg); --tone-fg: var(--tone-violet-fg); }
+[data-tone="1"] { --tone-bg: var(--tone-blue-bg); --tone-fg: var(--tone-blue-fg); }
+[data-tone="2"] { --tone-bg: var(--tone-green-bg); --tone-fg: var(--tone-green-fg); }
+[data-tone="3"] { --tone-bg: var(--tone-amber-bg); --tone-fg: var(--tone-amber-fg); }
+[data-tone="4"] { --tone-bg: var(--tone-rose-bg); --tone-fg: var(--tone-rose-fg); }
+[data-tone="5"] { --tone-bg: var(--tone-slate-bg); --tone-fg: var(--tone-slate-fg); }
 kbd {
-  padding: 0 4px;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--border);
-  font: 400 11px/16px var(--font-sans);
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: var(--surface-subtle);
+  font: 400 10px/15px var(--font-sans);
   white-space: nowrap;
   color: var(--text-muted);
 }
@@ -753,8 +720,9 @@ kbd {
   top: -2px;
 }
 .page-heading p {
-  margin-top: 4px;
+  margin-top: 6px;
   font: var(--font-body);
+  font-size: 13px;
   color: var(--text-muted);
 }
 .page-heading .breadcrumbs {
@@ -766,7 +734,7 @@ kbd {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
-/* A project card: a bordered box, as GitHub draws repository cards. */
+/* A project card: a white tile with a soft lavender edge that lifts under the pointer. */
 .project-card {
   display: block;
   background: var(--surface-card);
@@ -774,10 +742,11 @@ kbd {
   box-shadow: none;
   padding: 16px;
   border-radius: var(--radius-lg);
-  transition: border-color 80ms ease, background-color 80ms ease;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 .project-card:hover {
   border-color: var(--border-strong);
+  box-shadow: var(--elevation-hover);
 }
 .card-top {
   display: flex;
@@ -791,20 +760,14 @@ kbd {
   border-radius: var(--radius-md);
   display: grid;
   place-items: center;
-  background: var(--tone-bg, var(--tone-blue-bg));
-  color: var(--tone-icon, var(--tone-blue-icon));
-  box-shadow: inset 0 0 0 1px var(--avatar-border);
+  background: var(--tone-bg, var(--tone-violet-bg));
+  color: var(--tone-fg, var(--tone-violet-fg));
 }
 .project-card h2 {
-  font: var(--font-heading-xsmall);
-  font-size: 16px;
-  line-height: 24px;
-  color: var(--accent);
+  font: 600 16px/24px var(--font-sans);
+  letter-spacing: -0.3px;
+  color: var(--text-primary);
   overflow-wrap: anywhere;
-}
-.project-card:hover h2 {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
 }
 .project-card p {
   font: var(--font-body-small);
@@ -826,7 +789,7 @@ kbd {
   font: var(--font-body-small);
   font-variant-numeric: tabular-nums;
 }
-/* Blankslate: an icon, a heading, a line of muted text, then an action. */
+/* Empty state: a dashed frame round a lavender icon tile, a heading, a line of muted text, then an action. */
 .empty-state {
   display: flex;
   align-items: center;
@@ -834,15 +797,16 @@ kbd {
   flex-direction: column;
   text-align: center;
   min-height: 400px;
-  border: 0;
-  border-radius: var(--radius-lg);
-  background: transparent;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, var(--surface-panel), var(--surface-card-hover));
   padding: 40px 20px;
-  gap: 4px;
+  gap: 8px;
 }
 .empty-state p {
   color: var(--text-muted);
   font: var(--font-body);
+  font-size: 13px;
   max-width: 480px;
 }
 .empty-state :is(h1, h2, h3) {
@@ -857,12 +821,15 @@ kbd {
   margin-bottom: 8px;
 }
 .empty-state .btn {
-  margin-top: 16px;
+  margin-top: 12px;
 }
 .empty-icon {
   display: grid;
   place-items: center;
-  color: var(--text-muted);
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--accent-surface);
+  color: var(--accent);
   margin-bottom: 8px;
 }
 .empty-state.compact {
@@ -883,7 +850,7 @@ kbd {
   gap: 8px 16px;
   min-height: 48px;
   padding: 8px 16px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-subtle);
   background: var(--surface-page);
 }
 .workspace-header-left {
@@ -936,59 +903,15 @@ kbd {
   padding: 0 2px;
   color: var(--text-muted);
 }
-/* UnderlineNav: 48 px tabs on the header's bottom line; the current tab is set in 600 over a coral bar. */
-.page-tabs {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 48px;
-  margin: 0 -8px;
-}
-.page-tabs a {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 32px;
-  padding: 0 8px;
-  font: var(--font-body);
-  color: var(--text-primary);
-  border-radius: var(--radius-sm);
-  transition: background-color 80ms ease;
-}
-.page-tabs a > svg {
-  color: var(--text-muted);
-}
-.page-tabs a::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 -9px;
-  height: 2px;
-  border-radius: 0;
-  background: transparent;
-}
-.page-tabs a:hover {
-  background: var(--fill-neutral);
-}
-.page-tabs a.active {
-  color: var(--text-selected);
-  font-weight: 600;
-}
-.page-tabs a.active > svg {
-  color: var(--text-primary);
-}
-.page-tabs a.active::after {
-  background: var(--underline-nav-active);
-}
 @media (min-width: 768px) {
   .workspace-header-bar {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "crumbs actions" "title actions" "tabs tabs";
+    grid-template-areas: "crumbs actions" "title actions";
     align-items: end;
     gap: 0 16px;
     min-height: 0;
-    padding: 12px 16px 0;
+    padding: 12px 16px;
   }
   .workspace-header-bar > .breadcrumbs {
     grid-area: crumbs;
@@ -1003,13 +926,6 @@ kbd {
     grid-area: actions;
     margin-left: 0;
   }
-  .workspace-header-bar > .page-tabs {
-    grid-area: tabs;
-    margin-top: 8px;
-  }
-  .workspace-header-bar:not(:has(> .page-tabs)) {
-    padding-bottom: 12px;
-  }
   .workspace-header-bar .personal-back-link {
     display: none;
   }
@@ -1018,7 +934,7 @@ kbd {
   @container collection (max-width: 720px) {
     .workspace-header-bar {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-areas: "crumbs" "title" "actions" "tabs";
+      grid-template-areas: "crumbs" "title" "actions";
     }
     .workspace-header-bar > .workspace-header-right {
       flex-wrap: wrap;
@@ -1032,8 +948,7 @@ kbd {
   }
 }
 @media (max-width: 767px) {
-  .workspace-header-bar > .breadcrumbs,
-  .workspace-header-bar > .page-tabs {
+  .workspace-header-bar > .breadcrumbs {
     display: none;
   }
 }
@@ -1154,15 +1069,15 @@ kbd {
   padding-top: 10px;
   border-top: 1px solid var(--border-subtle);
 }
-/* Segmented control: Primer's track with a raised knob under the chosen segment. */
+/* Segmented control: a lavender track in a hairline frame; the chosen segment is a white raised tile. */
 .view-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 0;
+  gap: 3px;
   height: var(--control-height);
-  border: 0;
+  border: 1px solid var(--segment-border);
   border-radius: var(--radius-sm);
-  padding: 0;
+  padding: 2px;
   background: var(--segment-track);
 }
 .view-toggle a {
@@ -1170,24 +1085,19 @@ kbd {
   align-items: center;
   gap: 6px;
   height: 100%;
-  padding: 0 12px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  color: var(--text-primary);
-  font: var(--font-body);
-  transition: background-color 80ms ease;
-}
-.view-toggle a > svg {
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-xs);
   color: var(--text-muted);
+  font: 500 12px/18px var(--font-sans);
+  transition: background-color 0.15s, color 0.15s;
 }
 .view-toggle a:hover:not(.active) {
-  background: var(--surface-hover);
+  color: var(--text-secondary);
 }
 .view-toggle .active {
   background: var(--segment-selected-bg);
-  border-color: var(--segment-selected-border);
-  color: var(--text-primary);
-  font-weight: 600;
+  color: var(--text-secondary);
   box-shadow: var(--segment-selected-shadow);
 }
 .search-field {
@@ -1215,7 +1125,7 @@ kbd {
 .issue-table-section {
   min-width: 0;
 }
-/* The list sits in a bordered box with a muted header row, as GitHub lists issues. */
+/* The list sits in a white box with a soft lavender edge. */
 .issue-table-scroll {
   overflow-x: auto;
   margin: 0 24px;
@@ -1248,45 +1158,42 @@ kbd {
   font: var(--font-body);
 }
 .issue-table thead {
-  background: var(--surface-subtle);
+  background: var(--surface-table-header);
 }
 .issue-table th {
   padding: 4px 12px;
   height: 40px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 0;
 }
 .issue-table th:first-child { border-top-left-radius: var(--radius-lg); }
 .issue-table th:last-child { border-top-right-radius: var(--radius-lg); }
 .column-sort {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   white-space: nowrap;
-  font: var(--font-heading-xsmall);
-  color: var(--text-muted);
+  font: 600 13px/20px var(--font-sans);
+  color: var(--text-secondary);
   border: 0;
   padding: 4px 0;
   background: transparent;
-  transition: color 80ms ease;
+  transition: color 0.15s;
 }
-.column-sort:hover { color: var(--text-primary); }
+.column-sort:hover { color: var(--accent); }
 .column-sort svg {
   flex-shrink: 0;
-  color: var(--text-muted);
+  color: inherit;
 }
 .issue-table time {
   white-space: nowrap;
   color: var(--text-muted);
-  font: var(--font-body);
+  font: var(--font-body-small);
   font-variant-numeric: tabular-nums;
 }
 .issue-table .issue-link strong {
   font: var(--font-body);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-primary);
-}
-.issue-table .issue-row:hover .issue-link strong {
-  color: var(--accent);
 }
 .issue-table .issue-meta {
   gap: 4px;
@@ -1296,13 +1203,13 @@ kbd {
 .issue-row {
   position: relative;
   isolation: isolate;
-  transition: background-color 80ms ease;
+  transition: background-color 0.15s;
 }
 .issue-row:last-child td {
   border-bottom: 0;
 }
 .issue-row:hover {
-  background: var(--surface-subtle);
+  background: var(--surface-row-hover);
 }
 /* Extend the real link over the row's padding and non-interactive metadata
    on desktop. Touch layouts use the title link itself (see below). */
@@ -1362,24 +1269,24 @@ kbd {
   gap: 4px;
   flex-wrap: wrap;
 }
-/* Tag: Primer's Label, an outlined pill. */
+/* Tag: a small lavender chip. */
 .tag {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   height: 20px;
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-full);
-  padding: 0 7px;
-  font: 500 12px/18px var(--font-sans);
-  color: var(--text-primary);
+  background: var(--tag-bg);
+  border: 1px solid var(--tag-border);
+  border-radius: var(--radius-xs);
+  padding: 0 6px;
+  font: 500 11px/18px var(--font-sans);
+  color: var(--tag-fg);
   max-width: 160px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* The state of an issue in GitHub's colours: green open, purple completed, grey otherwise. */
+/* A state icon on its own (search results, the close menu, phone rows): green open, violet completed, grey otherwise. */
 .issue-state-icon { flex-shrink: 0; }
 .issue-state-icon.is-open { color: var(--status-success); }
 .issue-state-icon.is-completed { color: var(--status-done); }
@@ -1417,12 +1324,12 @@ kbd {
   font: var(--font-body);
   color: var(--text-secondary);
 }
-/* A lane: GitHub Projects' column, a bordered well that holds the cards. */
+/* A lane: a lavender well that holds the cards. */
 .board-column {
   background: var(--surface-inset);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   padding: 0 8px 8px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   min-height: 360px;
 }
 .board-lane-heading {
@@ -1498,7 +1405,7 @@ kbd {
 }
 .lane-grip {
   flex-shrink: 0;
-  margin-left: auto;
+  margin-left: 0;
   color: var(--text-muted);
   opacity: 0;
   transition: opacity 120ms ease, color 120ms ease;
@@ -1533,16 +1440,17 @@ kbd {
 .board-column.lane-drop-after {
   box-shadow: inset -3px 0 var(--accent-emphasis-border);
 }
-/* The lane's count is a Primer counter. */
+/* The lane's count: a small lavender box at the right, before the lane's buttons. */
 .board-column h2 .count {
-  margin-left: 0;
+  margin-left: auto;
   min-width: 20px;
   height: 18px;
   padding: 0 6px;
   background: var(--fill-neutral);
-  font: 500 12px/18px var(--font-sans);
+  border: 0;
+  font: 500 11px/18px var(--font-sans);
   font-variant-numeric: tabular-nums;
-  color: var(--text-primary);
+  color: var(--text-muted);
 }
 .board-column h2 .lane-name {
   flex: 0 1 auto;
@@ -1550,96 +1458,80 @@ kbd {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* A lane's status: a circle in the lane's tone, as GitHub marks a single-select option. */
+/* A lane's status: a small filled dot in the lane's tone. */
 .lane-dot {
   --lane-tone: var(--status-neutral-dot);
-  --lane-tone-surface: var(--status-neutral-surface);
-  height: 14px;
-  width: 14px;
+  height: 8px;
+  width: 8px;
   flex-shrink: 0;
   border-radius: 50%;
-  border: 2px solid var(--lane-tone);
-  background: var(--lane-tone-surface);
+  background: var(--lane-tone);
 }
-/* Built-in lane values first; a lane's name decides after, so a renamed lane follows its name.
-   GitHub's defaults: Todo green, In progress yellow, Done purple. */
+/* Built-in lane values first; a lane's name decides after, so a renamed lane follows its name. */
 .lane-dot.todo {
-  --lane-tone: var(--status-success-dot);
-  --lane-tone-surface: var(--status-success-surface);
+  --lane-tone: var(--lane-todo-dot);
 }
 .lane-dot.in_progress {
-  --lane-tone: var(--status-warning-dot);
-  --lane-tone-surface: var(--status-warning-surface);
+  --lane-tone: var(--lane-progress-dot);
 }
 .lane-dot.done {
-  --lane-tone: var(--status-done-dot);
-  --lane-tone-surface: var(--status-done-surface);
+  --lane-tone: var(--lane-done-dot);
 }
 .lane-dot[data-lane="investigate"],
 .lane-dot[data-lane-label="investigate"],
 .lane-dot[data-lane-label="backlog"] {
   --lane-tone: var(--status-neutral-dot);
-  --lane-tone-surface: var(--status-neutral-surface);
 }
 .lane-dot[data-lane-label="todo"],
 .lane-dot[data-lane-label="to do"] {
-  --lane-tone: var(--status-success-dot);
-  --lane-tone-surface: var(--status-success-surface);
+  --lane-tone: var(--lane-todo-dot);
 }
 .lane-dot[data-lane="p0"],
 .lane-dot[data-lane-label="p0"],
 .lane-dot[data-lane-label="urgent"] {
   --lane-tone: var(--status-danger-dot);
-  --lane-tone-surface: var(--status-danger-surface);
 }
 .lane-dot[data-lane="p-1"],
 .lane-dot[data-lane-label="p-1"],
 .lane-dot[data-lane-label="p1"],
 .lane-dot[data-lane-label="high"] {
   --lane-tone: var(--status-severe-dot);
-  --lane-tone-surface: var(--status-severe-surface);
 }
 .lane-dot[data-lane="in-progress"],
 .lane-dot[data-lane-label="in-progress"],
 .lane-dot[data-lane-label="in progress"] {
-  --lane-tone: var(--status-warning-dot);
-  --lane-tone-surface: var(--status-warning-surface);
+  --lane-tone: var(--lane-progress-dot);
 }
 .lane-dot[data-lane="in-review"],
 .lane-dot[data-lane-label="in-review"],
 .lane-dot[data-lane-label="in review"],
 .lane-dot[data-lane-label="review"] {
   --lane-tone: var(--status-info-dot);
-  --lane-tone-surface: var(--status-info-surface);
 }
 .lane-dot[data-lane="queued-for-merge"],
 .lane-dot[data-lane-label="queued-for-merge"],
 .lane-dot[data-lane-label="done"],
 .lane-dot[data-lane-label="merged"] {
-  --lane-tone: var(--status-done-dot);
-  --lane-tone-surface: var(--status-done-surface);
+  --lane-tone: var(--lane-done-dot);
 }
-/* A card: a bordered box with a resting shadow, as GitHub Projects draws one. */
+/* A card: a white tile with a soft lavender edge and a faint shadow. */
 .board-card {
   position: relative;
   display: flex;
   flex-direction: column;
   border: 1px solid var(--border);
   background: var(--surface-card);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   padding: 0;
   margin-bottom: 8px;
   box-shadow: var(--elevation-raised);
-  transition: background-color 80ms ease, border-color 80ms ease, box-shadow 80ms ease;
-}
-.board-card:hover {
-  background: var(--surface-card-hover);
+  transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
 }
 /* The real link fills the card; only the controls in its top and bottom rows sit above it. */
 .board-card .issue-link {
   display: block;
   padding: 0 12px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 .board-card .issue-link:focus-visible {
@@ -1650,11 +1542,11 @@ kbd {
   content: "";
   position: absolute;
   inset: -1px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
 }
 .board-card .issue-link:focus-visible::after {
   outline: 2px solid var(--focus-ring);
-  outline-offset: -1px;
+  outline-offset: 1px;
 }
 .board-card-comments {
   display: inline-flex;
@@ -1673,11 +1565,8 @@ kbd {
 .board-card .avatar-stack {
   --avatar-ring: var(--surface-card);
 }
-.board-card:hover .avatar-stack {
-  --avatar-ring: var(--surface-card-hover);
-}
 .board-card.is-bulk-selected .avatar-stack {
-  --avatar-ring: var(--surface-card);
+  --avatar-ring: var(--surface-selected);
 }
 .board-card .issue-link > strong {
   display: block;
@@ -1686,10 +1575,7 @@ kbd {
   color: var(--text-primary);
   margin-bottom: 0;
 }
-.board-card .issue-link:hover > strong {
-  color: var(--accent);
-}
-/* The top row: the issue's state and key on the left, its actions on the right. */
+/* The top row: the select box and the key on the left, the card's actions on the right. */
 .board-card-toolbar {
   position: relative;
   z-index: 1;
@@ -1701,7 +1587,7 @@ kbd {
   pointer-events: none;
 }
 .board-card-toolbar > * { pointer-events: auto; }
-/* The state icon gives way to the select box on hover, focus or while issues are selected. */
+/* The select box keeps its place while it is hidden, so the key never moves. */
 .board-card-lead {
   position: relative;
   display: inline-flex;
@@ -1745,8 +1631,7 @@ kbd {
 .board-card-handle:hover {
   background: var(--surface-hover);
 }
-.board-card-handle:hover .drag-hint { color: var(--text-primary); }
-.board-card-lead .issue-state-icon,
+.board-card-handle:hover .drag-hint { color: var(--text-secondary); }
 .board-card-lead input[type="checkbox"] {
   position: absolute;
   inset: 0;
@@ -1757,14 +1642,9 @@ kbd {
   height: 16px;
   cursor: pointer;
 }
-/* The selected tint is laid over the card's own surface. */
 .board-card.is-bulk-selected {
-  background: linear-gradient(var(--surface-selected), var(--surface-selected)) var(--surface-card);
-  border-color: var(--accent-emphasis-border);
-  box-shadow: 0 0 0 1px var(--accent-emphasis-border), var(--elevation-raised);
-}
-.board-card.is-bulk-selected:hover {
-  background: linear-gradient(var(--surface-selected-hover), var(--surface-selected-hover)) var(--surface-card);
+  background: var(--surface-selected);
+  border-color: var(--focus-ring);
 }
 .board-card-toolbar .icon-button {
   width: 28px;
@@ -1791,21 +1671,6 @@ kbd {
     opacity: 1;
     pointer-events: auto;
   }
-  .board-card-lead .issue-state-icon {
-    transition: opacity 80ms ease;
-  }
-  .board-card:hover .board-card-lead:has(.board-card-select:not(:disabled)) .issue-state-icon,
-  .board-card:focus-within .board-card-lead:has(.board-card-select:not(:disabled)) .issue-state-icon,
-  .board-card.is-bulk-selected .board-card-lead .issue-state-icon,
-  .board.has-selection .board-card .board-card-lead:has(.board-card-select:not(:disabled)) .issue-state-icon {
-    opacity: 0;
-  }
-}
-/* Touch screens wider than a phone show the select box in place of the state. */
-@media (hover: none) and (min-width: 768px), (pointer: coarse) and (min-width: 768px) {
-  .board-card-lead:has(.board-card-select:not(:disabled)) .issue-state-icon {
-    opacity: 0;
-  }
 }
 .board-actions-menu {
   position: fixed;
@@ -1815,34 +1680,36 @@ kbd {
   max-width: calc(100vw - 16px);
   max-height: calc(100dvh - 16px);
   overflow: auto;
-  padding: 8px;
+  padding: 6px;
   border: 0;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--surface-overlay);
   color: var(--text-primary);
   box-shadow: var(--elevation-overlay);
   box-sizing: border-box;
   cursor: default;
 }
-.board-actions-menu:popover-open { display: flex; flex-direction: column; gap: 2px; }
+.board-actions-menu:popover-open { display: flex; flex-direction: column; gap: 1px; }
 .board-actions-menu [role="menuitem"] {
-  display: flex; align-items: center; gap: 8px; text-align: left; width: 100%; min-height: 32px;
-  border: 0; border-radius: var(--radius-sm); padding: 6px 8px; background: transparent;
-  color: inherit; font: var(--font-body); cursor: pointer;
+  display: flex; align-items: center; gap: 9px; text-align: left; width: 100%; min-height: 32px;
+  border: 0; border-radius: 5px; padding: 6px 10px; background: transparent;
+  color: inherit; font: var(--font-body); font-size: 13px; cursor: pointer;
 }
 .board-actions-menu [role="menuitem"] > svg { color: var(--text-muted); }
 .board-actions-menu [role="menuitem"] span:first-child { flex: 1; overflow-wrap: anywhere; }
-.board-actions-menu [role="menuitem"]:hover, .board-actions-menu [role="menuitem"]:focus-visible { background: var(--surface-hover); outline: 2px solid transparent; }
+.board-actions-menu [role="menuitem"]:hover, .board-actions-menu [role="menuitem"]:focus-visible { background: var(--accent-surface); outline: 2px solid transparent; }
 .board-actions-menu [aria-disabled="true"] { color: var(--text-disabled); cursor: default; }
 .board-actions-menu [aria-disabled="true"]:hover { background: transparent; }
 .board-actions-menu [role="separator"] {
-  border-top: 1px solid var(--border-subtle); margin: 6px -8px;
+  border-top: 1px solid var(--border-subtle); margin: 5px -6px;
 }
 .board-menu-heading, .board-menu-help {
-  padding: 6px 8px 2px; font: var(--font-body-small); color: var(--text-muted);
+  padding: 6px 10px 2px; font: var(--font-body-small); color: var(--text-muted);
 }
 .board-menu-heading {
-  font: var(--font-heading-xxsmall);
+  font: 600 10px/16px var(--font-sans);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
 }
 .board-actions-menu [role="menuitem"] .board-menu-item-label { flex: 1; overflow-wrap: anywhere; }
 .board-menu-help.board-menu-error { color: var(--status-danger); overflow-wrap: anywhere; }
@@ -1865,11 +1732,12 @@ kbd {
   font: var(--font-body-small);
   padding: 24px 8px;
 }
-/* Dialog: Primer's overlay, with a header and footer set off by hairlines. */
+/* Dialog: a white sheet with soft corners over a blurred, tinted page. */
 .dialog-overlay {
   position: fixed;
   inset: 0;
   background: var(--overlay);
+  backdrop-filter: blur(3px);
   z-index: 80;
 }
 .dialog-content {
@@ -1883,7 +1751,7 @@ kbd {
   width: min(640px, calc(100vw - 32px));
   max-height: calc(100dvh - 64px);
   overflow: auto;
-  padding: 0 16px 16px;
+  padding: 24px;
   z-index: 90;
 }
 .board-settings-dialog {
@@ -2091,7 +1959,7 @@ kbd {
 @media (min-width: 768px) {
   .create-issue-dialog {
     width: min(960px, calc(100vw - 64px));
-    padding: 0 24px 24px;
+    padding: 28px;
   }
   .create-issue-dialog .editor-input,
   .create-issue-dialog .editor-source,
@@ -2099,16 +1967,13 @@ kbd {
     min-height: clamp(260px, 32dvh, 380px);
   }
 }
-/* The title row is the dialog's header: a hairline under it, the close button on its right. */
+/* The title opens the dialog, with the close button beside it. */
 .dialog-title {
-  font: var(--font-heading-medium);
-  margin: 0 -16px 16px;
-  padding: 16px 56px 15px 16px;
-  border-bottom: 1px solid var(--border-subtle);
-}
-.create-issue-dialog .dialog-title {
-  margin-inline: -24px;
-  padding-inline: 24px 56px;
+  font: 600 20px/28px var(--font-sans);
+  letter-spacing: -0.3px;
+  margin: 0 36px 8px 0;
+  padding: 0;
+  border: 0;
 }
 .dialog-content > p {
   font: var(--font-body);
@@ -2118,21 +1983,21 @@ kbd {
 }
 .dialog-close {
   position: absolute;
-  right: 12px;
-  top: 12px;
+  right: 16px;
+  top: 20px;
 }
 .form-stack {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
-/* A form follows its dialog's description. */
+/* A form follows its dialog's title and description. */
 .dialog-content > .form-stack {
-  margin-top: 16px;
+  margin-top: 20px;
 }
 .dialog-content > .dialog-title + .form-stack,
 .dialog-content > .dialog-title + .dialog-close + .form-stack {
-  margin-top: 0;
+  margin-top: 16px;
 }
 /* A lone button in a stacked form keeps its own width. */
 .form-stack > :is(.btn, a.btn) {
@@ -2145,13 +2010,13 @@ kbd {
   gap: 8px;
   margin-top: 8px;
 }
-/* In a dialog, the closing buttons form a footer under a hairline. */
+/* In a dialog, the closing buttons sit at the bottom right. */
 .dialog-content > .form-actions:last-child,
 .dialog-content > .form-stack:last-child > .form-actions:last-child,
 .dialog-content > form:last-child > .form-actions:last-child {
-  margin: 16px -16px 0;
-  padding: 16px 16px 0;
-  border-top: 1px solid var(--border-subtle);
+  margin: 20px 0 0;
+  padding: 0;
+  border-top: 0;
 }
 .field-label {
   margin-bottom: 4px;
@@ -2166,69 +2031,87 @@ kbd {
   gap: 10px;
   flex-wrap: wrap;
 }
-/* State label: Primer's StateLabel, a pill in the state's colour with its icon. */
+/* The issue state: a tinted pill with an icon. Open is green, closed as completed violet,
+   not planned and duplicate grey, a draft lavender-grey. */
 .state-badge {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  height: 24px;
-  border: 0;
+  gap: 5px;
+  height: 22px;
+  border: 1px solid var(--status-success-border);
   border-radius: var(--radius-full);
-  padding: 0 8px;
-  font: 600 12px/16px var(--font-sans);
+  padding: 0 9px 0 7px;
+  font: 600 11px/16px var(--font-sans);
   white-space: nowrap;
-  color: var(--on-accent);
-  background: var(--status-success-emphasis);
+  color: var(--status-success);
+  background: var(--status-success-surface);
 }
 .state-badge .issue-state-icon { color: inherit; }
 .state-badge.is-medium {
-  height: 32px;
+  height: 26px;
+  gap: 5px;
+  padding: 0 10px 0 8px;
+  font: 600 12px/16px var(--font-sans);
+}
+.state-badge.is-compact {
+  height: 20px;
   gap: 4px;
-  padding: 0 12px;
-  font: 600 14px/16px var(--font-sans);
+  padding: 0 7px 0 5px;
+  font-size: 10px;
 }
 .state-badge.closed.is-completed {
-  background: var(--status-done-emphasis);
+  color: var(--status-done);
+  background: var(--status-done-surface);
+  border-color: var(--status-done-border);
 }
-.state-badge.draft,
 .state-badge.closed.is-not_planned,
 .state-badge.closed.is-duplicate {
-  background: var(--status-neutral-emphasis);
+  color: var(--status-neutral);
+  background: var(--status-neutral-surface);
+  border-color: var(--status-neutral-border);
 }
-/* Inline: the coloured icon and the state in words, for table cells. */
-.state-badge.is-inline {
-  height: auto;
-  padding: 0;
-  background: transparent;
-  color: var(--text-primary);
-  font: var(--font-body);
-  gap: 6px;
+.state-badge.draft {
+  color: var(--status-draft);
+  background: var(--status-draft-surface);
+  border-color: var(--status-draft-border);
 }
-.state-badge.is-inline .issue-state-icon.is-open { color: var(--status-success); }
-.state-badge.is-inline .issue-state-icon.is-completed { color: var(--status-done); }
-.state-badge.is-inline .issue-state-icon:is(.is-not_planned, .is-duplicate, .is-draft) { color: var(--status-neutral); }
+/* The tag that marks closed work on a board card. */
+.closed-tag {
+  gap: 3px;
+}
+.closed-tag.close-completed {
+  color: var(--status-done);
+  background: var(--status-done-surface);
+  border-color: var(--status-done-border);
+}
+.closed-tag.close-not_planned,
+.closed-tag.close-duplicate {
+  color: var(--status-neutral);
+  background: var(--status-neutral-surface);
+  border-color: var(--status-neutral-border);
+}
 .board-card.is-closed .issue-link strong {
   color: var(--text-muted);
 }
 fieldset.is-read-only:disabled {
   opacity: 1;
 }
-/* Notices: Primer's Flash, a tinted box with a hairline in the tone. */
+/* Notices: a quiet lavender box with an icon. */
 .read-only-note {
   display: flex;
   align-items: start;
   gap: 8px;
-  font: var(--font-body);
-  color: var(--text-primary);
-  background: var(--status-info-surface);
-  border: 1px solid var(--status-info-border);
-  border-radius: var(--radius-sm);
-  padding: 16px;
+  font: var(--font-body-small);
+  color: var(--text-secondary);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
   margin-bottom: 16px;
 }
 .read-only-note svg {
-  margin-top: 2px;
-  color: var(--status-info);
+  margin-top: 1px;
+  color: var(--text-muted);
 }
 .read-only-note a {
   color: var(--accent);
@@ -2237,24 +2120,24 @@ fieldset.is-read-only:disabled {
 .archived-notice {
   display: flex;
   align-items: center;
-  gap: 16px;
-  background: var(--status-warning-surface);
-  border: 1px solid var(--status-warning-border);
-  border-radius: var(--radius-sm);
-  padding: 16px;
-  margin-bottom: 24px;
-  color: var(--text-primary);
+  gap: 14px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  margin-bottom: 22px;
+  color: var(--text-secondary);
 }
 .archived-notice > svg {
-  color: var(--status-warning);
+  color: var(--text-muted);
 }
 .archived-notice > div {
   flex: 1;
   min-width: 0;
 }
 .archived-notice strong {
-  font-size: 14px;
-  color: var(--text-primary);
+  font-size: 13px;
+  color: var(--text-secondary);
 }
 .archived-notice p {
   font-size: 12px;
@@ -2303,15 +2186,17 @@ fieldset.is-read-only:disabled {
 }
 .comments {
   margin-top: 32px;
-  padding-top: 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
   max-width: 760px;
 }
 .comments > h2 {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font: var(--font-heading-xsmall);
-  margin-bottom: 16px;
+  gap: 10px;
+  font: 600 15px/22px var(--font-sans);
+  letter-spacing: -0.2px;
+  margin-bottom: 8px;
 }
 .comments > h2 > svg {
   color: var(--text-muted);
@@ -2319,103 +2204,49 @@ fieldset.is-read-only:disabled {
 .comments > p {
   font-size: 12px;
 }
-/* A comment: the avatar beside a bordered box whose header names the author, as on GitHub.
-   The issue's description is the first one. */
+/* A comment: the author's avatar beside the comment, comments divided by hairlines. */
 .comment {
-  position: relative;
   display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  margin: 0 0 16px;
+  align-items: start;
+  gap: 13px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border-subtle);
 }
-.comment > .comment-avatar {
-  position: relative;
-  z-index: 1;
-}
-.comment-box,
-.comment-editor,
-.comment-composer > fieldset {
-  position: relative;
-  z-index: 1;
-  flex: 1;
+.comment > div {
   min-width: 0;
-}
-.comment-box {
+  flex: 1;
   overflow-wrap: anywhere;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface-panel);
 }
-.comment-header {
+.comment header {
   display: flex;
+  gap: 10px;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-  min-height: 40px;
-  padding: 4px 8px 4px 16px;
-  border-bottom: 1px solid var(--border);
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  background: var(--surface-subtle);
-  font: var(--font-body);
+  align-items: baseline;
+  margin-bottom: 6px;
+  font: 600 13px/20px var(--font-sans);
+}
+.comment time {
+  font: var(--font-body-small);
   color: var(--text-muted);
-}
-.comment-header strong {
-  font-weight: 600;
-  color: var(--text-primary);
-}
-.comment-header time {
-  color: var(--text-muted);
-}
-/* The small avatar inside the header stands in for the big one where the column is narrow. */
-.comment-header-avatar {
-  display: none;
-}
-.comment-header-actions {
-  display: inline-flex;
-  gap: 2px;
-  margin-left: auto;
-}
-.comment-body {
-  padding: 16px;
-}
-.comment-body > .error {
-  margin-bottom: 16px;
-}
-.comment-body > .form-actions {
-  margin-top: 16px;
-}
-.comment-box > .error {
-  margin: 16px 16px 0;
 }
 .comment p {
   font: var(--font-body);
 }
-/* The line that joins the comments of a discussion. */
-.comment-timeline {
-  position: relative;
+.comment .form-actions {
+  justify-content: flex-start;
 }
-.comment-timeline::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 72px;
-  width: 2px;
-  background: var(--border-subtle);
+.comment .form-actions:has(> .btn-ghost) {
+  gap: 0;
+  margin: 4px 0 0 -8px;
 }
-.comment-timeline > .comment:last-child {
-  margin-bottom: 0;
+.comment .form-actions .btn-ghost {
+  min-height: var(--control-height-compact);
+  padding: 0 8px;
+  font: 500 12px/16px var(--font-sans);
+  color: var(--text-muted);
 }
-/* The composer closes the discussion under a heavier rule. */
-.comment-composer {
-  margin-top: 16px;
-}
-.comment-timeline + .comment-composer {
-  padding-top: 16px;
-  border-top: 2px solid var(--border);
-}
-.comment-composer .form-actions {
-  margin-top: 8px;
+.comment .form-actions .btn-ghost:hover:not(:disabled) {
+  color: var(--accent);
 }
 .admin-grid {
   display: grid;
@@ -2423,8 +2254,8 @@ fieldset.is-read-only:disabled {
   gap: 24px;
   align-items: start;
 }
-/* Section panel: the static container of settings, administration and access pages.
-   A Primer Box: a hairline and a 6 px radius, no shadow. */
+/* Section panel: the static container of settings, administration and access pages:
+   a white tile with a soft lavender edge. */
 .settings-card,
 .workspace-card,
 .access-panel {
@@ -2432,8 +2263,8 @@ fieldset.is-read-only:disabled {
   background: var(--surface-panel);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 16px;
-  margin-bottom: 24px;
+  padding: 20px;
+  margin-bottom: 22px;
 }
 :is(.settings-card, .workspace-card, .access-panel) h2 {
   display: flex;
@@ -2529,53 +2360,87 @@ fieldset.is-read-only:disabled {
 .recovery-note a:hover {
   text-decoration: underline;
 }
-/* Sign-in and first-run setup: GitHub's sign-in, a muted page with the logo over a bordered box. */
+/* Sign-in and first-run setup: a lavender story panel beside the form. */
 .auth-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100dvh;
+}
+.auth-story {
+  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  min-height: 100dvh;
-  padding: 40px 16px;
-  background: var(--surface-subtle);
+  justify-content: space-between;
+  padding: 50px 60px;
+  overflow: hidden;
+  background: var(--story-surface);
+  border-right: 1px solid var(--border);
+}
+.eyebrow {
+  display: block;
+  margin-bottom: 12px;
+  font: 650 10px/16px var(--font-sans);
+  letter-spacing: 1.65px;
+  color: var(--text-muted);
+}
+.auth-story h1 {
+  font: 650 clamp(32px, 3.5vw, 54px)/1.15 var(--font-sans);
+  letter-spacing: -2px;
+  color: var(--story-ink);
+}
+.auth-story p {
+  max-width: 380px;
+  margin-top: 25px;
+  font: var(--font-body);
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+.auth-story small {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.story-motif {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 36px 0 12px;
+}
+.auth-main {
+  display: grid;
+  place-items: center;
+  padding: 45px 30px;
+  background: var(--surface-panel);
 }
 .auth-card {
   width: 100%;
-  max-width: 340px;
-  padding: 24px 16px 16px;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  background: var(--surface-panel);
-  box-shadow: none;
+  max-width: 365px;
 }
-/* In dark, GitHub sets the box a step above the page instead of below it. */
-:root[data-theme="dark"] .auth-layout {
-  background: var(--surface-page);
+.auth-card h2 {
+  font: 650 25px/32px var(--font-sans);
+  letter-spacing: -0.8px;
+  margin-bottom: 10px;
 }
-:root[data-theme="dark"] .auth-card {
-  background: var(--surface-subtle);
-}
-.auth-brand {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 24px;
-}
-.auth-card h1 {
-  font: 300 24px/32px var(--font-sans);
-  text-align: center;
-}
-.auth-lead {
-  margin-top: 4px;
+.auth-card > p {
   font: var(--font-body);
+  font-size: 13px;
+}
+.auth-icon {
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 43px;
+  margin-bottom: 23px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-subtle);
   color: var(--text-muted);
-  text-align: center;
 }
 .auth-card .form-stack {
-  margin-top: 16px;
+  margin-top: 24px;
 }
 .auth-card .form-stack > .btn {
   align-self: stretch;
+  min-height: 38px;
   margin-top: 4px;
 }
 .auth-card .form-stack > small {
@@ -2584,9 +2449,9 @@ fieldset.is-read-only:disabled {
 .divider {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin: 24px 0 16px;
-  font: var(--font-body-small);
+  gap: 15px;
+  margin: 24px 0;
+  font: 400 10px/16px var(--font-sans);
   color: var(--text-muted);
 }
 .divider:before,
@@ -2596,16 +2461,19 @@ fieldset.is-read-only:disabled {
   background: var(--border);
   flex: 1;
 }
-.auth-footer {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
 .auth-footnote {
-  font: var(--font-body-small);
-  color: var(--text-muted);
+  margin-top: 27px;
   text-align: center;
+  font: 400 10px/16px var(--font-sans) !important;
+  color: var(--text-muted);
+}
+.mobile-brand {
+  display: none;
+}
+@media (max-width: 1150px) {
+  .auth-story {
+    padding: 40px;
+  }
 }
 /* Keep reopening navigation reachable without adding a full-width app bar. */
 .menu-button {
@@ -2940,21 +2808,19 @@ fieldset.is-read-only:disabled {
   .board-card-toolbar .board-card-handle {
     display: none;
   }
-  .board-card-lead .board-card-select {
+  /* Phones show the select box only while selecting; the key then starts the row. */
+  .board-card-lead {
     display: none;
+  }
+  .board.has-selection .board-card-lead,
+  .board.is-mobile-selecting .board-card-lead {
+    display: inline-flex;
   }
   .board.has-selection .board-card-lead .board-card-select,
   .board.is-mobile-selecting .board-card-lead .board-card-select {
     display: inline-block;
     opacity: 1;
     pointer-events: auto;
-  }
-  .board-card-lead .issue-state-icon {
-    opacity: 1;
-  }
-  .board.has-selection .board-card-lead:has(.board-card-select:not(:disabled)) .issue-state-icon,
-  .board.is-mobile-selecting .board-card-lead:has(.board-card-select:not(:disabled)) .issue-state-icon {
-    opacity: 0;
   }
   .board-lane-indicator .board-lane-select {
     display: none;
@@ -2995,18 +2861,23 @@ fieldset.is-read-only:disabled {
   .comments {
     margin-top: 28px;
   }
-  /* On a phone the sign-in box is the page. */
+  /* On a phone the story panel gives way to the form. */
   .auth-layout {
-    justify-content: flex-start;
-    padding: 48px 16px 24px;
-    background: var(--surface-page);
+    grid-template-columns: 1fr;
   }
-  .auth-card {
-    padding: 0 8px;
-    border: 0;
+  .auth-story {
+    display: none;
   }
-  :root[data-theme="dark"] .auth-card {
-    background: transparent;
+  .auth-main {
+    place-items: start center;
+    padding: 35px 24px;
+  }
+  .mobile-brand {
+    display: flex;
+    margin-bottom: 40px;
+  }
+  .auth-icon {
+    display: none;
   }
   .dialog-content {
     padding: 0 16px 16px;
@@ -3127,17 +2998,18 @@ fieldset.is-read-only:disabled {
 .board-card.is-bulk-selected {
   --text-muted: var(--text-secondary);
 }
+/* The issue open in the side panel: a lavender tint with a violet bar at its left edge. */
 .issue-row.is-selected {
   background: var(--surface-selected);
-  box-shadow: inset 2px 0 0 var(--accent-emphasis-border);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 .issue-row.is-selected:hover {
   background: var(--surface-selected-hover);
 }
 .board-card.is-selected {
-  background: var(--surface-card);
-  border-color: var(--accent-emphasis-border);
-  box-shadow: 0 0 0 1px var(--accent-emphasis-border), var(--elevation-raised);
+  background: var(--surface-selected);
+  border-color: var(--border-strong);
+  box-shadow: inset 3px 0 0 var(--accent), var(--elevation-raised);
 }
 .issue-detail-sidebar {
   position: relative;
@@ -3194,18 +3066,16 @@ fieldset.is-read-only:disabled {
   content: "";
   position: absolute;
   left: 2px;
-  top: calc(50% - 18px);
-  height: 36px;
+  top: calc(50% - 20px);
+  height: 40px;
   width: 4px;
   border-radius: var(--radius-full);
   background: var(--border-strong);
-  opacity: 0;
-  transition: opacity 140ms ease;
 }
 .issue-sidebar-resizer:hover::after,
 .issue-sidebar-resizer:focus-visible::after,
 .is-resizing .issue-sidebar-resizer::after {
-  background: var(--accent);
+  background: var(--focus-ring);
 }
 .issue-sidebar-resizer:hover::before,
 .issue-sidebar-resizer:focus-visible::before,

@@ -3,7 +3,7 @@
   "theme": "mint",
   "name": "Threadline",
   "description": "A thoughtful home for your team's work. Learn to use, administer, and self-host Threadline.",
-  "colors": { "primary": "#0C66E4", "light": "#579DFF", "dark": "#0055CC" },
+  "colors": { "primary": "#7050D9", "light": "#A796FA", "dark": "#5838B4" },
   "logo": { "light": "/logo/light.svg", "dark": "/logo/dark.svg" },
   "favicon": "/favicon.svg",
   "appearance": { "default": "system" },

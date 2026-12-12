@@ -34,8 +34,7 @@
   font: 500 12px/18px var(--font-sans);
 }
 
-/* External links are neutral outlined chips, like tags. Tone is carried by the icon and by
- * quiet status text, never by a coloured box. */
+/* External links are small chips outlined in their tone: a pull request, a session, a tool's link. */
 .external-links {
   display: flex;
   flex-direction: column;
@@ -50,19 +49,22 @@
   min-width: 0;
   max-width: 100%;
   padding: 4px 8px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: 5px;
   font: var(--font-body-small);
   background: transparent;
-  color: var(--text-primary);
+  color: var(--text-secondary);
   text-decoration: none;
-  transition: background-color 80ms ease, color 80ms ease;
+  transition: background-color 0.15s, color 0.15s;
 }
 .external-link:hover {
-  background: var(--surface-hover);
-  color: var(--text-primary);
+  background: color-mix(in srgb, currentColor 8%, transparent);
   text-decoration: none;
 }
+.external-link.tone-info { color: var(--status-info); }
+.external-link.tone-success { color: var(--status-success); }
+.external-link.tone-warning { color: var(--status-warning); }
+.external-link.tone-danger { color: var(--status-danger); }
 
 /* Tones colour only the indicators: icons and status labels. */
 .external-link.tone-neutral > svg,
@@ -76,7 +78,7 @@
 .external-link.tone-danger > svg,
 .r5d-activity.tone-danger .r5d-activity-link > svg { color: var(--status-danger-dot); }
 
-/* Status in a menu row is a lozenge. */
+/* Status in a menu row is a small tinted pill. */
 .r5d-session-status.tone-neutral, .pull-request-menu-status.tone-neutral { color: var(--status-neutral); background: var(--status-neutral-surface); }
 .r5d-session-status.tone-info, .pull-request-menu-status.tone-info { color: var(--status-info); background: var(--status-info-surface); }
 .r5d-session-status.tone-success, .pull-request-menu-status.tone-success { color: var(--status-success); background: var(--status-success-surface); }
@@ -95,7 +97,7 @@
   height: 20px;
   padding: 0 7px;
   gap: 4px;
-  border-radius: var(--radius-full);
+  border-radius: 5px;
 }
 /* Badge links stay siblings of the card link, with the same content inset. */
 .board-card > .external-links { position: relative; z-index: 1; margin: 8px 12px 0; }
@@ -115,7 +117,7 @@
   transition: background-color 80ms ease;
 }
 .external-links-compact .r5d-activity {
-  border-radius: var(--radius-full);
+  border-radius: 5px;
 }
 .r5d-activity .external-link {
   flex: 1;
@@ -171,7 +173,7 @@
   background: transparent;
   border: 0;
   border-left: 1px solid var(--border);
-  border-radius: 0 var(--radius-full) var(--radius-full) 0;
+  border-radius: 0 5px 5px 0;
   font: var(--font-body-small);
   font-variant-numeric: tabular-nums;
   cursor: pointer;

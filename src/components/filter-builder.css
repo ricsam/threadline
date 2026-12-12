@@ -39,17 +39,17 @@
 .table-filters .filter-builder {
   width: 100%;
 }
-/* A filter: Primer's Token, a pill with a round remove button. */
+/* A filter: a lavender box; the remove button is its right end. */
 .filter-chip {
   display: inline-flex;
-  align-items: center;
+  align-items: stretch;
   max-width: 100%;
   min-width: 0;
-  height: var(--control-height-xsmall);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-full);
-  background: var(--fill-neutral);
-  color: var(--text-primary);
+  height: var(--control-height-compact);
+  border: 1px solid var(--filter-chip-border);
+  border-radius: 6px;
+  background: var(--filter-chip-bg);
+  color: var(--filter-chip-fg);
 }
 .filter-chip button {
   border: 0;
@@ -59,45 +59,35 @@
 }
 .filter-chip-edit {
   min-width: 0;
-  padding: 0 4px 0 8px;
+  padding: 0 8px 0 9px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   max-width: 300px;
-  height: 100%;
   text-align: left;
-  font: 500 12px/22px var(--font-sans);
-  border-radius: var(--radius-full) 0 0 var(--radius-full);
-  padding-left: 10px;
+  font: 500 12px/26px var(--font-sans);
+  border-radius: 5px 0 0 5px;
 }
 .filter-chip-remove {
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 16px;
-  height: 16px;
-  margin: 0 4px 0 2px;
+  width: 26px;
   padding: 0;
-  color: var(--text-muted);
-  border-radius: 50%;
+  border-radius: 0 5px 5px 0;
 }
-.filter-chip-edit:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-.filter-chip-remove:hover {
-  background: var(--fill-neutral-hover);
-  color: var(--text-primary);
+.filter-chip button:hover:not(:disabled) {
+  background: var(--filter-chip-hover);
 }
 .filter-chip button:disabled {
   opacity: 0.5;
   cursor: default;
 }
-/* Tag chips mirror highlighted tags: included in the accent colour, excluded in the danger colour. */
+/* Tag chips mirror highlighted tags: included in violet, excluded in red. */
 .filter-chip.filter-chip-include {
   background: var(--accent-surface);
-  border-color: var(--accent-border);
+  border-color: var(--accent);
   color: var(--accent);
 }
 .filter-chip.filter-chip-exclude {
@@ -105,13 +95,9 @@
   border-color: var(--status-danger-border);
   color: var(--status-danger);
 }
-.filter-chip.filter-chip-include .filter-chip-remove,
-.filter-chip.filter-chip-exclude .filter-chip-remove {
-  color: inherit;
-}
-.filter-chip.filter-chip-include .filter-chip-remove:hover,
-.filter-chip.filter-chip-exclude .filter-chip-remove:hover {
-  background: color-mix(in srgb, currentColor 14%, transparent);
+.filter-chip.filter-chip-include button:hover:not(:disabled),
+.filter-chip.filter-chip-exclude button:hover:not(:disabled) {
+  background: color-mix(in srgb, currentColor 12%, transparent);
 }
 .filter-join {
   color: var(--text-muted);
@@ -128,7 +114,7 @@
 }
 .filter-add.btn,
 .filter-clear.btn {
-  color: var(--control-fg);
+  color: var(--text-secondary);
 }
 .filter-add.btn:hover:not(:disabled),
 .filter-clear.btn:hover:not(:disabled) {
@@ -165,9 +151,7 @@
   max-width: calc(100vw - 84px);
 }
 .sheet-body .filter-chip-remove {
-  width: 24px;
-  height: 24px;
-  margin-right: 4px;
+  width: 32px;
 }
 .sheet-body .filter-add.btn,
 .sheet-body .filter-clear.btn,
@@ -209,35 +193,35 @@
 .filter-conjunction {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   border-left: 1px solid var(--border);
-  padding-left: 8px;
+  padding-left: 10px;
   color: var(--text-muted);
-  font: var(--font-heading-xxsmall);
+  font: 600 10px/16px var(--font-sans);
 }
 .filter-conjunction .filter-mode-active {
-  color: var(--text-primary);
+  color: var(--filter-chip-fg);
 }
 .filter-conjunction-switch {
   display: flex;
   align-items: center;
-  width: 28px;
-  height: 16px;
-  padding: 2px;
-  border: 0;
-  border-radius: var(--radius-full);
-  background: var(--border-strong);
+  width: 34px;
+  height: 20px;
+  padding: 3px;
+  border: 1px solid var(--filter-chip-border);
+  border-radius: 20px;
+  background: var(--filter-chip-hover);
   cursor: pointer;
 }
 .filter-conjunction-switch > span {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: var(--surface-page);
+  background: var(--accent);
   transition: transform 0.15s ease;
 }
 .filter-conjunction-switch[aria-checked="true"] > span {
-  transform: translateX(12px);
+  transform: translateX(14px);
 }
 .filter-conjunction-switch:disabled {
   opacity: 0.5;
@@ -253,7 +237,7 @@
   max-height: var(--radix-popover-content-available-height);
   overflow: auto;
   padding: 16px;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--surface-overlay);
   color: var(--text-primary);
   box-shadow: var(--elevation-overlay);
@@ -318,7 +302,7 @@
 }
 .filter-value-options label:hover,
 .filter-value-options .filter-value-first {
-  background: var(--surface-hover);
+  background: var(--accent-surface);
 }
 .filter-value-options kbd {
   margin-left: auto;

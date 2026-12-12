@@ -19,8 +19,7 @@ import { BoardLaneMenu } from "./board-lane-menu";
 import { DeadlineBadge } from "./deadline-badge";
 import { IssueVote } from "./issue-vote";
 import { effectiveDeadlineAt } from "../lib/deadline-time";
-import { closeReasonLabels } from "../lib/issue-close-reasons";
-import { IssueStateIcon, issueStateKind } from "./issue-state-icon";
+import { ClosedTag } from "./lifecycle";
 import { FilterTag } from "./filter-tag";
 import { tagClickMode, type TagFilterControls, type TagFilterMode } from "../lib/tag-filters";
 import { Button } from "./ui/primitives";
@@ -104,13 +103,6 @@ export interface BoardViewProps {
 
 const NO_DEPENDENCY_EDGES: readonly BoardDependencyEdge[] = [];
 const NO_TAG_FILTERS: ReadonlyMap<string, TagFilterMode> = new Map();
-
-/** The card's state in words, for its state icon. */
-function stateLabel(issue: Issue): string {
-  if (issue.state === "draft") return "Draft";
-  if (issue.state === "open") return "Open";
-  return `Closed as ${closeReasonLabels[issue.closeReason ?? "completed"].toLowerCase()}`;
-}
 
 // Lane drags carry their own type so columns can tell them apart from card drags.
 const LANE_DRAG_TYPE = "application/x-threadline-lane";
@@ -233,11 +225,10 @@ const BoardCardItem = memo(function BoardCardItem({
         if (!(event.target as Element).closest(".board-card-handle")) event.preventDefault();
       }}
     >
-      {/* Top row: the issue's state and key on the left, the card's actions on the right.
-          The state icon gives way to the select box on hover, so nothing moves. */}
+      {/* Top row: the select box and the key on the left, the card's actions on the right.
+          The select box keeps its place while it is hidden, so nothing moves. */}
       <div className="board-card-toolbar">
         <span className="board-card-lead">
-          <IssueStateIcon kind={issueStateKind(i.state, i.closeReason)} label={stateLabel(i)} />
           <input type="checkbox" className="board-card-select" aria-label={`Select issue !${i.number}`} checked={checked} disabled={saving || !selectable}
             onClick={(event) => {
               if (event.shiftKey) handlersRef.current.selectBoardIssue(i.id, !checked, true);
@@ -280,6 +271,7 @@ const BoardCardItem = memo(function BoardCardItem({
         <strong>{i.title}</strong>
         <div className="issue-meta">
           {cardContext?.(i)}
+          {i.state === "closed" && <ClosedTag closeReason={i.closeReason} />}
           {deadlineAt && <DeadlineBadge at={deadlineAt} />}
           {/* Cards show three tags, plus any filtered tag so a match is always visible. */}
           {i.labels.filter((label, index) => index < 3 || tagModes.has(label)).map((label) => (

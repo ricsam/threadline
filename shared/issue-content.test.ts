@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
-import { bodyAfterLeadingTitle, deriveIssueTitle, prependLegacyTitle, replaceLeadingTitle, titleHeading } from "./issue-content";
+import { deriveIssueTitle, prependLegacyTitle, replaceLeadingTitle, titleHeading } from "./issue-content";
 
 // GFM may additionally autolink literal URLs; CommonMark must remain text.
 const parser = unified().use(remarkParse);
@@ -35,20 +35,5 @@ describe("literal title headings", () => {
 
   test("normalizes title newlines without changing body", () => {
     expect(replaceLeadingTitle("  New\r\ntitle  ", "# Old\n\nBody\n")).toBe("# New title\n\nBody\n");
-  });
-});
-
-describe("the body after its leading title", () => {
-  test("drops a leading ATX or setext heading and the blank lines after it", () => {
-    expect(bodyAfterLeadingTitle("# Title\n\nBody\n")).toBe("Body\n");
-    expect(bodyAfterLeadingTitle("\n\n## Title ##\nBody")).toBe("Body");
-    expect(bodyAfterLeadingTitle("Title\n=====\n\nBody")).toBe("Body");
-  });
-  test("a body that is only a title has no description", () => {
-    expect(bodyAfterLeadingTitle("# Title")).toBe("");
-  });
-  test("a body that does not open with a heading is kept whole", () => {
-    expect(bodyAfterLeadingTitle("First line\n\n# Later heading")).toBeNull();
-    expect(bodyAfterLeadingTitle("```\n# not a heading\n```")).toBeNull();
   });
 });

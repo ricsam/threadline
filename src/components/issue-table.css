@@ -20,10 +20,9 @@
 .issue-column-heading { display: flex; align-items: center; gap: 4px; }
 .issue-column-heading .column-sort { flex: 0 0 auto; }
 .issue-table .state-badge { white-space: nowrap; }
-/* The title cell leads with the issue's state icon, as GitHub lists issues. */
 .issue-table .issue-link { gap: 8px; }
 .issue-table .issue-number {
-  font: var(--font-body);
+  font: var(--font-body-small);
   font-variant-numeric: tabular-nums;
   color: var(--text-muted);
 }
@@ -64,7 +63,7 @@
 .issue-person { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-width: 0; vertical-align: middle; }
 .issue-person > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .issue-row .avatar-stack { --avatar-ring: var(--surface-panel); vertical-align: middle; }
-.issue-row:hover .avatar-stack { --avatar-ring: var(--surface-subtle); }
+.issue-row:hover .avatar-stack { --avatar-ring: var(--surface-row-hover); }
 .issue-row.is-selected .avatar-stack, .issue-row.is-bulk-selected .avatar-stack { --avatar-ring: var(--surface-selected); }
 .issue-row.is-selected:hover .avatar-stack, .issue-row.is-bulk-selected:hover .avatar-stack { --avatar-ring: var(--surface-selected-hover); }
 .issue-table .lane-column { width: 156px; }
@@ -74,7 +73,7 @@
 .issue-project a { position: relative; z-index: 2; color: var(--text-muted); }
 .issue-project a:hover { color: var(--accent); text-decoration: underline; }
 
-/* Mobile Linear-style list cards: hidden on desktop, replaces horizontal table on <= 767px */
+/* Phone list cards: hidden on desktop, they replace the table at 767 px and below. */
 .issue-mobile-list {
   display: none;
 }

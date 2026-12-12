@@ -1,4 +1,4 @@
-// Threadline brand marks and lockups.
+// Threadline brand marks, lockups and thread motif.
 // Geometry and outlined wordmark come from brand/src/logo.mjs and brand/src/wordmark.json
 // (duplicated here so the app builds without brand/, which is excluded from Docker builds).
 
@@ -78,5 +78,32 @@ export function ThreadlineLogo({ height = 26, className }: { height?: number; cl
       </svg>
       <span className="sr-only">Threadline</span>
     </span>
+  );
+}
+
+/**
+ * Sign-in thread motif: straight runs, quarter-circle turns, round caps, solid knots for settled
+ * threads and a dotted run with an open knot for planned work.
+ */
+export function ThreadlineStoryMotif({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 280 96"
+      width={280}
+      height={96}
+      fill="none"
+      className={className}
+      aria-hidden="true"
+    >
+      <g stroke="var(--accent)" strokeWidth={4} strokeLinecap="round">
+        <path d="M6 14H172" />
+        <path d="M42 14V36A14 14 0 0 0 56 50H154" />
+        <path d="M42 36V68A14 14 0 0 0 56 82H112" />
+        <path d="M188 14H240" strokeDasharray="0.1 11" strokeOpacity={0.42} />
+      </g>
+      <circle cx={158} cy={50} r={6} fill="var(--accent)" />
+      <circle cx={116} cy={82} r={6} fill="var(--accent)" />
+      <circle cx={254} cy={14} r={6} stroke="var(--accent)" strokeWidth={3.5} strokeOpacity={0.42} />
+    </svg>
   );
 }

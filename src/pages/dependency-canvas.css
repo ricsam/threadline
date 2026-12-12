@@ -53,7 +53,7 @@
 .canvas-surface .react-flow__edge.is-editable:hover .react-flow__edge-path { stroke-width: 2; }
 .canvas-surface .react-flow__edge.is-active .react-flow__edge-path,
 .canvas-surface .react-flow__edge.is-editable:focus-visible .react-flow__edge-path { stroke: var(--accent); stroke-width: 3; }
-.canvas-edge-actions { position: absolute; z-index: 10; pointer-events: all; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; width: max-content; padding: 4px 8px; border-radius: var(--radius-xl); background: var(--surface-overlay); box-shadow: var(--elevation-overlay); font: var(--font-body-small); color: var(--text-primary); }
+.canvas-edge-actions { position: absolute; z-index: 10; pointer-events: all; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; width: max-content; padding: 4px 8px; border-radius: var(--radius-lg); background: var(--surface-overlay); box-shadow: var(--elevation-overlay); font: var(--font-body-small); color: var(--text-primary); }
 /* Use the public React Flow variables, not its independent OS-theme defaults. */
 .canvas-surface .react-flow {
   --xy-background-color: var(--surface-inset);

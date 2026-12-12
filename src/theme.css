@@ -1,32 +1,32 @@
 /* Threadline design tokens.
  *
- * Both themes take their values from GitHub's Primer design system
- * (@primer/primitives, functional tokens): Primer light and Primer dark ("dark
- * default"). Each role below names the Primer token it comes from where there is one.
- * The theme bootstrap (public/theme.js) resolves System/Light/Dark to data-theme
- * before paint. docs/development/design-system.md describes the role of every token.
+ * Threadline's own look: violet for action and the brand, neutrals with a lavender tint, soft
+ * borders and gentle shadows, and a purple-black dark theme. These are the values the interface
+ * had before the Linear/shadcn redesign (legacy PR #139), gathered into named roles.
+ * The theme bootstrap (public/theme.js) resolves System/Light/Dark to data-theme before paint.
+ * docs/development/design-system.md describes the role of every token.
  */
 :root {
   color-scheme: light;
 
-  /* Typography: GitHub's system stacks */
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  /* Typography: Inter where it is installed, otherwise the system's own face. Nothing is downloaded. */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-  --font-title-large: 400 32px/40px var(--font-sans);
-  --font-heading-large: 600 20px/28px var(--font-sans);
+  --font-title-large: 650 26px/34px var(--font-sans);
+  --font-heading-large: 650 20px/28px var(--font-sans);
   --font-heading-medium: 600 16px/24px var(--font-sans);
-  --font-heading-small: 600 16px/24px var(--font-sans);
-  --font-heading-xsmall: 600 14px/20px var(--font-sans);
-  --font-heading-xxsmall: 600 12px/18px var(--font-sans);
+  --font-heading-small: 600 15px/22px var(--font-sans);
+  --font-heading-xsmall: 600 13px/20px var(--font-sans);
+  --font-heading-xxsmall: 600 11px/16px var(--font-sans);
   --font-body: 400 14px/20px var(--font-sans);
   --font-body-small: 400 12px/18px var(--font-sans);
-  --font-ui: 500 14px/20px var(--font-sans);
+  --font-ui: 550 13px/20px var(--font-sans);
 
-  /* Shape (Primer borderRadius small, medium, large, full) */
-  --radius-xs: 3px;
-  --radius-sm: 6px;
-  --radius-md: 6px;
-  --radius-lg: 6px;
+  /* Shape */
+  --radius-xs: 4px;
+  --radius-sm: 7px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
   --radius-xl: 12px;
   --radius-full: 999px;
   --control-height: 32px;
@@ -34,321 +34,370 @@
   --control-height-xsmall: 24px;
 
   /* Surfaces */
-  --surface-page: #ffffff;            /* bgColor-default */
-  --surface-sidebar: #ffffff;         /* bgColor-default */
-  --surface-subtle: #f6f8fa;          /* bgColor-muted: code, box headers, quiet panels */
-  --surface-inset: #f6f8fa;           /* bgColor-inset: board lanes, the canvas */
-  --surface-panel: #ffffff;           /* bgColor-default: static boxes */
-  --surface-card: #ffffff;            /* card-bgColor: board, project and view cards */
-  --surface-card-hover: #f6f8fa;
-  --surface-overlay: #ffffff;         /* overlay-bgColor */
-  --surface-input: #ffffff;           /* bgColor-default */
-  --surface-hover: #818b981a;         /* control-transparent-bgColor-hover */
-  --surface-active: #818b9826;        /* control-transparent-bgColor-active */
-  --surface-current: #818b9826;       /* control-transparent-bgColor-selected: the current nav item */
-  --surface-selected: #ddf4ff;        /* bgColor-accent-muted: a selected row or card */
-  --surface-selected-hover: #caecff;
+  --surface-page: #fcfcfd;
+  --surface-sidebar: #f6f5f9;
+  --surface-subtle: #f6f5f9;          /* quiet panels, box headers, code, the board summary */
+  --surface-inset: #f5f2f8;           /* board lanes and the canvas: the wells that hold cards */
+  --surface-panel: #ffffff;           /* static boxes */
+  --surface-card: #ffffff;            /* board, project and view cards */
+  --surface-card-hover: #fdfcff;
+  --surface-row-hover: #fcfaff;       /* a table row under the pointer */
+  --surface-table-header: #faf8fd;
+  --surface-overlay: #ffffff;         /* menus, popovers, dialogs */
+  --surface-input: #ffffff;
+  --surface-hover: #eeebf4;           /* rows, menu items and quiet buttons under the pointer */
+  --surface-active: #e7e2f0;
+  --surface-current: #eae4f8;         /* the current navigation item */
+  --surface-selected: #f4efff;        /* a selected row or card */
+  --surface-selected-hover: #ece5fd;
 
-  /* Neutral fills; alpha, so they sit on any surface */
-  --fill-neutral: #818b981f;          /* bgColor-neutral-muted: counters, chips, quiet buttons on hover */
-  --fill-neutral-hover: #818b982e;
-  --fill-neutral-pressed: #818b983d;
-  --fill-disabled: #eff2f5;           /* bgColor-disabled */
-  --segment-track: #e6eaef;           /* controlTrack-bgColor-rest */
-  --segment-selected-bg: #ffffff;     /* controlKnob-bgColor-rest */
-  --segment-selected-border: #d1d9e0; /* controlKnob-borderColor-rest */
-  --segment-selected-shadow: 0 1px 0 0 #1f23280a;
+  /* Lavender fills; alpha, so they sit on any surface */
+  --fill-neutral: #6450961a;          /* counters, filter chips, inline code */
+  --fill-neutral-hover: #6450962b;
+  --fill-neutral-pressed: #6450963b;
+  --fill-disabled: #f1eff5;
+  --segment-track: #f5f2f9;           /* the List/Board switch and other segmented controls */
+  --segment-border: #e5deee;
+  --segment-selected-bg: #ffffff;
+  --segment-selected-shadow: 0 1px 3px #32164315;
   --card-title-weight: 500;
+  --tag-bg: #f3eff8;                  /* tags: small lavender chips */
+  --tag-border: #ece5f4;
+  --tag-fg: #76608f;
+  --tag-hover-bg: #e9e1f6;
+  --tag-hover-border: #d2c3ea;
+  --story-surface: #f1edf8;           /* the sign-in page's story panel */
+  --story-ink: #4c395e;
+  /* Prose and the editor */
+  --prose-link: #7c3aed;
+  --prose-quote-border: #c4b5fd;
+  --prose-code-bg: #f1f1f4;
+  --prose-pre-bg: #f4f4f6;
+  --prose-rule: #e4e4e7;              /* tables, rules and the editor's frame */
+  --prose-table-header: #fafafa;
+  --chip-bg: #ede9fe;                 /* mentions, hashtags and issue references */
+  --chip-fg: #6d28d9;
+  --editor-bar-bg: #fafafb;
+  --editor-rule: #f0f0f3;
+  --filter-chip-bg: #f2edfc;          /* a filter in the filter bar */
+  --filter-chip-border: #ddd5ed;
+  --filter-chip-fg: #594387;
+  --filter-chip-hover: #e8def9;
 
-  /* Controls: default buttons and other bordered controls */
-  --control-bg: #f6f8fa;              /* control-bgColor-rest */
-  --control-bg-hover: #eff2f5;        /* control-bgColor-hover */
-  --control-bg-active: #e6eaef;       /* control-bgColor-active */
-  --control-border: #d1d9e0;          /* control-borderColor-rest */
-  --control-fg: #25292e;              /* control-fgColor-rest */
-  --control-icon: #59636e;            /* control-iconColor-rest */
-  --control-shadow: 0 1px 0 0 #1f23280a; /* button-default-shadow-resting */
-  --input-shadow: inset 0 1px 0 0 #1f23280a; /* shadow-inset */
+  /* Controls: secondary buttons and other bordered controls */
+  --control-bg: #ffffff;
+  --control-bg-hover: #f6f5fa;
+  --control-bg-active: #eeebf4;
+  --control-border: #dedde5;
+  --control-fg: #494454;
+  --control-icon: #787383;
+  --control-shadow: 0 1px 2px #241b3510;
+  --input-shadow: 0 0 0 0 transparent;
 
-  /* Primary button: the brand blue (the owner kept blue over GitHub's green), with Primer's translucent edge */
-  --button-primary-bg: #0c66e4;
-  --button-primary-bg-hover: #0055cc;
-  --button-primary-bg-active: #09326c;
-  --button-primary-bg-disabled: #85b2f1;
-  --button-primary-border: #1f232826; /* borderColor-translucent */
+  /* Primary button: Thread Violet */
+  --button-primary-bg: #7050d9;
+  --button-primary-bg-hover: #6040c5;
+  --button-primary-bg-active: #5838b4;
+  --button-primary-border: #6947d0;
   --button-primary-fg: #ffffff;
-  --button-primary-fg-disabled: #ffffffcc;
+  --button-primary-shadow: 0 1px 2px #3223691a;
 
   /* Ink */
-  --text-primary: #1f2328;            /* fgColor-default */
-  --text-prose: #1f2328;
-  --text-secondary: #59636e;          /* fgColor-muted */
-  --text-muted: #59636e;              /* fgColor-muted */
-  --text-disabled: #818b98;           /* fgColor-disabled */
-  --text-selected: #1f2328;           /* a selected item is default ink, set in 600 */
+  --text-primary: #282735;
+  --text-prose: #3f3f46;
+  --text-secondary: #625970;
+  --text-muted: #6e677d;
+  --text-disabled: #a09aa9;
+  --text-selected: #6447c4;           /* the current navigation item and segment */
 
   /* Borders */
-  --border: #d1d9e0;                  /* borderColor-default */
-  --border-subtle: #d1d9e0b3;         /* borderColor-muted */
-  --border-strong: #818b98;           /* borderColor-emphasis: checkboxes */
-  --border-input: #818b98;            /* borderColor-emphasis: text fields keep a 3:1 boundary */
+  --border: #e6e2ed;
+  --border-subtle: #eee8f4;           /* rules inside a box or a menu */
+  --border-strong: #cbbce7;           /* a card or tile under the pointer */
+  --border-input: #958aa6;            /* text fields, checkboxes and radios keep a 3:1 boundary */
 
-  /* Brand and accent. The logo keeps its own colours (brand/README.md): Blue, the logo's ink #172B4D,
-     and on dark Blue 400 #579DFF with #F7F8F8. */
-  --brand-mark: #0c66e4;
-  --brand-line: #0c66e4;
-  --brand-wordmark: #172b4d;
-  --brand-knot: #cce0ff;
-  --accent: #0969da;                  /* fgColor-accent: links */
-  --accent-hover: #0550ae;
-  --accent-solid: #0969da;            /* bgColor-accent-emphasis: checked boxes, the unread count */
-  --accent-solid-hover: #0860ca;      /* control-checked-bgColor-hover */
-  --accent-surface: #ddf4ff;          /* bgColor-accent-muted */
-  --accent-border: #54aeff66;         /* borderColor-accent-muted */
-  --accent-emphasis-border: #0969da;  /* borderColor-accent-emphasis */
-  --on-accent: #ffffff;               /* fgColor-onEmphasis */
-  --focus-ring: #0969da;              /* focus-outlineColor */
-  --selection-bg: #0969da33;          /* selection-bgColor */
-  --selection-fg: #1f2328;
-  --underline-nav-active: #fd8c73;    /* underlineNav-borderColor-active */
-  --nav-current-indicator: #0969da;   /* borderColor-accent-emphasis */
+  /* Brand: the logo keeps its own colours, as in brand/logo (Thread Violet, its ink, the knot) */
+  --brand-mark: #7050d9;
+  --brand-line: #7050d9;
+  --brand-wordmark: #09090b;
+  --brand-knot: #ddd5fe;
+  /* Accent */
+  --accent: #7050d9;                  /* links, issue references */
+  --accent-hover: #6040c5;
+  --accent-solid: #7050d9;            /* checked boxes, the unread count, an included tag filter */
+  --accent-solid-hover: #6040c5;
+  --accent-surface: #f1edfb;
+  --accent-border: #cbbce7;
+  --quiet-accent-bg: #f2edfc;         /* the sidebar's New issue button */
+  --quiet-accent-border: #ded5f0;
+  --quiet-accent-fg: #6a4fb0;
+  --accent-emphasis-border: #7050d9;  /* the edge of a selected card, a drop target */
+  --on-accent: #ffffff;
+  --focus-ring: #9478e0;
+  --focus-glow: #7957d51f;            /* the soft halo round a focused field */
+  --selection-bg: #7050d93d;
+  --selection-fg: #282735;
 
   /* Scrollbars */
-  --scrollbar-thumb: #818b9866;
-  --scrollbar-thumb-hover: #818b98a6;
+  --scrollbar-thumb: #cbbce7b3;
+  --scrollbar-thumb-hover: #a48be7;
 
   /* A search match inside text */
-  --highlight-bg: #fff8c5;            /* highlight-neutral-bgColor */
+  --highlight-bg: #fde8a8;
 
-  /* Semantic tones: text, icon or dot, subtle surface, subtle border */
-  --status-success: #1a7f37;          /* fgColor-success */
-  --status-success-dot: #1f883d;
-  --status-success-surface: #dafbe1;  /* bgColor-success-muted */
-  --status-success-emphasis: #1f883d; /* bgColor-open-emphasis */
+  /* Semantic tones: text, dot, subtle surface, edge */
+  --status-success: #2f7a5f;
+  --status-success-dot: #8dbfa7;
+  --status-success-surface: #e8f5ef;
+  --status-success-border: #cfe9dd;
 
-  --status-done: #8250df;             /* fgColor-done */
-  --status-done-dot: #8250df;
-  --status-done-surface: #fbefff;     /* bgColor-done-muted */
-  --status-done-border: #c297ff66;
-  --status-done-emphasis: #8250df;    /* bgColor-done-emphasis */
+  --status-done: #6447c4;             /* closed as completed, sub-issue progress */
+  --status-done-dot: #a48be7;
+  --status-done-surface: #f0ebfc;
+  --status-done-border: #dfd5f7;
 
-  --status-warning: #9a6700;          /* fgColor-attention */
-  --status-warning-dot: #bf8700;
-  --status-warning-surface: #fff8c5;  /* bgColor-attention-muted */
-  --status-warning-border: #d4a72c66;
+  --status-warning: #a45b0f;
+  --status-warning-dot: #d5b576;
+  --status-warning-surface: #fcf3e6;
+  --status-warning-border: #ecd3a8;
 
-  --status-severe-dot: #bc4c00;
-  --status-severe-surface: #fff1e5;
+  --status-severe-dot: #e0a27a;
 
-  --status-danger: #d1242f;           /* fgColor-danger */
-  --status-danger-dot: #cf222e;
-  --status-danger-surface: #ffebe9;   /* bgColor-danger-muted */
-  --status-danger-border: #ff818266;
+  --status-danger: #ab3548;
+  --status-danger-dot: #e3a3ad;
+  --status-danger-surface: #fff3f3;
+  --status-danger-border: #f0c5c8;
 
-  --status-info: #0969da;             /* fgColor-accent */
-  --status-info-dot: #0969da;
-  --status-info-surface: #ddf4ff;     /* bgColor-accent-muted */
-  --status-info-border: #54aeff66;
+  --status-info: #1756a9;
+  --status-info-dot: #93b4dd;
+  --status-info-surface: #eaf2ff;
+  --status-info-border: #c5d8f0;
 
-  --status-neutral: #59636e;          /* fgColor-neutral */
-  --status-neutral-dot: #818b98;
-  --status-neutral-surface: #818b981f;
-  --status-neutral-emphasis: #59636e; /* bgColor-neutral-emphasis */
+  --status-neutral: #59636e;
+  --status-neutral-dot: #b8adca;
+  --status-neutral-surface: #eff1f3;
+  --status-neutral-border: #d8dee4;
 
-  --danger-solid: #cf222e;            /* bgColor-danger-emphasis */
-  --danger-solid-hover: #a40e26;      /* button-danger-bgColor-active */
-  --button-danger-fg: #d1242f;        /* button-danger-fgColor-rest */
+  --status-draft: #5e596b;
+  --status-draft-surface: #f1eff5;
+  --status-draft-border: #ddd9e5;
+
+  --lane-todo-dot: #ab96d0;           /* lane dots by the lane's meaning */
+  --lane-progress-dot: #d5b576;
+  --lane-done-dot: #8dbfa7;
+
+  --danger-solid: #b42340;            /* the button that confirms what cannot be undone */
+  --danger-solid-hover: #9c1c35;
+  --danger-solid-border: #a11f39;
   --on-danger: #ffffff;
 
-  /* Accent pairs for avatars and project icons (Primer display colours: muted fill, text) */
-  --tone-blue-bg: #d1f0ff;
-  --tone-blue-fg: #005fcc;
-  --tone-blue-icon: #005fcc;
-  --tone-teal-bg: #c7f5ef;
-  --tone-teal-fg: #106e75;
-  --tone-teal-icon: #106e75;
-  --tone-green-bg: #caf7ca;
-  --tone-green-fg: #2b6e3f;
-  --tone-green-icon: #2b6e3f;
-  --tone-lime-bg: #ffec9e;
-  --tone-lime-fg: #805900;
-  --tone-lime-icon: #805900;
-  --tone-orange-bg: #ffe7d1;
-  --tone-orange-fg: #a24610;
-  --tone-orange-icon: #a24610;
-  --tone-magenta-bg: #ffe5f1;
-  --tone-magenta-fg: #b12f79;
-  --tone-magenta-icon: #b12f79;
-  --avatar-border: #1f232826;         /* avatar-borderColor */
+  /* Accent tones for avatars and project icons: soft pastel pairs, chosen by a stable hash */
+  --tone-violet-bg: #efebfa;
+  --tone-violet-fg: #6d55b8;
+  --tone-blue-bg: #e7f1f6;
+  --tone-blue-fg: #386a83;
+  --tone-green-bg: #e5f3ec;
+  --tone-green-fg: #2f7a5f;
+  --tone-amber-bg: #f8eee2;
+  --tone-amber-fg: #8a5a1f;
+  --tone-rose-bg: #f9e9ef;
+  --tone-rose-fg: #a3405f;
+  --tone-slate-bg: #eceef1;
+  --tone-slate-fg: #59636e;
 
   /* Elevation */
-  --elevation-raised: 0 1px 1px 0 #1f23280a, 0 1px 2px 0 #1f232808;   /* shadow-resting-small */
-  --elevation-overlay: 0 0 0 1px #d1d9e080, 0 6px 12px -3px #25292e0a, 0 6px 18px 0 #25292e1f; /* shadow-floating-small with overlay-borderColor */
-  --elevation-dialog: 0 0 0 1px #d1d9e080, 0 40px 80px 0 #25292e3d;   /* shadow-floating-large */
-  --overlay: #1f232866;
+  --elevation-raised: 0 1px 3px #39204d0d;
+  --elevation-hover: 0 5px 18px #4c2a7610;
+  --elevation-overlay: 0 0 0 1px #ddd6e8, 0 10px 35px #20133326;
+  --elevation-dialog: 0 24px 100px #20152d40;
+  --overlay: #21172e65;
 
   /* Tooltips & charts */
-  --tooltip-surface: #25292e;         /* tooltip-bgColor */
-  --tooltip-text: #ffffff;
-  --tooltip-border: transparent;
-  --chart-created: #1a7f37;
-  --chart-closed: #8250df;
-  --chart-reopened: #bc4c00;
+  --tooltip-surface: #172033;
+  --tooltip-text: #f8fafc;
+  --tooltip-border: #46516a;
+  --chart-created: #7050d9;
+  --chart-closed: #147d70;
+  --chart-reopened: #b76510;
 
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2359636e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239581aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  /* Surfaces: Primer dark. The page is #0D1117, wells go darker, cards and boxes headers lighter. */
-  --surface-page: #0d1117;
-  --surface-sidebar: #0d1117;
-  --surface-subtle: #151b23;
-  --surface-inset: #010409;
-  --surface-panel: #0d1117;
-  --surface-card: #151b23;
-  --surface-card-hover: #1b222c;
-  --surface-overlay: #151b23;
-  --surface-input: #0d1117;
-  --surface-hover: #656c7633;
-  --surface-active: #656c7640;
-  --surface-current: #656c7633;
-  --surface-selected: #388bfd1a;
-  --surface-selected-hover: #388bfd26;
+  /* Surfaces: purple-black. The page is #17151D; the sidebar, lanes and quiet panels a step up. */
+  --surface-page: #17151d;
+  --surface-sidebar: #282431;
+  --surface-subtle: #282431;
+  --surface-inset: #282431;
+  --surface-panel: #211e29;
+  --surface-card: #211e29;
+  --surface-card-hover: #262230;
+  --surface-row-hover: #262230;
+  --surface-table-header: #211e29;
+  --surface-overlay: #211e29;
+  --surface-input: #211e29;
+  --surface-hover: #342e41;
+  --surface-active: #3a3349;
+  --surface-current: #3c3054;
+  --surface-selected: #2f2742;
+  --surface-selected-hover: #3a3052;
 
-  --fill-neutral: #656c7633;
-  --fill-neutral-hover: #656c7647;
-  --fill-neutral-pressed: #656c7659;
-  --fill-disabled: #212830;
-  --segment-track: #010409;
-  --segment-selected-bg: #262c36;
-  --segment-selected-border: #3d444d;
-  --segment-selected-shadow: 0 0 0 0 transparent;
+  --fill-neutral: #c8b4ff18;
+  --fill-neutral-hover: #c8b4ff26;
+  --fill-neutral-pressed: #c8b4ff33;
+  --fill-disabled: #2b2734;
+  --segment-track: #282431;
+  --segment-border: #40384d;
+  --segment-selected-bg: #211e29;
+  --segment-selected-shadow: 0 1px 3px #00000030;
   --card-title-weight: 500;
+  --tag-bg: #282431;
+  --tag-border: #40384d;
+  --tag-fg: #afa3bf;
+  --tag-hover-bg: #342e41;
+  --tag-hover-border: #77658f;
+  --story-surface: #282431;
+  --story-ink: #eeeaf5;
+  --prose-link: #bea4ff;
+  --prose-quote-border: #40384d;
+  --prose-code-bg: #282431;
+  --prose-pre-bg: #282431;
+  --prose-rule: #40384d;
+  --prose-table-header: #211e29;
+  --chip-bg: #3c3054;
+  --chip-fg: #bea4ff;
+  --editor-bar-bg: #211e29;
+  --editor-rule: #40384d;
+  --filter-chip-bg: #3c3054;
+  --filter-chip-border: #40384d;
+  --filter-chip-fg: #ccc3d9;
+  --filter-chip-hover: #45385f;
 
-  --control-bg: #212830;
-  --control-bg-hover: #262c36;
-  --control-bg-active: #2a313c;
-  --control-border: #3d444d;
-  --control-fg: #f0f6fc;
-  --control-icon: #9198a1;
-  --control-shadow: 0 0 0 0 transparent;
-  --input-shadow: inset 0 1px 0 0 #0104093d;
+  --control-bg: #211e29;
+  --control-bg-hover: #342e41;
+  --control-bg-active: #3c3054;
+  --control-border: #40384d;
+  --control-fg: #eeeaf5;
+  --control-icon: #ccc3d9;
+  --control-shadow: 0 1px 2px #00000030;
+  --input-shadow: 0 0 0 0 transparent;
 
-  --button-primary-bg: #0c66e4;
-  --button-primary-bg-hover: #1a6fea;
-  --button-primary-bg-active: #0055cc;
-  --button-primary-bg-disabled: #0c3b7d;
-  --button-primary-border: #ffffff26;
+  --button-primary-bg: #7954d5;
+  --button-primary-bg-hover: #825cdd;
+  --button-primary-bg-active: #6a47c4;
+  --button-primary-border: #77658f;
   --button-primary-fg: #ffffff;
-  --button-primary-fg-disabled: #ffffff66;
+  --button-primary-shadow: 0 1px 2px #00000030;
 
-  --text-primary: #f0f6fc;
-  --text-prose: #f0f6fc;
-  --text-secondary: #9198a1;
-  --text-muted: #9198a1;
-  --text-disabled: #656c76;
-  --text-selected: #f0f6fc;
+  --text-primary: #eeeaf5;
+  --text-prose: #eeeaf5;
+  --text-secondary: #ccc3d9;
+  --text-muted: #afa3bf;
+  --text-disabled: #77658f;
+  --text-selected: #bea4ff;
 
-  --border: #3d444d;
-  --border-subtle: #3d444db3;
-  --border-strong: #656c76;
-  --border-input: #656c76;
+  --border: #40384d;
+  --border-subtle: #40384db3;
+  --border-strong: #77658f;
+  --border-input: #6b5f80;
 
-  --brand-mark: #0c66e4;
-  --brand-line: #579dff;
-  --brand-wordmark: #f7f8f8;
-  --brand-knot: #cce0ff;
-  --accent: #4493f8;
-  --accent-hover: #79b8ff;
-  --accent-solid: #1f6feb;
-  --accent-solid-hover: #2a7aef;
-  --accent-surface: #388bfd1a;
-  --accent-border: #388bfd66;
-  --accent-emphasis-border: #1f6feb;
+  --brand-mark: #7050d9;
+  --brand-line: #a796fa;
+  --brand-wordmark: #fafafa;
+  --brand-knot: #ddd5fe;
+  --accent: #bea4ff;
+  --accent-hover: #d3bfff;
+  --accent-solid: #7954d5;
+  --accent-solid-hover: #825cdd;
+  --accent-surface: #2e2742;
+  --accent-border: #5e4d80;
+  --quiet-accent-bg: #282431;
+  --quiet-accent-border: #40384d;
+  --quiet-accent-fg: #afa3bf;
+  --accent-emphasis-border: #bea4ff;
   --on-accent: #ffffff;
-  --focus-ring: #1f6feb;
-  --selection-bg: #1f6febb3;
+  --focus-ring: #bd9cf4;
+  --focus-glow: #b38af433;
+  --selection-bg: #bea4ff4d;
   --selection-fg: #ffffff;
-  --underline-nav-active: #f78166;
-  --nav-current-indicator: #1f6feb;
 
-  --scrollbar-thumb: #656c7680;
-  --scrollbar-thumb-hover: #656c76cc;
+  --scrollbar-thumb: #77658f99;
+  --scrollbar-thumb-hover: #8f7cab;
 
-  --highlight-bg: #d2992266;
+  --highlight-bg: #efbf7959;
 
-  --status-success: #3fb950;
-  --status-success-dot: #3fb950;
-  --status-success-surface: #2ea04326;
-  --status-success-emphasis: #238636;
+  --status-success: #83d9b5;
+  --status-success-dot: #83d9b5;
+  --status-success-surface: #203a32;
+  --status-success-border: #386452;
 
-  --status-done: #ab7df8;
-  --status-done-dot: #ab7df8;
-  --status-done-surface: #ab7df826;
-  --status-done-border: #ab7df866;
-  --status-done-emphasis: #8957e5;
+  --status-done: #bea4ff;
+  --status-done-dot: #bea4ff;
+  --status-done-surface: #2e2742;
+  --status-done-border: #4d3f6b;
 
-  --status-warning: #d29922;
-  --status-warning-dot: #d29922;
-  --status-warning-surface: #bb800926;
-  --status-warning-border: #bb800966;
+  --status-warning: #efbf79;
+  --status-warning-dot: #efbf79;
+  --status-warning-surface: #3d3020;
+  --status-warning-border: #796039;
 
-  --status-severe-dot: #db6d28;
-  --status-severe-surface: #db6d281a;
+  --status-severe-dot: #f0a77a;
 
-  --status-danger: #f85149;
-  --status-danger-dot: #f85149;
-  --status-danger-surface: #f851491a;
-  --status-danger-border: #f8514966;
+  --status-danger: #ff9aa9;
+  --status-danger-dot: #ff9aa9;
+  --status-danger-surface: #422730;
+  --status-danger-border: #824352;
 
-  --status-info: #4493f8;
-  --status-info-dot: #4493f8;
-  --status-info-surface: #388bfd1a;
-  --status-info-border: #388bfd66;
+  --status-info: #99c5ff;
+  --status-info-dot: #99c5ff;
+  --status-info-surface: #25364c;
+  --status-info-border: #41658a;
 
-  --status-neutral: #9198a1;
-  --status-neutral-dot: #9198a1;
-  --status-neutral-surface: #656c7633;
-  --status-neutral-emphasis: #656c76;
+  --status-neutral: #bdc6d2;
+  --status-neutral-dot: #77658f;
+  --status-neutral-surface: #2d333d;
+  --status-neutral-border: #4a5462;
 
-  --danger-solid: #da3633;
-  --danger-solid-hover: #b62324;
-  --button-danger-fg: #fa5e55;
+  --status-draft: #ccc3d9;
+  --status-draft-surface: #282431;
+  --status-draft-border: #40384d;
+
+  --lane-todo-dot: #77658f;
+  --lane-progress-dot: #efbf79;
+  --lane-done-dot: #83d9b5;
+
+  --danger-solid: #b3384f;
+  --danger-solid-hover: #c2425a;
+  --danger-solid-border: #d4687c;
   --on-danger: #ffffff;
 
-  --tone-blue-bg: #001a47;
-  --tone-blue-fg: #4da0ff;
-  --tone-blue-icon: #4da0ff;
-  --tone-teal-bg: #041f25;
-  --tone-teal-fg: #1cb0ab;
-  --tone-teal-icon: #1cb0ab;
-  --tone-green-bg: #122117;
-  --tone-green-fg: #41b445;
-  --tone-green-icon: #41b445;
-  --tone-lime-bg: #2e1a00;
-  --tone-lime-fg: #d3910d;
-  --tone-lime-icon: #d3910d;
-  --tone-orange-bg: #311708;
-  --tone-orange-fg: #ed8326;
-  --tone-orange-icon: #ed8326;
-  --tone-magenta-bg: #2d1524;
-  --tone-magenta-fg: #e57bb2;
-  --tone-magenta-icon: #e57bb2;
-  --avatar-border: #ffffff26;
+  --tone-violet-bg: #2e2742;
+  --tone-violet-fg: #c4b5fd;
+  --tone-blue-bg: #1f2e38;
+  --tone-blue-fg: #9cc8dc;
+  --tone-green-bg: #1d3229;
+  --tone-green-fg: #83d9b5;
+  --tone-amber-bg: #382a1b;
+  --tone-amber-fg: #e8b878;
+  --tone-rose-bg: #3a2230;
+  --tone-rose-fg: #f2a5bd;
+  --tone-slate-bg: #2a2f37;
+  --tone-slate-fg: #bdc6d2;
 
-  --elevation-raised: 0 1px 1px 0 #01040999, 0 1px 3px 0 #01040999;
-  --elevation-overlay: 0 0 0 1px #3d444d, 0 6px 12px -3px #01040966, 0 6px 18px 0 #01040966;
-  --elevation-dialog: 0 0 0 1px #3d444d, 0 24px 48px 0 #010409;
-  --overlay: #010409a6;
+  --elevation-raised: 0 2px 3px #00000030;
+  --elevation-hover: 0 5px 18px #00000040;
+  --elevation-overlay: 0 0 0 1px #40384d, 0 10px 35px #00000066;
+  --elevation-dialog: 0 0 0 1px #40384d, 0 24px 100px #00000088;
+  --overlay: #09060fb3;
 
-  --tooltip-surface: #3d444d;
-  --tooltip-text: #ffffff;
-  --tooltip-border: transparent;
-  --chart-created: #3fb950;
-  --chart-closed: #ab7df8;
-  --chart-reopened: #db6d28;
+  --tooltip-surface: #eeeaf5;
+  --tooltip-text: #211e29;
+  --tooltip-border: #bcb1cc;
+  --chart-created: #bea4ff;
+  --chart-closed: #83d9b5;
+  --chart-reopened: #efbf79;
 
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239198a1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23afa3bf' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
