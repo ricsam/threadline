@@ -45,7 +45,6 @@ export const semantic = {
     "segment-track": "#F5F2F9",
     "segment-border": "#E5DEEE",
     "segment-selected-bg": "#FFFFFF",
-    "segment-selected-border": "transparent",
     "segment-selected-shadow": "0 1px 3px #32164315",
     "tag-bg": "#F3EFF8",
     "tag-border": "#ECE5F4",
@@ -81,10 +80,8 @@ export const semantic = {
     "button-primary-bg": "#7050D9",
     "button-primary-bg-hover": "#6040C5",
     "button-primary-bg-active": "#5838B4",
-    "button-primary-bg-disabled": "#B9A8EC",
     "button-primary-border": "#6947D0",
     "button-primary-fg": "#FFFFFF",
-    "button-primary-fg-disabled": "#FFFFFFD9",
     "button-primary-shadow": "0 1px 2px #3223691A",
 
     "text-primary": "#282735",
@@ -128,13 +125,11 @@ export const semantic = {
     "status-success-dot": "#8DBFA7",
     "status-success-surface": "#E8F5EF",
     "status-success-border": "#CFE9DD",
-    "status-success-emphasis": "#2F7A5F",
 
     "status-done": "#6447C4",
     "status-done-dot": "#A48BE7",
     "status-done-surface": "#F0EBFC",
     "status-done-border": "#DFD5F7",
-    "status-done-emphasis": "#7050D9",
 
     "status-warning": "#A45B0F",
     "status-warning-dot": "#D5B576",
@@ -142,7 +137,6 @@ export const semantic = {
     "status-warning-border": "#ECD3A8",
 
     "status-severe-dot": "#E0A27A",
-    "status-severe-surface": "#FBEFE6",
 
     "status-danger": "#AB3548",
     "status-danger-dot": "#E3A3AD",
@@ -158,7 +152,6 @@ export const semantic = {
     "status-neutral-dot": "#B8ADCA",
     "status-neutral-surface": "#EFF1F3",
     "status-neutral-border": "#D8DEE4",
-    "status-neutral-emphasis": "#59636E",
 
     "status-draft": "#5E596B",
     "status-draft-surface": "#F1EFF5",
@@ -171,7 +164,6 @@ export const semantic = {
     "danger-solid": "#B42340",
     "danger-solid-hover": "#9C1C35",
     "danger-solid-border": "#A11F39",
-    "button-danger-fg": "#FFFFFF",
     "on-danger": "#FFFFFF",
 
     "tone-violet-bg": "#EFEBFA",
@@ -186,7 +178,6 @@ export const semantic = {
     "tone-rose-fg": "#A3405F",
     "tone-slate-bg": "#ECEEF1",
     "tone-slate-fg": "#59636E",
-    "avatar-border": "#6450961F",
 
     "elevation-raised": "0 1px 3px #39204D0D",
     "elevation-hover": "0 5px 18px #4C2A7610",
@@ -226,7 +217,6 @@ export const semantic = {
     "segment-track": "#282431",
     "segment-border": "#40384D",
     "segment-selected-bg": "#211E29",
-    "segment-selected-border": "transparent",
     "segment-selected-shadow": "0 1px 3px #00000030",
     "tag-bg": "#282431",
     "tag-border": "#40384D",
@@ -262,10 +252,8 @@ export const semantic = {
     "button-primary-bg": "#7954D5",
     "button-primary-bg-hover": "#825CDD",
     "button-primary-bg-active": "#6A47C4",
-    "button-primary-bg-disabled": "#4A3A78",
     "button-primary-border": "#77658F",
     "button-primary-fg": "#FFFFFF",
-    "button-primary-fg-disabled": "#FFFFFF99",
     "button-primary-shadow": "0 1px 2px #00000030",
 
     "text-primary": "#EEEAF5",
@@ -309,13 +297,11 @@ export const semantic = {
     "status-success-dot": "#83D9B5",
     "status-success-surface": "#203A32",
     "status-success-border": "#386452",
-    "status-success-emphasis": "#2F7A5F",
 
     "status-done": "#BEA4FF",
     "status-done-dot": "#BEA4FF",
     "status-done-surface": "#2E2742",
     "status-done-border": "#4D3F6B",
-    "status-done-emphasis": "#7954D5",
 
     "status-warning": "#EFBF79",
     "status-warning-dot": "#EFBF79",
@@ -323,7 +309,6 @@ export const semantic = {
     "status-warning-border": "#796039",
 
     "status-severe-dot": "#F0A77A",
-    "status-severe-surface": "#3D2A20",
 
     "status-danger": "#FF9AA9",
     "status-danger-dot": "#FF9AA9",
@@ -339,7 +324,6 @@ export const semantic = {
     "status-neutral-dot": "#77658F",
     "status-neutral-surface": "#2D333D",
     "status-neutral-border": "#4A5462",
-    "status-neutral-emphasis": "#4A5462",
 
     "status-draft": "#CCC3D9",
     "status-draft-surface": "#282431",
@@ -352,7 +336,6 @@ export const semantic = {
     "danger-solid": "#B3384F",
     "danger-solid-hover": "#C2425A",
     "danger-solid-border": "#D4687C",
-    "button-danger-fg": "#FFFFFF",
     "on-danger": "#FFFFFF",
 
     "tone-violet-bg": "#2E2742",
@@ -367,7 +350,6 @@ export const semantic = {
     "tone-rose-fg": "#F2A5BD",
     "tone-slate-bg": "#2A2F37",
     "tone-slate-fg": "#BDC6D2",
-    "avatar-border": "#FFFFFF1F",
 
     "elevation-raised": "0 2px 3px #00000030",
     "elevation-hover": "0 5px 18px #00000040",
