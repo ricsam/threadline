@@ -1,6 +1,6 @@
 // Social cards (Open Graph, GitHub social preview), rendered from HTML by brand/build.mjs.
 
-import { brand, ink, night, status, violet } from "./tokens.mjs";
+import { brand, ink, night, state, violet } from "./tokens.mjs";
 import { logoSvg } from "./logo.mjs";
 
 /**
@@ -17,7 +17,7 @@ export function threadIllustration({ theme = "dark" } = {}) {
   const muted = tones.secondary;
   const faint = tones.muted;
   const thread = dark ? violet[400] : violet[600];
-  const dot = (state) => status[state][dark ? "dot-dark" : "dot"];
+  const dot = (name) => state[name][dark ? "dot-dark" : "dot"];
   const shadow = dark ? "" : ` filter="drop-shadow(0 6px 16px rgba(57,32,77,0.08))"`;
   const rows = [
     { x: 0, y: 0, ref: "!128", text: "Lanes forget their order", meta: "Open · board", dot: dot("open") },

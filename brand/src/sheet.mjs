@@ -1,7 +1,7 @@
 // The brand sheet (brand/index.html): the visual guidelines, generated so that every swatch, ratio and
 // drawing comes from the same tokens and geometry as the assets themselves.
 
-import { brand, contrast, ink, night, semantic, status, tone, type, violet } from "./tokens.mjs";
+import { brand, contrast, ink, night, semantic, state, tone, type, violet } from "./tokens.mjs";
 import { GRID, MARK, U, markShapes } from "./logo.mjs";
 import { icon } from "./icons.mjs";
 
@@ -146,8 +146,8 @@ function pairings() {
     ["Muted text on a lane", ink.muted, ink.lane, "Issue keys, counts and dates on the board"],
     ["White on Thread Violet", "#FFFFFF", violet[600], "Primary buttons, the app icon"],
     ["Thread Violet on Paper", violet[600], "#FFFFFF", "Links, issue references, the logo"],
-    ["Open on its tint", status.open.text, status.open.surface, "The Open badge"],
-    ["Closed on its tint", status.closed.text, status.closed.surface, "The Closed badge"],
+    ["Open on its tint", state.open.text, state.open.surface, "The Open badge"],
+    ["Closed on its tint", state.closed.text, state.closed.surface, "The Closed badge"],
     ["Tag text on a tag", light["tag-fg"], light["tag-bg"], "Tags"],
     ["Text on Night", night.text, night.page, "Dark body text"],
     ["Muted text on Night", night.muted, night.page, "Dark metadata"],
@@ -188,7 +188,7 @@ function colorSection() {
     ${scaleRow("Night", night, "page")}
     <p class="note">Ink and Night are the app’s neutrals in light and dark, by what they do: the page, panels and cards, quiet surfaces, lanes, hover, three kinds of edge and three of text. Each carries a little violet, so even the greys belong to the brand. The dot marks Thread Violet, the text colour and the dark page.</p>
     <div class="grid two align-start">
-      <div><h3 class="sub">State and status</h3><div class="status-row state-row">${Object.entries(status).map(([name, tones]) =>
+      <div><h3 class="sub">State and status</h3><div class="status-row state-row">${Object.entries(state).map(([name, tones]) =>
         `<div><span class="pills">${pill(name, tones)}<span class="night-chip">${pill(name, tones, true)}</span></span><b>${stateNames[name]}</b><small>${uses[name]}</small><code>text ${tones.text} / ${tones["text-dark"]}</code><code>tint ${tones.surface} / ${tones["surface-dark"]}</code></div>`).join("")}</div>
         <p class="note">State colours carry meaning only. An issue’s state is a tinted pill without an icon: green for Open, violet for Closed, grey for Not planned and Duplicate, lavender grey for a draft. Warning, danger and info tint deadlines, notices and errors. None of them is decoration.</p></div>
       <div><h3 class="sub">Dark theme</h3><div class="status-row night-row">${layers.map(([name, hex, use]) =>
@@ -299,7 +299,7 @@ function languageSection() {
         <p class="note">The page is <code>${ink.page}</code>, or <code>${night.page}</code> in dark. Cards and boxes are white with a 1&nbsp;px lavender border; the board’s lanes are lavender wells without one. Shadows are soft and tinted violet: a faint one under cards, a deeper one under menus, popovers and dialogs.</p>
         <h3 class="sub">State, tags and lanes</h3>
         <div class="panel pad chips">
-          <div>${["open", "closed", "not-planned", "draft"].map((name) => pill(name, status[name])).join("")}</div>
+          <div>${["open", "closed", "not-planned", "draft"].map((name) => pill(name, state[name])).join("")}</div>
           <div><span class="tag">design</span><span class="tag">accessibility</span><span class="counter">12</span><span class="avatars">${avatar("M", "violet")}${avatar("J", "green")}${avatar("A", "amber")}<i class="more">+2</i></span></div>
           <div>${laneLabel("todo", "Todo")}${laneLabel("progress", "In progress")}${laneLabel("done", "Done")}</div>
         </div>
@@ -520,7 +520,7 @@ h3.sub { margin: 44px 0 14px; }
 .pairs th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: ${ink.secondary}; font-weight: 600; padding: 8px 12px 8px 0; border-bottom: 1px solid ${ink.border}; }
 .pairs td { padding: 10px 12px 10px 0; border-bottom: 1px solid ${ink.subtle}; vertical-align: middle; }
 .pair-sample { display: inline-block; padding: 6px 12px; border-radius: 7px; font-weight: 500; border: 1px solid ${ink.border}; }
-.pass { font-size: 11px; font-weight: 600; color: ${status.open.text}; background: ${status.open.surface}; border-radius: 999px; padding: 2px 7px; margin-left: 4px; }
+.pass { font-size: 11px; font-weight: 600; color: ${state.open.text}; background: ${state.open.surface}; border-radius: 999px; padding: 2px 7px; margin-left: 4px; }
 .files td:first-child { white-space: nowrap; width: 170px; }
 
 /* type */
@@ -614,10 +614,10 @@ h3.sub { margin: 44px 0 14px; }
 .say { border: 1px solid ${ink.border}; border-radius: 12px; overflow: hidden; font-size: 14px; }
 .say > div { padding: 12px 16px; display: grid; grid-template-columns: 38px 1fr; }
 .say span { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; padding-top: 3px; }
-.say .yes span { color: ${status.open.text}; }
+.say .yes span { color: ${state.open.text}; }
 .say .no { background: ${ink.subtle}; color: ${ink.secondary}; border-top: 1px solid ${ink.border}; }
 .say s { text-decoration-color: ${ink.muted}; }
-.say .no span { color: ${status.danger.text}; }
+.say .no span { color: ${state.danger.text}; }
 
 /* in use */
 .mock { margin: 0; }

@@ -404,8 +404,9 @@ const neutrals = (theme) => ({
 export const ink = neutrals(light);
 export const night = neutrals(dark);
 
-// Issue states and the other statuses as the app draws them: text on a tinted surface inside a tinted edge (a pill
-// for states), and a dot. `-dark` for the dark theme. Open is the app's green, Closed its violet.
+// Issue states and the other statuses as the app draws them, by name: text on a tinted surface inside a tinted edge
+// (a pill for states), and a dot; `-dark` for the dark theme. Open is the app's green (its `status-success` roles),
+// Closed its violet (`status-done`).
 const tones = (role) => {
   const pick = (theme, suffix) => theme[`status-${role}${suffix}`];
   const entries = [["text", ""], ["surface", "-surface"], ["border", "-border"], ["dot", "-dot"]].filter(([, suffix]) => pick(light, suffix));
@@ -414,7 +415,7 @@ const tones = (role) => {
     ...entries.map(([name, suffix]) => [`${name}-dark`, pick(dark, suffix)]),
   ]);
 };
-export const status = {
+export const state = {
   open: tones("success"),
   closed: tones("done"),
   "not-planned": tones("neutral"),
@@ -518,7 +519,7 @@ export function tokensJson() {
       ink: scale(ink),
       night: scale(night),
       brand: scale(brand),
-      status: Object.fromEntries(Object.entries(status).map(([name, tones]) => [name, scale(tones)])),
+      state: Object.fromEntries(Object.entries(state).map(([name, tones]) => [name, scale(tones)])),
       lane: Object.fromEntries(Object.entries(lane).map(([name, dots]) => [name, scale(dots)])),
       tone: Object.fromEntries(Object.entries(tone).map(([name, pair]) => [name, scale(toneSteps(pair))])),
       light: roles(semantic.light),
@@ -560,7 +561,7 @@ ${lines(scale("ink", ink))}
 
 ${lines(scale("night", night))}
 
-${lines(Object.entries(status).flatMap(([name, tones]) => scale(`status-${name}`, tones)))}
+${lines(Object.entries(state).flatMap(([name, tones]) => scale(`state-${name}`, tones)))}
 
 ${lines(Object.entries(lane).flatMap(([name, dots]) => scale(`lane-${name}`, dots)))}
 
