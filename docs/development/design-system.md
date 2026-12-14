@@ -58,7 +58,7 @@ The structures that arrived after PR #139 (the Display menu, the floating select
 - **Issue.** A sticky 48 px header with the breadcrumbs ending in the key, and **Edit**, **Share** and the menu. The issue reads first: its Markdown, whose first heading is the title, then linked work and relations, the discussion and the change history. From 1100 px the state pill and the **Details** panel stay in view on the right; narrower windows, phones and the board's side panel show a strip of compact pickers under the header instead.
 - **Settings and administration.** One column of white boxes, at most 960 px wide.
 - **Sign-in.** Two halves: a lavender story panel with the logo, a line in small capitals, the headline and the thread motif; and the form on white.
-- **Phones** (below 768 px). The collection header is a 48 px bar with the navigation button, the title and the actions, over a 40 px strip with the List/Board switch, **Filters** and **Display**, which open bottom sheets. Board lanes scroll sideways and snap; the list becomes a stack of rows; creating an issue fills the screen.
+- **Phones** (below 768 px). The collection header is a 48 px bar with the navigation button, the title and the actions, over a 40 px strip with the List/Board switch, **Filters** and **Display**, which open bottom sheets. Board lanes scroll sideways and snap; while selecting, a tap anywhere on a board card ticks its box instead of opening the issue; the list becomes a stack of rows; creating an issue fills the screen.
 - **Gutters.** 24 px on pages; 16 px in collections, with the issue panel open beside them or not, and in the side panel; 12 px on phones.
 
 ## 5. Colour

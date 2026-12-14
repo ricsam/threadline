@@ -104,6 +104,12 @@ export interface BoardViewProps {
 const NO_DEPENDENCY_EDGES: readonly BoardDependencyEdge[] = [];
 const NO_TAG_FILTERS: ReadonlyMap<string, TagFilterMode> = new Map();
 
+/** The phone layout, where select boxes show only while selecting. Keep in step with the 767 px rules in styles.css. */
+const PHONE_LAYOUT = "(max-width: 767px)";
+
+/** What keeps its own click inside a card: its select box, its menus and the buttons, links and votes among its rows. */
+const CARD_CONTROLS = "input, button, a:not(.issue-link), [popover], [role='menu'], .external-link, .issue-vote";
+
 // Lane drags carry their own type so columns can tell them apart from card drags.
 const LANE_DRAG_TYPE = "application/x-threadline-lane";
 
@@ -125,6 +131,8 @@ interface BoardCardHandlers {
   clearCardDrop: (issueId: string) => void;
   onTagFilter?: (tag: string, mode: ReturnType<typeof tagClickMode>) => void;
   selectBoardIssue: (id: string, checked: boolean, range?: boolean) => void;
+  /** Whether a click on a card selects it: on a phone, while select boxes show. */
+  tapSelects: () => boolean;
   startCardDrag: (event: DragEvent<HTMLElement>, issue: Issue, checked: boolean, cardReadOnly: boolean) => void;
   endCardDrag: () => void;
   getCardReorder: (issueId: string, checked: boolean) => BoardReorderControls;
@@ -202,20 +210,24 @@ const BoardCardItem = memo(function BoardCardItem({
       onClickCapture={(event) => {
         if (event.button !== 0 || event.altKey) return;
         const target = event.target as HTMLElement;
+        const modified = event.metaKey || event.ctrlKey || event.shiftKey;
+        // While selecting on a phone, a tap anywhere on the card selects it, as its box does,
+        // instead of opening the issue.
+        const tapSelects = !modified && handlersRef.current.tapSelects();
         // Tags sit inside the card link: clicking one filters the board instead of
-        // opening the issue. Shift-click still selects a range.
+        // opening the issue, unless a tap selects the card. Shift-click still selects a range.
         const onTagFilter = handlersRef.current.onTagFilter;
-        const tag = onTagFilter && !event.shiftKey ? target.closest<HTMLElement>("[data-filter-tag]") : null;
+        const tag = onTagFilter && !event.shiftKey && !tapSelects ? target.closest<HTMLElement>("[data-filter-tag]") : null;
         if (tag && onTagFilter) {
           event.preventDefault();
           event.stopPropagation();
           onTagFilter(tag.dataset.filterTag!, tagClickMode(event));
           return;
         }
-        if (!(event.metaKey || event.ctrlKey || event.shiftKey)) return;
-        // Checkboxes keep their native toggle; popover and menu items (such as the
+        if (!modified && !tapSelects) return;
+        // Checkboxes keep their native toggle; buttons and links, popover and menu items (such as the
         // PR and r5d session menus, portaled out of the card) and votes are not card surfaces.
-        if (target.closest("input, [popover], [role='menu'], .external-link, .issue-vote")) return;
+        if (target.closest(CARD_CONTROLS)) return;
         event.preventDefault();
         event.stopPropagation();
         handlersRef.current.selectBoardIssue(i.id, event.shiftKey || !checked, event.shiftKey);
@@ -594,6 +606,7 @@ export function BoardView({ settings: boardSettings, issues, writableIds, readOn
     clearCardDrop: (issueId) => setCardDrop((current) => current?.targetId === issueId ? null : current),
     onTagFilter,
     selectBoardIssue,
+    tapSelects: () => (mobileSelectMode || selectedBoard.length > 0) && window.matchMedia(PHONE_LAYOUT).matches,
     startCardDrag: (event, i, checked, cardReadOnly) => {
       if (saving || cardReadOnly) { event.preventDefault(); return; }
       const targets = checked ? selectedBoard : [i.id];

@@ -2822,6 +2822,13 @@ fieldset.is-read-only:disabled {
     opacity: 1;
     pointer-events: auto;
   }
+  /* While selecting, a tap anywhere on a card selects it (board-view.tsx): the whole card is the target, and taps in a row must neither zoom nor flash. */
+  .board.has-selection .board-card,
+  .board.is-mobile-selecting .board-card {
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
   .board-lane-indicator .board-lane-select {
     display: none;
   }
