@@ -104,6 +104,13 @@
   .issue-mobile-card:active {
     background: var(--surface-hover);
   }
+  /* While selecting, a tap anywhere on a card selects it (issue-table.tsx): the whole card is the target, and
+     taps in a row must neither zoom nor flash. */
+  .issue-mobile-list.is-selecting .issue-mobile-card {
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
   .issue-mobile-card.is-selected,
   .issue-mobile-card.is-bulk-selected {
     background: var(--surface-selected);

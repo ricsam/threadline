@@ -706,8 +706,9 @@ export function BoardView({ settings: boardSettings, issues, writableIds, readOn
             {!filterBar && summary && <div className="workspace-subbar">
               <div className="workspace-subbar-right">{summary}</div>
             </div>}
-            {mobileSelectMode && selectedBoard.length === 0 && <div className="mobile-select-bar" role="status">
-              <span>Tap issues to select</span>
+            {/* Kept for the whole select mode, so selecting the first card or clearing the last never moves the board. */}
+            {mobileSelectMode && <div className="mobile-select-bar" role="status">
+              <span>{selectedBoard.length ? `${selectedBoard.length} selected` : "Tap issues to select"}</span>
               <div className="mobile-select-bar-actions">
                 <Button type="button" variant="ghost" disabled={!!saving || !writableBoardOrder.length}
                   onClick={() => { boardRange.current = null; boardAnchor.current = null; setBoardSelection(writableBoardOrder); }}>

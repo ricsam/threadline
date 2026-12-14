@@ -1722,6 +1722,12 @@ kbd {
 .board-card .issue-meta:not(:empty) {
   margin-top: 8px;
 }
+/* Tags filter the board, so they sit above the link that covers the card; the card's click handler
+   (board-view.tsx) tells their clicks from the card's. */
+.board-card .tag-filter {
+  position: relative;
+  z-index: 1;
+}
 .drag-hint {
   flex-shrink: 0;
   color: var(--text-muted);

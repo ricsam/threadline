@@ -28,6 +28,10 @@ import { useIssueClipboard } from "../lib/use-issue-clipboard";
 import { issueDeletionBlocker } from "../lib/issue-deletion";
 import "./issue-table.css";
 
+/** What keeps its own tap on a phone card while selecting: its select box, its buttons, its links beside the
+ * title, menus and the rank. Tag chips are not among them: they select the card like the rest of it. */
+const MOBILE_CARD_CONTROLS = "input, button:not(.tag-filter), a:not(.issue-mobile-title-link), [popover], [role='menu'], .issue-vote";
+
 export function issueTableFilterFields({
   allIssues,
   users,
@@ -330,9 +334,10 @@ export function IssueTable({
       />
     </section>
 
-    {mobileSelectMode && selected.length === 0 && (
+    {/* Kept for the whole select mode, so selecting the first card or clearing the last never moves the list. */}
+    {mobileSelectMode && (
       <div className="mobile-select-bar" role="status">
-        <span>Tap issues to select</span>
+        <span>{selected.length ? `${selected.length} selected` : "Tap issues to select"}</span>
         <div className="mobile-select-bar-actions">
           <Button type="button" variant="ghost" disabled={pending || !pageIds.length} onClick={selectAllOnPage}>
             Select all
@@ -400,7 +405,7 @@ export function IssueTable({
     </div>
 
     {/* Phone rows: scannable cards at 767 px and below, without sideways scrolling */}
-    <div className="issue-mobile-list" role="list" aria-label="Issues">
+    <div className={`issue-mobile-list${showMobileCheckboxes ? " is-selecting" : ""}`} role="list" aria-label="Issues">
       {rows.map((issue) => {
         const lane = boardLanes.get(issue.id);
         const deadlineAt = effectiveDeadlineAt(issue);
@@ -414,6 +419,17 @@ export function IssueTable({
             key={issue.id}
             role="listitem"
             className={`issue-mobile-card${selectedId === issue.id ? " is-selected" : ""}${isChecked ? " is-bulk-selected" : ""}${issue.state === "closed" ? " is-closed" : ""}`}
+            onClickCapture={(event) => {
+              // While the select boxes show, a tap anywhere on the card selects it, as its box does, instead of
+              // opening the issue. Its own controls keep their taps.
+              if (!showMobileCheckboxes || event.button !== 0 || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+              if ((event.target as HTMLElement).closest(MOBILE_CARD_CONTROLS)) return;
+              event.preventDefault();
+              event.stopPropagation();
+              if (!pending && eligible.has(issue.id)) {
+                setSelection((current) => isChecked ? current.filter((id) => id !== issue.id) : [...new Set([...current, issue.id])]);
+              }
+            }}
           >
             <div className="issue-mobile-card-top">
               <div className="issue-mobile-card-id">
@@ -450,16 +466,7 @@ export function IssueTable({
               data-issue-hover-card="off"
               className="issue-mobile-title-link"
               to={issuePath(issue)}
-              onClick={(event) => {
-                if (mobileSelectMode) {
-                  event.preventDefault();
-                  if (!pending && eligible.has(issue.id)) {
-                    setSelection((current) => isChecked ? current.filter((id) => id !== issue.id) : [...new Set([...current, issue.id])]);
-                  }
-                  return;
-                }
-                onOpen(event, issue);
-              }}
+              onClick={(event) => onOpen(event, issue)}
             >
               <strong>{issue.title}</strong>
             </Link>
