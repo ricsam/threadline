@@ -1,4 +1,6 @@
-# Threadline Helm chart — 0.55.1
+# Threadline Helm chart — 0.56.0
+
+Chart/application 0.56.0 returns the web app to Threadline's own look (Thread Violet, lavender-tinted neutrals and a purple-black dark theme), ships Inter again and lets a phone select a board card with a tap anywhere on it. It includes every web-app change merged since 0.55.0 and has no database migration: the schema stays **42**, and templates and values equal chart 0.55.1's. An installation upgrades by selecting chart 0.56.0 and a verified image of application 0.56.0.
 
 Chart 0.55.1 corrects the migration guide packaged in chart 0.55.0, which described application 0.55.0 as the redesign alone, without a database migration. Application 0.55.0 also adds issue annotations, which run migration **42** at startup, and the git-mcp plugin. Templates, values and application compatibility (**0.55.0**) are the same as chart 0.55.0's, so an installation already on chart 0.55.0 needs no upgrade.
 
@@ -6,8 +8,8 @@ Chart/application 0.55.0 adds issue annotations (badges, links, buttons and meta
 
 ## Migration guide metadata
 
-- Chart release: **0.55.1**; application compatibility: **0.55.0**. Application images are selected independently.
-- Upgrade from chart 0.55.0/schema 42: **no database migration**; templates and values are unchanged.
+- Chart release: **0.56.0**; application compatibility: **0.56.0**. Application images are selected independently.
+- Upgrade from chart 0.55.0 or 0.55.1/schema 42: **no database migration**; templates and values are unchanged.
 - Upgrade from 0.52.0, 0.53.0, chart 0.53.1 or 0.54.0/schema 41: migration **42** (issue annotations).
 - Upgrade from 0.51.0/schema 40: migrations **41** (plugins for selected members) and **42**.
 - Upgrade from 0.48.0, 0.49.0 or 0.50.0/schema 39: migrations **40** (project owners, editors and edit-access requests) through **42**.
@@ -30,6 +32,19 @@ Chart/application 0.55.0 adds issue annotations (badges, links, buttons and meta
 - Execution: application startup, not a Helm hook or a separate migration Job.
 - This guide ships inside the chart archive as `issue-tracker/README.md`.
 - Source and complete operations guide: https://github.com/ricsam/threadline/blob/main/docs/deployment/operations.mdx
+
+## Threadline's own look, Inter and phone selection (0.56.0)
+
+The web app returns to Threadline's own look and keeps the structure it gained in 0.55.0 (breadcrumbs, the issue page's **Details** panel, the people tagged in an issue shown on board cards). The server, API, CLI, chart templates and operator values are unchanged.
+
+- **Look:** Thread Violet `#7050D9` for the primary action, links, focus rings, selection and charts, lavender-tinted neutrals (light page `#FCFCFD`) and a purple-black dark theme (page `#17151D`), instead of 0.55.0's Atlassian blue and Linear greys. The logo, `favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, the PWA icons and `og-card.png` are violet again, and `site.webmanifest` and the `theme-color` metadata follow. Browsers may keep a cached favicon until it expires.
+- **Forms:** issue states are tinted pills with an icon and a word, a closed issue's board card carries a **Closed** tag, lanes are lavender wells with a small dot, **List | Board** is a switch beside the title, tags are lavender chips and menus open from a vertical ⋮.
+- **Cards and pages:** a board card's select box, drag handle and menu are in its top row and its rank is in its footer. The issue page reads first, with the state pill and the **Details** panel (which also lists the people tagged in the issue), and comments are a list with **Edit comment** and **Delete comment** beneath each. Sign-in has two halves again.
+- **Layout:** collections keep 16 px gutters whether or not the issue panel is open, the navigation scrolls only up and down, and the selection bar centres between the navigation and the open panel.
+- **Fonts and fields:** Inter ships with the app again (*Inter Variable*, one `.woff2` file per script, so a page loads the Latin file); JetBrains Mono no longer ships and code uses the system monospace. `font-src 'self'` keeps working. Text fields, text areas and selects take a soft `#DEDDE5` edge (`#40384D` on dark); checkboxes and radios keep a 3:1 edge.
+- **Phones:** while selecting (**Display → Select issues**, or with cards selected), a tap anywhere on a board card selects it, or clears it, instead of opening the issue; the card's menu, rank arrows, links and badges keep their own taps.
+
+No migration, API, CLI, template or operator-value change: stored data is unchanged, so the 0.55.0 application runs against the same data. Back up the full stopped-writer data directory and matching key/Helm state, select the verified release image explicitly, never use `--atomic`, and compare rows/files after rollout. Open browser tabs keep the previous web app until reloaded.
 
 ## Corrected migration guide (chart 0.55.1)
 
@@ -317,14 +332,14 @@ Example (replace every placeholder; `production-values.yaml` is the reviewed exi
 ```sh
 helm repo add issue-tracker https://threadline-charts.r5d.app
 helm repo update
-helm show chart issue-tracker/issue-tracker --version 0.55.1
+helm show chart issue-tracker/issue-tracker --version 0.56.0
 # Confirm the published release image/digest after CI; tag@digest pins its bytes.
 export IMAGE_TAG='sha-<published-commit>@sha256:<verified-registry-digest>'
 helm template issue-tracker issue-tracker/issue-tracker \
-  --version 0.55.1 --namespace issue-tracker -f production-values.yaml \
+  --version 0.56.0 --namespace issue-tracker -f production-values.yaml \
   --set-string image.tag="$IMAGE_TAG"
 helm upgrade issue-tracker issue-tracker/issue-tracker \
-  --version 0.55.1 --namespace issue-tracker -f production-values.yaml \
+  --version 0.56.0 --namespace issue-tracker -f production-values.yaml \
   --set-string image.tag="$IMAGE_TAG" --wait --timeout 5m
 ```
 

@@ -2,6 +2,14 @@
 
 Issue Tracker is a single-instance application backed by SQLite. Its database, uploads, and encrypted runtime settings are all stored under `/data` and must survive pod replacement.
 
+## 0.56.0 Threadline's own look, Inter and selecting on a phone (schema 42 unchanged)
+
+Chart/application **0.56.0** carries every web-app change merged since 0.55.0. The interface returns from Atlassian blue and Linear grey to Threadline's own look: Thread Violet (`#7050D9`) with lavender-tinted neutrals on light and a purple-black dark theme, with the violet logo, favicons, PWA icons, `og-card.png`, `site.webmanifest` and `theme-color` metadata back. Issue states are tinted pills with an icon and a word, closed cards carry a **Closed** tag, lanes have a small dot, **List | Board** is a switch beside the title, tags are lavender chips and menus open from a vertical ⋮. A board card's select box, drag handle and menu sit in its top row and its rank in its footer; the issue page reads first, with the **Details** panel (now listing the people tagged in the issue) and comments as a list with **Edit comment** and **Delete comment** beneath each; sign-in has two halves again. Collections keep 16 px gutters, the navigation scrolls only up and down and the selection bar centres in the collection. On a phone, while selecting, a tap anywhere on a board card selects it instead of opening the issue.
+
+The app ships Inter again (*Inter Variable*, one `.woff2` file per script, so a page loads the Latin file); JetBrains Mono no longer ships and code is set in the system monospace. `font-src 'self'` allows the files. Text fields, text areas and selects take a soft edge again.
+
+No migration (schema stays **42**), API, CLI, chart-template or operator-value changes from 0.55.0, so the 0.55.0 application runs against the same data. Back up the full stopped-writer data/key set and prior image/chart, pin the verified chart and image, never use `--atomic`, and compare existing rows/files after rollout. Open browser tabs keep the previous web app until reloaded, and browsers may show a cached favicon for a while. See the [packaged migration guide](https://github.com/ricsam/threadline/blob/main/charts/issue-tracker/README.md).
+
 ## 0.55.0 issue annotations, git-mcp plugin and redesign (schema 42)
 
 Chart/application **0.55.0** adds [issue annotations](guides/annotations.mdx): badges, links, buttons and metadata that tools and agents attach to issues through `GET`, `PUT` and `DELETE /api/issues/:id/annotations…` and the MCP tools `issue_annotations_get`, `issue_annotation_set` and `issue_annotation_remove`. The web app shows them on cards, rows and hover previews and under **Linked work**. It adds the [git-mcp plugin](guides/git-mcp.mdx) for self-hosted git-mcp servers (0.3.0 or newer), which links the merge and pull requests that `Closed by` directives name and closes issues on merges, like the GitHub plugin.
