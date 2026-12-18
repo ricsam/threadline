@@ -24,6 +24,7 @@ const hint = "threadline plugin git-mcp mappings lists the repository mappings y
 export const gitmcpCli: CliPlugin = {
   id: "gitmcp",
   spelling: "git-mcp",
+  aliases: ["gitmcp"],
   notes: `plugin git-mcp project prints the projects whose repository mapping names the git-mcp
 repository of REMOTE, or of any remote of the git checkout in the current directory, and
 fails (exit 1) when none does. A remote matches when its host is the plugin's git-mcp server

@@ -6,9 +6,9 @@ import { describe } from "../output";
 import { findProjects, listMappings } from "./remotes";
 import type { CliPlugin, Flags, PluginCommandContext } from "./types";
 
-/** The r5d plugin's commands, `threadline plugin otti …` (or by its ID, `plugin r5d …`): link
- * Octomerge work to issues (an agent's own session by default, shown on the session in
- * Octomerge through otti), and its project mappings. */
+/** The r5d plugin's commands, `threadline plugin otti …`: link Octomerge work to issues (an
+ * agent's own session by default, shown on the session in Octomerge through otti), and its
+ * project mappings. The plugin keeps its ID, r5d, in the REST route and the badges' data. */
 type Links = { links: R5dManualLink[]; r5d: { baseUrl: string; team: string } | null };
 type Target = { sessionId: string } | { url: string };
 type Mapping = { projectId: string; remote: string; defaultBranch: string };
@@ -16,17 +16,8 @@ type Mapping = { projectId: string; remote: string; defaultBranch: string };
 const SESSION_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const enc = encodeURIComponent;
 const usage = (message: string): never => { throw new CliError(message, 2); };
-/** OTTI_NAME, a variable Octomerge sets in agents' shells, or R5D_NAME when that is unset: its name
- * on workers and installations from before Octomerge renamed its variables. The value and the
- * variable it came from; undefined when neither is set. */
-function shellVariable(name: "SESSION_ID" | "BASE_URL"): { variable: string; value: string } | undefined {
-  for (const variable of [`OTTI_${name}`, `R5D_${name}`]) {
-    const value = process.env[variable];
-    if (value) return { variable, value };
-  }
-  return undefined;
-}
-const ownSession = () => shellVariable("SESSION_ID")?.value;
+/** The session an agent runs in, as Octomerge names it in agents' shells; undefined when unset. */
+const ownSession = () => process.env.OTTI_SESSION_ID || undefined;
 const linksPath = (issue: Pick<Issue, "id">) => `/api/issues/${enc(issue.id)}/r5d-links`;
 
 function mappings(settings: Record<string, unknown> | null): Mapping[] {
@@ -46,9 +37,9 @@ function validateTarget(args: string[], flags: Flags) {
   const url = flags.url?.[0];
   if (url !== undefined && (!url.trim() || url.length > 4096)) usage("--url takes a session or branch URL from the team's pages in Octomerge.");
   if (!flags.session && !flags.url) {
-    const own = shellVariable("SESSION_ID");
+    const own = ownSession();
     if (!own) return usage("Pass --session ID or --url URL: OTTI_SESSION_ID is not set, so there is no session of your own.");
-    if (own.value.length > 200 || !SESSION_ID.test(own.value)) usage(`${own.variable} is not an Octomerge session ID; pass --session ID.`);
+    if (own.length > 200 || !SESSION_ID.test(own)) usage("OTTI_SESSION_ID is not an Octomerge session ID; pass --session ID.");
   }
 }
 function target(flags: Flags): Target {
@@ -84,16 +75,8 @@ const canonicalUrl = (context: PluginCommandContext, issue: Issue) => `${context
 const issueSummary = (context: PluginCommandContext, issue: Issue) => ({ id: issue.id, number: issue.number, title: issue.title, url: canonicalUrl(context, issue) });
 
 const failure = (result: ProgramResult) => result.timedOut ? "it timed out" : clean(result.stderr.trim() || result.stdout.trim() || `exit code ${result.code}`).slice(0, 500);
-/** Runs Octomerge's CLI as otti or, only when there is no otti, as r5dctl, its name in agents'
- * shells from before 2026-11-20. A failing otti is reported, never retried as r5dctl. Null when
- * neither is installed; otherwise the command that ran and its result. */
-async function octomerge(args: string[]): Promise<{ command: string; result: ProgramResult } | null> {
-  for (const command of ["otti", "r5dctl"]) {
-    const result = await runProgram(command, args, { timeoutMs: 60_000 });
-    if (result) return { command, result };
-  }
-  return null;
-}
+/** Runs Octomerge's CLI, otti; null when it is not installed. */
+const runOtti = (args: string[]) => runProgram("otti", args, { timeoutMs: 60_000 });
 const origin = (value: string) => { try { return new URL(value).origin; } catch { return value; } };
 /** The server's refusal of a session ID that its team's feed does not have: `Session ID is not
  * shared with the Octomerge team "TEAM"`, with the workspace's own name for the service, or
@@ -119,22 +102,22 @@ async function share(context: PluginCommandContext, sessionId: string, issue: Is
     : (await context.model.api.request<Links>(linksPath(issue))).r5d;
   if (!service?.team) throw new CliError("The workspace's Octomerge plugin follows no team, so there is no team to share with. Nothing was shared or linked.", 1);
   // Never share a transcript with a same-named team of another Octomerge deployment.
-  const here = shellVariable("BASE_URL")?.value;
+  const here = process.env.OTTI_BASE_URL;
   if (here && origin(here) !== origin(service.baseUrl))
     throw new CliError(`This session runs on ${clean(origin(here))}, but the workspace's Octomerge plugin follows ${clean(origin(service.baseUrl))}. Nothing was shared or linked.`, 1);
-  const run = await octomerge(["share", "session", sessionId, `--team=${service.team}`]);
+  const run = await runOtti(["share", "session", sessionId, `--team=${service.team}`]);
   if (!run) throw new CliError("--share needs otti, which is not installed here. Share the session with the team in Octomerge, then link it without --share. Nothing was linked.", 1);
-  if (run.result.code !== 0) throw new CliError(`${run.command} could not share the session with Octomerge team ${clean(service.team)}: ${failure(run.result)}. Nothing was linked.`, 1);
+  if (run.code !== 0) throw new CliError(`otti could not share the session with Octomerge team ${clean(service.team)}: ${failure(run)}. Nothing was linked.`, 1);
   return service.team;
 }
 
 /** How Octomerge shows the issue on your own session: add or remove its work item with otti.
- * Returns whether that happened, a warning when otti is missing, or a failure and the command that failed. */
+ * Returns whether that happened, a warning when otti is missing, or otti's failure. */
 async function workItem(sessionId: string, change: "add" | "remove", item: ReturnType<typeof r5dIssueWorkItem>) {
   const fields = change === "add" ? [`--label=${clean(item.label)}`, `--short-label=${clean(item.shortLabel)}`, `--title=${clean(item.title)}`, `--icon=${item.icon}`] : [];
-  const run = await octomerge(["-s", sessionId, "session", "work-items", change, `--url=${item.url}`, ...fields]);
+  const run = await runOtti(["-s", sessionId, "session", "work-items", change, `--url=${item.url}`, ...fields]);
   if (!run) return { done: false, warning: `otti is not installed here, so the session's work items in Octomerge are unchanged` };
-  return run.result.code === 0 ? { done: true } : { done: false, command: run.command, failure: failure(run.result) };
+  return run.code === 0 ? { done: true } : { done: false, failure: failure(run) };
 }
 
 async function link(context: PluginCommandContext) {
@@ -151,20 +134,20 @@ async function link(context: PluginCommandContext) {
       throw new CliError(`${error.message} Or run this command again with --share, which shares the session first.`, error.code);
     throw error;
   }
-  const { links, r5d } = result;
+  const { links, r5d: otti } = result;
   const badges = await badgesOf(context, issue);
   const summary = issueSummary(context, issue);
   const item = r5dIssueWorkItem({ url: summary.url, workspaceSlug: issue.workspaceSlug || model.workspace, number: issue.number, title: issue.title });
   const shown = own(linkTo) && !flags["no-work-item"] ? await workItem(linkTo.sessionId, "add", item) : { done: false };
   const linked = links.find((candidate) => isTarget(candidate, linkTo));
-  context.out({ issue: summary, r5d, links, badges, workItem: item, shared: shared === null ? null : { team: shared }, workItemAdded: shown.done }, [
+  context.out({ issue: summary, otti, links, badges, workItem: item, shared: shared === null ? null : { team: shared }, workItemAdded: shown.done }, [
     `Linked Octomerge ${linked ? linkText(linked) : targetText(linkTo)} to !${issue.number} ${clean(issue.title)}.`,
     summary.url,
     shared !== null ? `Shared the session read-only with Octomerge team ${clean(shared)} first.` : undefined,
     shown.done ? `The session shows the issue in Octomerge as ${clean(item.label)}.` : undefined,
   ].filter((line) => line !== undefined).join("\n"));
   if ("warning" in shown && shown.warning) console.error(`threadline: warning: ${shown.warning}.`);
-  if ("failure" in shown && shown.failure) throw new CliError(`Linked the session to !${issue.number}, but ${shown.command} could not add the issue to the session's work items: ${shown.failure}. Linking again changes nothing, so the command can be retried.`, 1);
+  if ("failure" in shown && shown.failure) throw new CliError(`Linked the session to !${issue.number}, but otti could not add the issue to the session's work items: ${shown.failure}. Linking again changes nothing, so the command can be retried.`, 1);
 }
 
 async function unlink(context: PluginCommandContext) {
@@ -172,30 +155,30 @@ async function unlink(context: PluginCommandContext) {
   const linkTo = target(flags);
   const { issue } = await model.issue(context.args[0]!);
   const before = (await model.api.request<Links>(linksPath(issue))).links;
-  const { links, r5d } = await model.api.request<Links>(linksPath(issue), "DELETE", linkTo);
+  const { links, r5d: otti } = await model.api.request<Links>(linksPath(issue), "DELETE", linkTo);
   const removed = before.filter((link) => !links.some((item) => item.url === link.url));
   const summary = issueSummary(context, issue);
   const item = r5dIssueWorkItem({ url: summary.url, workspaceSlug: issue.workspaceSlug || model.workspace, number: issue.number, title: issue.title });
   // Otherwise the session's work item would keep associating it with the issue.
   const hidden = own(linkTo) && !flags["no-work-item"] ? await workItem(linkTo.sessionId, "remove", item) : { done: false };
-  context.out({ issue: summary, r5d, links, removed, workItemRemoved: hidden.done }, [
+  context.out({ issue: summary, otti, links, removed, workItemRemoved: hidden.done }, [
     removed.length ? `Removed the manual link to Octomerge ${removed.map(linkText).join(", ")} from !${issue.number} ${clean(issue.title)}.`
       : `!${issue.number} had no manual link to Octomerge ${targetText(linkTo)}; no link was removed.`,
     hidden.done ? "Removed the issue from the session's work items in Octomerge." : undefined,
     `Remaining manual links: ${links.length}. Work launched from the issue stays linked.`,
   ].filter((line) => line !== undefined).join("\n"));
   if ("warning" in hidden && hidden.warning) console.error(`threadline: warning: ${hidden.warning}.`);
-  if ("failure" in hidden && hidden.failure) throw new CliError(`Removed the manual link, but ${hidden.command} could not remove the issue from the session's work items: ${hidden.failure}.`, 1);
+  if ("failure" in hidden && hidden.failure) throw new CliError(`Removed the manual link, but otti could not remove the issue from the session's work items: ${hidden.failure}.`, 1);
 }
 
 async function links(context: PluginCommandContext) {
   const { model } = context;
   const { issue } = await model.issue(context.args[0]!);
-  const [{ links, r5d }, badges] = await Promise.all([model.api.request<Links>(linksPath(issue)), badgesOf(context, issue)]);
+  const [{ links, r5d: otti }, badges] = await Promise.all([model.api.request<Links>(linksPath(issue)), badgesOf(context, issue)]);
   const summary = issueSummary(context, issue);
-  context.out({ issue: summary, r5d, links, badges }, [`!${issue.number} ${clean(issue.title)}`, describe([
+  context.out({ issue: summary, otti, links, badges }, [`!${issue.number} ${clean(issue.title)}`, describe([
     ["URL", summary.url],
-    ["Octomerge", r5d ? `team ${clean(r5d.team)} at ${clean(r5d.baseUrl)}` : "not configured"],
+    ["Octomerge", otti ? `team ${clean(otti.team)} at ${clean(otti.baseUrl)}` : "not configured"],
     ["Manual links", links.length ? links.map((link) => `${linkText(link)} (${link.available ? "available" : "unavailable: not shared with the team now"})  ${clean(link.url)}`) : "none"],
     ["Badges", badges.length ? badgeLines(badges) : "none"],
   ])].join("\n"));
@@ -209,18 +192,17 @@ export const r5dCli: CliPlugin = {
   id: "r5d",
   spelling: "otti",
   notes: `plugin otti link links Octomerge work to an issue so the issue shows its status, like
-Link Octomerge work in the browser: your own session (OTTI_SESSION_ID, or R5D_SESSION_ID
-in older shells) unless --session or --url names another session or a branch. Threadline
-sees only work shared read-only with the Octomerge team the workspace's plugin follows,
-and waits up to 15 seconds for a session shared moments ago; --share first shares the
-session with that team (otti share session). Linking your own session also adds the issue
-to its work items with otti, so Octomerge shows the issue on the session; unlink removes
-both, and --no-work-item leaves the work items alone. Without otti, as in agents' shells
-from before 2026-11-20, link and unlink run r5dctl instead. Work launched from an issue
-stays linked. links shows an issue's manual links and Octomerge badges.
+Link Octomerge work in the browser: your own session (OTTI_SESSION_ID) unless --session
+or --url names another session or a branch. Threadline sees only work shared read-only
+with the Octomerge team the workspace's plugin follows, and waits up to 15 seconds for a
+session shared moments ago; --share first shares the session with that team (otti share
+session). Linking your own session also adds the issue to its work items with otti, so
+Octomerge shows the issue on the session; unlink removes both, and --no-work-item leaves
+the work items alone. Without otti, link and unlink still make or remove the link, with a
+warning, and --share fails. Work launched from an issue stays linked. links shows an
+issue's manual links and Octomerge badges.
 project and mappings read the plugin's project mappings (git remote, default branch);
-project fails (exit 1) when no mapping names REMOTE or a remote of the checkout.
-The same commands run as plugin r5d, by the plugin's ID.`,
+project fails (exit 1) when no mapping names REMOTE or a remote of the checkout.`,
   commands: [
     {
       name: "link",

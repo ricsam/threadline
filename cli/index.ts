@@ -99,7 +99,7 @@ export function parse(argv: string[]) {
   if (argv.length === 2 && (nouns.includes(argv[0]!) || singles.has(argv[0]!)) && ["--help", "-h"].includes(argv[1]!)) return helpResult(argv[0]);
   const single = singles.has(argv[0]!);
   // plugin PLUGIN COMMAND; a bare plugin or plugin PLUGIN shows help. PLUGIN is a plugin's spelling
-  // or its ID, and the command takes the spelling help shows: plugin r5d link is plugin otti link.
+  // or an alias, and the command takes the spelling help shows: plugin gitmcp project is plugin git-mcp project.
   const plugin = argv[0] === "plugin" && argv[1] !== "list" ? argv[1] : undefined;
   if (argv[0] === "plugin" && (argv.length === 1 || HELP_WORDS.includes(argv[1]!))) return helpResult("plugin");
   if (plugin !== undefined && (argv.length === 2 || HELP_WORDS.includes(argv[2]!))) return helpResult(pluginCommandName(plugin));
