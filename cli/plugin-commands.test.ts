@@ -16,9 +16,9 @@ const { state, cli: run, json: runJson, rest, issue } = harness("plugin-commands
     { ...gitmcpPlugin, check: undefined, task: undefined, hook: undefined }],
   r5dShareWaitMs: 50,
 });
-// These tests must never run the real otti, or r5dctl as older shells call it, which would change
-// the Octomerge session running them: PATH never holds a directory with either, and fakes record
-// their calls instead. PATH holds the fake r5dctl; tests that want otti put its directory first.
+// These tests must never run the real otti, which would change the Octomerge session running
+// them: PATH never holds a directory with it, or with r5dctl, its name in older shells, and fakes
+// record their calls instead. PATH holds the fake otti; tests that check r5dctl never runs add it.
 const withoutOctomerge = (process.env.PATH ?? "").split(delimiter).filter((dir) => dir && !["otti", "r5dctl"].some((name) => existsSync(join(dir, name)))).join(delimiter);
 const FAKE = `#!/bin/sh
 for argument in "$(basename "$0")" "$@"; do printf '%s\\037' "$argument"; done >> "$FAKE_LOG"
@@ -27,17 +27,17 @@ if [ -n "$FAKE_FAIL" ]; then printf '%s\\n' "$FAKE_FAIL" >&2; exit 3; fi
 printf 'ok\\n'
 `;
 let fake: string, log: string;
-// An agent's shell names Octomerge's variables OTTI_*; tests of shells from before the rename set
-// R5D_* instead. The variables of the session running the tests never reach the CLI.
+// An agent's shell names Octomerge's variables OTTI_*. The CLI ignores R5D_*, their names before
+// the rename, which tests set to show it. The variables of the session running the tests never reach the CLI.
 const defaults = () => ({ PATH: `${join(fake, "bin")}${delimiter}${withoutOctomerge}`, OTTI_SESSION_ID: "agent", OTTI_BASE_URL: undefined,
   R5D_SESSION_ID: undefined, R5D_BASE_URL: undefined, FAKE_LOG: log, FAKE_FAIL: undefined, GIT_CEILING_DIRECTORIES: tmpdir() });
 beforeAll(() => {
-  fake = mkdtempSync(join(tmpdir(), "threadline-cli-fake-r5dctl-"));
+  fake = mkdtempSync(join(tmpdir(), "threadline-cli-fake-otti-"));
   log = join(fake, "calls.log");
   mkdirSync(join(fake, "bin"));
-  writeFileSync(join(fake, "bin", "r5dctl"), FAKE, { mode: 0o755 });
-  mkdirSync(join(fake, "otti"));
-  writeFileSync(join(fake, "otti", "otti"), FAKE, { mode: 0o755 });
+  writeFileSync(join(fake, "bin", "otti"), FAKE, { mode: 0o755 });
+  mkdirSync(join(fake, "r5dctl"));
+  writeFileSync(join(fake, "r5dctl", "r5dctl"), FAKE, { mode: 0o755 });
   for (const [key, value] of Object.entries(defaults())) if (value === undefined) delete process.env[key]; else process.env[key] = value;
 });
 afterAll(() => rmSync(fake, { recursive: true, force: true }));
@@ -45,7 +45,7 @@ beforeEach(() => rmSync(log, { force: true }));
 type Env = Record<string, string | undefined>;
 const cli = (argv: string[], env: Env = {}) => run(argv, { ...defaults(), ...env });
 const json = (argv: string[], env: Env = {}) => runJson(argv, { ...defaults(), ...env });
-/** The fakes' calls, each as the command that ran (otti or r5dctl) followed by its arguments. */
+/** The fakes' calls, each as the command that ran (otti; r5dctl never should) followed by its arguments. */
 const runs = () => existsSync(log) ? readFileSync(log, "utf8").split("\n").filter(Boolean).map((line) => line.split("\x1f").slice(0, -1)) : [];
 /** The fakes' calls, each as its argument list. */
 const calls = () => runs().map((call) => call.slice(1));
@@ -83,6 +83,8 @@ async function inside<T>(directory: string, action: () => Promise<T>): Promise<T
   try { return await action(); } finally { process.chdir(previous); }
 }
 const canonical = (number: number) => `http://localhost:3000/w/team/issues/${number}`;
+/** The usage error of a command run by the Octomerge plugin's ID, which runs nothing. */
+const noR5d = "No plugin r5d has CLI commands. Plugins with commands: github, git-mcp, otti. Run threadline plugin list.";
 
 test("plugin list shows which plugins are enabled in the selected workspace, and a disabled plugin's command says so", async () => {
   const listed = await json(["plugin", "list"]);
@@ -102,7 +104,7 @@ test("plugin list shows which plugins are enabled in the selected workspace, and
     summary: "Link an Octomerge session (your own by default) or branch to an issue, and show the issue on your session in Octomerge." });
   const disabled = { code: 1, error: "The Octomerge plugin is not enabled for you in workspace team, so threadline plugin otti links is unavailable there. A workspace administrator enables it, for every member or for selected members, under Workspace settings → Plugins; threadline plugin list shows the plugins enabled for you in a workspace." };
   expect(await cli(["plugin", "otti", "links", "1"])).toMatchObject(disabled);
-  expect(await cli(["plugin", "r5d", "links", "1"])).toMatchObject(disabled);
+  expect(await cli(["plugin", "r5d", "links", "1"])).toMatchObject({ code: 2, error: noR5d });
   expect(await cli(["plugin", "github", "project", "acme/website"])).toMatchObject({ code: 1, error: expect.stringMatching(/^The GitHub plugin is not enabled for you in workspace team, so threadline plugin github project/) });
   expect(calls()).toEqual([]);
 
@@ -114,7 +116,7 @@ test("plugin list shows which plugins are enabled in the selected workspace, and
     "git-mcp  git-mcp    no       project, mappings",
     "otti     Octomerge  yes      link, unlink, links, project, mappings",
     "",
-    "ENABLED is for you in workspace team. Run threadline plugin PLUGIN --help for a plugin's commands (plugin gitmcp is plugin git-mcp, plugin r5d is plugin otti).",
+    "ENABLED is for you in workspace team. Run threadline plugin PLUGIN --help for a plugin's commands (plugin gitmcp is plugin git-mcp).",
   ].join("\n"));
   expect((await cli(["plugin", "list", "--no-headers"])).stdout.split("\n")[0]).toMatch(/^github\s+GitHub\s+no/);
   // A read-only key reads them too; plugins belong to workspaces, so another workspace has none.
@@ -212,27 +214,28 @@ test("plugin otti project and mappings read the Octomerge plugin's project mappi
   ].join("\n"));
   expect(JSON.stringify([found, await json(["plugin", "otti", "mappings"])])).not.toContain("secret");
   expect(await cli(["plugin", "otti", "project", "acme/website-docs"])).toMatchObject({ code: 1, error: expect.stringContaining("threadline plugin otti mappings lists the project mappings you can read.") });
-  // plugin r5d, by the plugin's ID, runs the same commands.
-  expect(await inside(directory, () => cli(["plugin", "r5d", "project"]))).toEqual(await inside(directory, () => cli(["plugin", "otti", "project"])));
-  expect(await cli(["plugin", "r5d", "mappings"])).toEqual(listed);
-  expect(await cli(["plugin", "r5d", "project", "acme/website-docs"])).toEqual(await cli(["plugin", "otti", "project", "acme/website-docs"]));
+  // The plugin's ID, r5d, runs none of its commands.
+  expect(await inside(directory, () => cli(["plugin", "r5d", "project"]))).toMatchObject({ code: 2, error: noR5d });
+  expect(await cli(["plugin", "r5d", "mappings"])).toMatchObject({ code: 2, error: noR5d });
 });
 
-test("plugin otti link links your own session and shows the issue on it with r5dctl; unlink removes both", async () => {
+test("plugin otti link links your own session and shows the issue on it with otti; unlink removes both", async () => {
   await enableR5d();
   const target = await issue("# Agent work");
   const number = target.number, url = canonical(number);
   const linked = await json(["plugin", "otti", "link", String(number)]);
   expect(linked).toMatchObject({
     issue: { id: target.id, number, title: "Agent work", url },
-    r5d: { baseUrl: "https://r5d.example", team: "acme" },
+    otti: { baseUrl: "https://r5d.example", team: "acme" },
     links: [{ url: `${team}/s/agent`, kind: "session", title: "Agent on main", available: true }],
     workItem: { url, label: `team!${number}`, shortLabel: `!${number}`, title: "Agent work", icon: "issue" },
     shared: null, workItemAdded: true,
   });
+  // The Octomerge service and team are otti, as in the MCP tools' results.
+  expect(Object.keys(linked)).toEqual(["issue", "otti", "links", "badges", "workItem", "shared", "workItemAdded"]);
   expect(linked.badges.map((badge: { externalId: string; status: string }) => [badge.externalId, badge.status])).toEqual([["session:agent", "Running"]]);
   const added = ["-s", "agent", "session", "work-items", "add", `--url=${url}`, `--label=team!${number}`, `--short-label=!${number}`, "--title=Agent work", "--icon=issue"];
-  expect(calls()).toEqual([added]);
+  expect(runs()).toEqual([["otti", ...added]]);
   // Linking again changes nothing on the server and refreshes the work item.
   expect(await cli(["plugin", "otti", "link", `!${number}`])).toMatchObject({ code: 0, stderr: "",
     stdout: `Linked Octomerge session Agent on main to !${number} Agent work.\n${url}\nThe session shows the issue in Octomerge as team!${number}.` });
@@ -245,9 +248,11 @@ test("plugin otti link links your own session and shows the issue on it with r5d
   // The issue page shows the badge's sessions the same way.
   expect((await cli(["issue", "view", String(number)])).stdout).toMatch(/^\s+Octomerge session Agent on main \(Running\)$/m);
   expect((await json(["plugin", "otti", "links", String(number)], { THREADLINE_TOKEN: state.readKey })).links).toEqual(linked.links);
+  expect(Object.keys(await json(["plugin", "otti", "links", String(number)]))).toEqual(["issue", "otti", "links", "badges"]);
 
   const unlinked = await json(["plugin", "otti", "unlink", String(number)]);
-  expect(unlinked).toMatchObject({ links: [], removed: [{ url: `${team}/s/agent`, kind: "session" }], workItemRemoved: true });
+  expect(unlinked).toMatchObject({ otti: { baseUrl: "https://r5d.example", team: "acme" }, links: [], removed: [{ url: `${team}/s/agent`, kind: "session" }], workItemRemoved: true });
+  expect(unlinked).not.toHaveProperty("r5d");
   expect(calls().at(-1)).toEqual(["-s", "agent", "session", "work-items", "remove", `--url=${url}`]);
   expect((await cli(["plugin", "otti", "unlink", String(number)])).stdout).toContain(`!${number} had no manual link to Octomerge session agent (your session); no link was removed.`);
 
@@ -307,44 +312,39 @@ test("plugin otti link --share shares the session with the plugin's team first, 
   expect(await attempt({ THREADLINE_TOKEN: state.aliceKey })).toMatchObject({ code: 4, error: `You cannot edit !${second.number}, so you cannot link work to it. Nothing was shared or linked.` });
   expect(calls()).toEqual([]);
   // A failed share links nothing.
-  expect(await attempt({ FAKE_FAIL: "Team not found (team_not_found)" })).toMatchObject({ code: 1, error: "r5dctl could not share the session with Octomerge team acme: Team not found (team_not_found). Nothing was linked." });
+  expect(await attempt({ FAKE_FAIL: "Team not found (team_not_found)" })).toMatchObject({ code: 1, error: "otti could not share the session with Octomerge team acme: Team not found (team_not_found). Nothing was linked." });
   expect(calls()).toEqual([["share", "session", "agent", "--team=acme"]]);
   expect(await attempt({ PATH: withoutOctomerge })).toMatchObject({ code: 1, error: "--share needs otti, which is not installed here. Share the session with the team in Octomerge, then link it without --share. Nothing was linked." });
   expect((await rest(`/api/issues/${second.id}/r5d-links`)).links).toEqual([]);
 });
 
-test("plugin otti link reads OTTI_SESSION_ID and OTTI_BASE_URL, and R5D_SESSION_ID and R5D_BASE_URL where they are unset", async () => {
+test("plugin otti link reads OTTI_SESSION_ID and OTTI_BASE_URL, and never R5D_SESSION_ID or R5D_BASE_URL", async () => {
   await enableR5d();
-  const [first, second] = [await issue("# Older shell"), await issue("# Both names")];
-  // A shell from before Octomerge renamed its variables: R5D_SESSION_ID is your own session.
-  const older = { OTTI_SESSION_ID: undefined, R5D_SESSION_ID: "agent" };
-  expect(await json(["plugin", "otti", "link", String(first.number)], older)).toMatchObject({ links: [{ kind: "session", title: "Agent on main" }], workItemAdded: true });
-  expect(calls().map((call) => call.slice(0, 5))).toEqual([["-s", "agent", "session", "work-items", "add"]]);
-  expect((await cli(["plugin", "otti", "unlink", String(first.number)], older)).stdout).toContain("Removed the issue from the session's work items in Octomerge.");
-  // Where both are set, OTTI_SESSION_ID wins.
-  expect(await json(["plugin", "otti", "link", String(second.number)], { OTTI_SESSION_ID: "agent", R5D_SESSION_ID: "other" }))
+  const target = await issue("# Older names");
+  // R5D_SESSION_ID, the variable's name before Octomerge renamed it, names no session of your own.
+  expect(await cli(["plugin", "otti", "link", String(target.number)], { OTTI_SESSION_ID: undefined, R5D_SESSION_ID: "agent" }))
+    .toMatchObject({ code: 2, error: "Pass --session ID or --url URL: OTTI_SESSION_ID is not set, so there is no session of your own." });
+  expect((await rest(`/api/issues/${target.id}/r5d-links`)).links).toEqual([]);
+  // Where both are set, only OTTI_SESSION_ID counts.
+  expect(await json(["plugin", "otti", "link", String(target.number)], { OTTI_SESSION_ID: "agent", R5D_SESSION_ID: "other" }))
     .toMatchObject({ links: [{ title: "Agent on main" }], workItemAdded: true });
-  expect(calls().map((call) => call.slice(0, 2))).toEqual([["-s", "agent"], ["-s", "agent"], ["-s", "agent"]]);
-  // A malformed session ID is reported by the variable it came from.
-  expect(await cli(["plugin", "otti", "link", "1"], { ...older, R5D_SESSION_ID: "a b" })).toMatchObject({ code: 2, error: "R5D_SESSION_ID is not an Octomerge session ID; pass --session ID." });
+  expect(calls().map((call) => call.slice(0, 2))).toEqual([["-s", "agent"]]);
   expect(await cli(["plugin", "otti", "link", "1"], { OTTI_SESSION_ID: "a b", R5D_SESSION_ID: "agent" })).toMatchObject({ code: 2, error: "OTTI_SESSION_ID is not an Octomerge session ID; pass --session ID." });
-  // --share checks the deployment the session runs on: OTTI_BASE_URL, or else R5D_BASE_URL.
+  // --share checks the deployment the session runs on by OTTI_BASE_URL alone.
   rmSync(log, { force: true });
-  const share = (env: Env) => cli(["plugin", "otti", "link", String(first.number), "--share"], env);
-  const elsewhere = "This session runs on https://r5d.dev, but the workspace's Octomerge plugin follows https://r5d.example. Nothing was shared or linked.";
-  expect(await share({ ...older, R5D_BASE_URL: "https://r5d.dev" })).toMatchObject({ code: 1, error: elsewhere });
-  expect(await share({ OTTI_BASE_URL: "https://r5d.dev", R5D_BASE_URL: "https://r5d.example" })).toMatchObject({ code: 1, error: elsewhere });
+  const share = (env: Env) => cli(["plugin", "otti", "link", String(target.number), "--share"], env);
+  expect(await share({ OTTI_BASE_URL: "https://r5d.dev", R5D_BASE_URL: "https://r5d.example" })).toMatchObject({ code: 1,
+    error: "This session runs on https://r5d.dev, but the workspace's Octomerge plugin follows https://r5d.example. Nothing was shared or linked." });
   expect(calls()).toEqual([]);
-  expect(await share({ OTTI_BASE_URL: "https://r5d.example", R5D_BASE_URL: "https://r5d.dev" })).toMatchObject({ code: 0 });
-  expect(await share({ ...older, R5D_BASE_URL: "https://r5d.example" })).toMatchObject({ code: 0 });
-  expect(calls().map((call) => call.slice(0, 3))).toEqual([["share", "session", "agent"], ["-s", "agent", "session"], ["share", "session", "agent"], ["-s", "agent", "session"]]);
+  expect(await share({ R5D_BASE_URL: "https://r5d.dev" })).toMatchObject({ code: 0 });
+  expect(calls().map((call) => call.slice(0, 3))).toEqual([["share", "session", "agent"], ["-s", "agent", "session"]]);
 });
 
-test("plugin otti link reports r5dctl problems without hiding the link it made", async () => {
+test("plugin otti link reports otti problems without hiding the link it made", async () => {
   await enableR5d();
   const target = await issue("# Work items");
   const failed = await cli(["plugin", "otti", "link", String(target.number)], { FAKE_FAIL: "Session not found (session_not_found)" });
-  expect(failed).toMatchObject({ code: 1, error: `Linked the session to !${target.number}, but r5dctl could not add the issue to the session's work items: Session not found (session_not_found). Linking again changes nothing, so the command can be retried.` });
+  expect(failed).toMatchObject({ code: 1, error: `Linked the session to !${target.number}, but otti could not add the issue to the session's work items: Session not found (session_not_found). Linking again changes nothing, so the command can be retried.` });
   expect(failed.stdout).toStartWith(`Linked Octomerge session Agent on main to !${target.number} Work items.`);
   expect((await rest(`/api/issues/${target.id}/r5d-links`)).links).toHaveLength(1);
   const missing = await cli(["plugin", "otti", "link", String(target.number)], { PATH: withoutOctomerge });
@@ -354,13 +354,13 @@ test("plugin otti link reports r5dctl problems without hiding the link it made",
     .toMatchObject({ code: 2, error: "Pass --session ID or --url URL: OTTI_SESSION_ID is not set, so there is no session of your own." });
 });
 
-test("plugin otti link and unlink run otti, and r5dctl only where there is no otti, never both", async () => {
+test("plugin otti link and unlink run otti, never r5dctl, its name in older shells", async () => {
   await enableR5d();
   const target = await issue("# Renamed CLI");
   const number = target.number, url = canonical(number);
   const added = ["-s", "agent", "session", "work-items", "add", `--url=${url}`, `--label=team!${number}`, `--short-label=!${number}`, "--title=Renamed CLI", "--icon=issue"];
   // Where both exist, otti runs, once for each change, and r5dctl never does.
-  const both = { PATH: `${join(fake, "otti")}${delimiter}${defaults().PATH}` };
+  const both = { PATH: `${join(fake, "r5dctl")}${delimiter}${defaults().PATH}` };
   expect(await json(["plugin", "otti", "link", String(number), "--share"], both)).toMatchObject({ shared: { team: "acme" }, workItemAdded: true });
   expect(runs()).toEqual([["otti", "share", "session", "agent", "--team=acme"], ["otti", ...added]]);
   rmSync(log, { force: true });
@@ -371,32 +371,30 @@ test("plugin otti link and unlink run otti, and r5dctl only where there is no ot
     .toMatchObject({ code: 1, error: "Removed the manual link, but otti could not remove the issue from the session's work items: Session not found (session_not_found)." });
   expect(runs()).toEqual([["otti", "share", "session", "agent", "--team=acme"], ["otti", "-s", "agent", "session", "work-items", "remove", `--url=${url}`]]);
   rmSync(log, { force: true });
-  // Where only r5dctl exists, as in agents' shells from before 2026-11-20, it runs instead.
-  expect(await json(["plugin", "otti", "link", String(number)])).toMatchObject({ workItemAdded: true });
-  expect(runs()).toEqual([["r5dctl", ...added]]);
+  // Where only r5dctl exists, nothing runs: the link is made with a warning, and --share refuses.
+  const older = { PATH: `${join(fake, "r5dctl")}${delimiter}${withoutOctomerge}` };
+  expect(await cli(["plugin", "otti", "link", String(number)], older))
+    .toMatchObject({ code: 0, stderr: "threadline: warning: otti is not installed here, so the session's work items in Octomerge are unchanged." });
+  expect(await cli(["plugin", "otti", "link", String(number), "--share"], older))
+    .toMatchObject({ code: 1, error: "--share needs otti, which is not installed here. Share the session with the team in Octomerge, then link it without --share. Nothing was linked." });
+  expect(runs()).toEqual([]);
 });
 
-test("plugin r5d, by the plugin's ID, runs the same commands as plugin otti, with the same output", async () => {
+test("plugin r5d, by the plugin's ID, runs nothing: the commands are plugin otti", async () => {
   await enableR5d();
-  const target = await issue("# Either spelling");
+  const target = await issue("# Only otti");
   const number = String(target.number);
-  // Linking again changes nothing, so each spelling links the same way and refreshes the same work item.
-  const linked = await cli(["plugin", "r5d", "link", number, "--share"]);
-  expect(linked).toMatchObject({ code: 0, stderr: "", stdout: expect.stringContaining(`Linked Octomerge session Agent on main to !${number} Either spelling.`) });
-  expect(await cli(["plugin", "otti", "link", number, "--share"])).toEqual(linked);
-  const [first, second] = [calls().slice(0, 2), calls().slice(2)];
-  expect(first.map((call) => call.slice(0, 3))).toEqual([["share", "session", "agent"], ["-s", "agent", "session"]]);
-  expect(second).toEqual(first);
-  expect(await json(["plugin", "r5d", "links", number])).toEqual(await json(["plugin", "otti", "links", number]));
-  expect((await cli(["plugin", "r5d", "unlink", number])).stdout).toContain(`Removed the manual link to Octomerge session Agent on main from !${number} Either spelling.`);
-  expect(calls().at(-1)!.slice(0, 5)).toEqual(["-s", "agent", "session", "work-items", "remove"]);
+  for (const argv of [["plugin", "r5d", "link", number, "--share"], ["plugin", "r5d", "links", number], ["plugin", "r5d", "unlink", number], ["plugin", "r5d"], ["plugin", "r5d", "--help"], ["plugin", "r5d", "link", "--help"]])
+    expect(await cli(argv)).toEqual({ code: 2, stdout: "", stderr: "", error: noR5d });
+  expect(calls()).toEqual([]);
+  expect((await rest(`/api/issues/${target.id}/r5d-links`)).links).toEqual([]);
 });
 
 test("plugin commands follow an issue URL's workspace and check usage before any request", async () => {
   for (const [argv, error] of [
     [["plugin", "otti", "link"], "plugin otti link expects one issue: plugin otti link ISSUE."],
-    // Messages spell the commands plugin otti, also when they ran as plugin r5d.
-    [["plugin", "r5d", "link"], "plugin otti link expects one issue: plugin otti link ISSUE."],
+    // The plugin's ID runs nothing, not even a usage check.
+    [["plugin", "r5d", "link"], noR5d],
     [["plugin", "otti", "link", "abc"], "Expected an issue number, !NUMBER or issue URL, not \"abc\"."],
     [["plugin", "otti", "link", "1", "--session", "a b"], "--session takes an Octomerge session ID, such as your own OTTI_SESSION_ID."],
     [["plugin", "otti", "link", "1", "--url", " "], "--url takes a session or branch URL from the team's pages in Octomerge."],
@@ -405,10 +403,9 @@ test("plugin commands follow an issue URL's workspace and check usage before any
     [["plugin", "otti", "link", "1", "--bogus"], "Unsupported option: --bogus"],
     [["plugin", "otti", "links", "1", "--share"], "Unsupported option: --share"],
     [["plugin", "otti", "links", "1", "-o", "wide"], "-o wide applies to list output, not plugin otti links."],
-    [["plugin", "r5d", "links", "1", "-o", "wide"], "-o wide applies to list output, not plugin otti links."],
-    [["plugin", "r5d", "links", "http://elsewhere.example/w/team/issues/1"], "Issue URL must belong to THREADLINE_HOST and have no credentials, query or fragment."],
+    [["plugin", "otti", "links", "http://elsewhere.example/w/team/issues/1"], "Issue URL must belong to THREADLINE_HOST and have no credentials, query or fragment."],
     [["plugin", "otti", "nope"], "The Octomerge plugin has no command nope. Its commands: link, unlink, links, project, mappings. Run threadline plugin otti --help."],
-    [["plugin", "r5d", "nope"], "The Octomerge plugin has no command nope. Its commands: link, unlink, links, project, mappings. Run threadline plugin otti --help."],
+    [["plugin", "r5d", "nope"], noR5d],
     [["plugin", "github", "project", "a", "b"], "plugin github project takes at most one remote."],
     [["plugin", "github", "nope"], "The GitHub plugin has no command nope. Its commands: project, mappings. Run threadline plugin github --help."],
     [["plugin", "gitmcp", "nope"], "The git-mcp plugin has no command nope. Its commands: project, mappings. Run threadline plugin git-mcp --help."],
@@ -422,7 +419,6 @@ test("plugin commands follow an issue URL's workspace and check usage before any
   expect(await cli(["plugin", "otti", "links", `${state.host}/w/other/issues/1`])).toMatchObject({ code: 2, error: "Issue URL workspace conflicts with --workspace or THREADLINE_WORKSPACE." });
   expect(await cli(["plugin", "otti", "links", `${state.host}/w/other/issues/1`], { THREADLINE_WORKSPACE: undefined })).toMatchObject({ code: 1, error: expect.stringMatching(/^The Octomerge plugin is not enabled for you in workspace other/) });
   expect((await json(["plugin", "otti", "links", `${state.host}/w/team/issues/${target.number}`], { THREADLINE_WORKSPACE: undefined })).issue.number).toBe(target.number);
-  expect((await json(["plugin", "r5d", "links", `${state.host}/w/team/issues/${target.number}`], { THREADLINE_WORKSPACE: undefined })).issue.number).toBe(target.number);
   expect(calls()).toEqual([]);
 });
 
@@ -450,11 +446,12 @@ test("plugin help lists the plugins' commands, spelled plugin otti for the Octom
   expect((await cli(["plugin"])).stdout).toBe(help.stdout);
   const otti = await cli(["plugin", "otti"]);
   expect(otti.stdout).toContain("plugin otti link links Octomerge work to an issue");
-  expect(otti.stdout).toContain("your own session (OTTI_SESSION_ID, or R5D_SESSION_ID\nin older shells)");
-  expect(otti.stdout).toContain("\nThe same commands run as plugin r5d, by the plugin's ID.\n");
+  expect(otti.stdout).toContain("your own session (OTTI_SESSION_ID) unless --session\n");
+  expect(otti.stdout).toContain("Without otti, link and unlink still make or remove the link, with a\nwarning, and --share fails.");
+  // Help names neither the plugin's ID nor the old variables and CLI.
+  expect(otti.stdout).not.toMatch(/r5d|R5D_/i);
   expect(otti.stdout).not.toContain("plugin github project");
-  // Help for the r5d spelling is the same help.
-  for (const argv of [["plugin", "otti", "--help"], ["plugin", "r5d"], ["plugin", "r5d", "--help"], ["plugin", "r5d", "link", "--help"], ["plugin", "otti", "link", "-h"]])
+  for (const argv of [["plugin", "otti", "--help"], ["plugin", "otti", "link", "--help"], ["plugin", "otti", "link", "-h"]])
     expect((await cli(argv)).stdout).toBe(otti.stdout);
   expect((await cli(["plugin", "github", "project", "--help"])).stdout).toContain("  plugin github project [REMOTE]\n");
   const gitmcp = await cli(["plugin", "git-mcp"]);
@@ -463,7 +460,8 @@ test("plugin help lists the plugins' commands, spelled plugin otti for the Octom
   expect((await cli(["plugin", "gitmcp", "--help"])).stdout).toBe(gitmcp.stdout);
   const all = (await cli(["--help"])).stdout;
   expect(all).toContain("  plugin otti unlink ISSUE [--session ID | --url URL] [--no-work-item]\n");
-  // No help line spells a command plugin r5d or plugin gitmcp.
+  // No help line spells a command plugin r5d or plugin gitmcp, and no help names r5d at all.
   expect(all).not.toMatch(/^ {2}plugin (?:r5d|gitmcp) /m);
+  expect(all).not.toMatch(/r5d|R5D_/i);
   expect(calls()).toEqual([]);
 });

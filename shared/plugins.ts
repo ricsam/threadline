@@ -47,7 +47,7 @@ export const R5D_NAME_MAX_LENGTH = 40;
  * **Implement with Octomerge**. That is the plugin's Display name setting, or
  * Octomerge when it is blank. The plugin keeps its ID, `r5d`, in API paths, stored
  * settings and data. Its MCP tools are `otti_…` and its CLI commands `plugin otti`,
- * after Octomerge's CLI, and `plugin r5d` by the ID.
+ * after Octomerge's CLI.
  */
 export function r5dDisplayName(values?: Record<string, unknown> | null): string {
   const value = values?.displayName;

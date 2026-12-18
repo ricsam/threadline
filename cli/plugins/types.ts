@@ -48,9 +48,12 @@ export type PluginCommand = {
 /** A plugin's CLI contribution, by the ID of the server plugin it belongs to. */
 export type CliPlugin = {
   id: string;
-  /** How help, usage and messages spell the plugin after `plugin` when not by its ID, which
-   * works as well: r5d's commands are `plugin otti`, after Octomerge's CLI. */
+  /** How help, usage and messages spell the plugin after `plugin`, its ID unless set: r5d's
+   * commands are `plugin otti`, after Octomerge's CLI, and its ID does not run them. */
   spelling?: string;
+  /** Other words that run its commands after `plugin`, which help and messages never use:
+   * git-mcp's commands also run as `plugin gitmcp`, by its ID. */
+  aliases?: string[];
   commands: PluginCommand[];
   /** Help paragraphs after the plugin's command lines. */
   notes?: string;

@@ -12,11 +12,13 @@ import type { CliPlugin, Flags, PluginCommand, PluginConfig } from "./types";
 /** Plugins' CLI commands, `threadline plugin PLUGIN COMMAND`: first-party compiled modules
  * only, like the server's and the browser's plugin registries. A command runs only while its
  * plugin is enabled for the caller in the selected workspace: for all of its members, or for them.
- * PLUGIN is the plugin's spelling or its ID: plugin otti and plugin r5d run the same commands,
- * as do plugin git-mcp and plugin gitmcp. */
+ * PLUGIN is the plugin's spelling or one of its aliases: plugin git-mcp and plugin gitmcp run
+ * the same commands. The Octomerge plugin's commands run only as plugin otti, not by its ID. */
 export const cliPlugins: CliPlugin[] = [githubCli, gitmcpCli, r5dCli];
 /** How help, usage and messages spell a plugin: otti for r5d, git-mcp for gitmcp, otherwise its ID. */
 const spelling = (plugin: CliPlugin) => plugin.spelling ?? plugin.id;
+/** The words that run a plugin's commands after `plugin`: its spelling, then its aliases. */
+const words = (plugin: CliPlugin) => [spelling(plugin), ...(plugin.aliases ?? [])];
 const COMMAND_NAME = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 /** A malformed or repeated command name or plugin spelling (list is plugin list), or a plugin
  * the server does not have, is a programming error. */
@@ -24,7 +26,7 @@ const spellings = new Set(["list"]);
 for (const plugin of cliPlugins) {
   const names = new Set<string>();
   if (!pluginRegistry.some((entry) => entry.id === plugin.id)) throw new Error(`Unknown plugin ${plugin.id}`);
-  for (const word of new Set([plugin.id, spelling(plugin)])) {
+  for (const word of words(plugin)) {
     if (!COMMAND_NAME.test(word) || spellings.has(word)) throw new Error(`Invalid spelling ${word} of plugin ${plugin.id}`);
     spellings.add(word);
   }
@@ -61,17 +63,17 @@ export const pluginSections: Record<string, string[]> = {
   ...Object.fromEntries(cliPlugins.map((plugin) => [`plugin ${spelling(plugin)}`, [`  plugin list\n${commandLines(plugin)}`, [GENERAL_NOTES, ...(plugin.notes ? [plugin.notes] : [])].join("\n\n")]])),
 };
 
-/** The plugin command of `plugin PLUGIN COMMAND`, by the plugin's spelling or ID, or a usage
- * error naming what exists. */
+/** The plugin command of `plugin PLUGIN COMMAND`, by the plugin's spelling or an alias, or a
+ * usage error naming what exists. */
 function pluginCommand(word: string, name: string | undefined): { plugin: CliPlugin; command: PluginCommand | undefined } {
-  const plugin = cliPlugins.find((item) => item.id === word || item.spelling === word);
+  const plugin = cliPlugins.find((item) => words(item).includes(word));
   if (!plugin) throw new CliError(`No plugin ${clean(word)} has CLI commands. Plugins with commands: ${cliPlugins.map(spelling).join(", ")}. Run threadline plugin list.`, 2);
   const command = name === undefined ? undefined : plugin.commands.find((item) => item.name === name);
   if (name !== undefined && !command) throw new CliError(`The ${metadata(plugin).name} plugin has no command ${clean(name)}. Its commands: ${plugin.commands.map((item) => item.name).join(", ")}. Run threadline plugin ${spelling(plugin)} --help.`, 2);
   return { plugin, command };
 }
-/** `plugin PLUGIN [COMMAND]` as help and messages spell it, whichever spelling it was given in:
- * plugin r5d link is plugin otti link. A usage error names what exists. */
+/** `plugin PLUGIN [COMMAND]` as help and messages spell it, whichever word it was given in:
+ * plugin gitmcp project is plugin git-mcp project. A usage error names what exists. */
 export function pluginCommandName(word: string, name?: string): string {
   const { plugin, command } = pluginCommand(word, name);
   return command ? key(plugin, command) : `plugin ${spelling(plugin)}`;
@@ -123,10 +125,10 @@ export async function runPluginCommand(command: string, context: PluginRunContex
       enabled: config ? config.plugins.some((entry) => entry.id === plugin.id) : null,
       commands: plugin.commands.map((item) => ({ name: item.name, usage: `threadline ${usageLine(plugin, item)}`, summary: item.summary })),
     }));
-    // PLUGIN is the word to type after `plugin`, its spelling; the ID works there too.
+    // PLUGIN is the word to type after `plugin`, its spelling; an alias works there too.
     const rows = plugins.map((plugin, index) => [spelling(cliPlugins[index]!), plugin.name, plugin.enabled === null ? "unknown" : plugin.enabled ? "yes" : "no",
       plugin.commands.map((item) => item.name).join(", ")]);
-    const aliases = cliPlugins.filter((plugin) => spelling(plugin) !== plugin.id).map((plugin) => `plugin ${plugin.id} is plugin ${spelling(plugin)}`);
+    const aliases = cliPlugins.flatMap((plugin) => (plugin.aliases ?? []).map((alias) => `plugin ${alias} is plugin ${spelling(plugin)}`));
     out({ workspace: model.workspace, plugins }, [
       grid(["PLUGIN", "NAME", "ENABLED", "COMMANDS"], rows, { noHeaders: format.noHeaders }),
       "",
