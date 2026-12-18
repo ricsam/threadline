@@ -14,7 +14,7 @@ export type PluginMcpContext = {
   workspaceSlug: string;
 };
 export type PluginMcpTool<S extends z.ZodRawShape = z.ZodRawShape> = {
-  /** `<plugin id>_<name>`: lowercase letters, digits and single underscores. */
+  /** `<prefix>_<name>`, the prefix being the plugin's mcpToolPrefix or ID: lowercase letters, digits and single underscores. */
   name: string;
   description: string;
   /** Input fields; the MCP layer adds `workspace` and rejects unknown fields. */

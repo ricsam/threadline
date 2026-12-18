@@ -4,8 +4,9 @@ import { pluginMcpTool, type PluginMcpContext } from "./mcp-tools";
 import { r5dIssueWorkItem, type ExternalLink, type R5dManualLink } from "../../shared/plugins";
 import type { IssueDetail } from "../../shared/types";
 
-// Agents read these texts: they name the product Octomerge and the variable of its agents'
-// shells. Identifiers keep the plugin's ID: the tool names, the r5d field and the API path.
+// Agents read these names and texts: the product is Octomerge, the tools and the otti field are
+// named after its CLI, otti, and OTTI_SESSION_ID is the variable of its agents' shells. The
+// plugin keeps its ID, r5d, in the REST path and field below and in its badges' data.
 const sessionId = z.string().trim().min(1).max(200).regex(/^[A-Za-z0-9][A-Za-z0-9._-]*$/)
   .describe("An Octomerge session ID, such as your own OTTI_SESSION_ID");
 const url = z.string().trim().min(1).max(4096)
@@ -35,40 +36,40 @@ function linkTargetOf(input: { sessionId?: string; url?: string }) {
 
 export const r5dMcpTools = [
   pluginMcpTool({
-    name: "r5d_links_get",
-    description: "Read an issue's links to Octomerge work: its manual links (sessions and branches, each available while shared with the Octomerge team) and badges, the Octomerge activity the issue shows now, including work launched from it. r5d.baseUrl and r5d.team are the Octomerge service and team that the Octomerge plugin of the issue's workspace follows. Requires the Octomerge plugin enabled in that workspace.",
+    name: "otti_links_get",
+    description: "Read an issue's links to Octomerge work: its manual links (sessions and branches, each available while shared with the Octomerge team) and badges, the Octomerge activity the issue shows now, including work launched from it. otti.baseUrl and otti.team are the Octomerge service and team that the Octomerge plugin of the issue's workspace follows. Requires the Octomerge plugin enabled in that workspace.",
     input: issueTarget,
     write: false,
     async run(input, context) {
       const id = await context.resolveIssue(input);
-      const [{ issue }, { links, r5d }, shown] = await Promise.all([issueOf(context, id), context.rest<Links>(linksPath(id)), badges(context, id)]);
-      return { issue, r5d, links, badges: shown };
+      const [{ issue }, { links, r5d: otti }, shown] = await Promise.all([issueOf(context, id), context.rest<Links>(linksPath(id)), badges(context, id)]);
+      return { issue, otti, links, badges: shown };
     },
   }),
   pluginMcpTool({
-    name: "r5d_link_add",
-    description: "Link an Octomerge session or branch to an issue, so the issue shows its status. Supply sessionId (an Octomerge session ID, such as your own OTTI_SESSION_ID) or url (a session or branch URL from the Octomerge team's pages). Threadline sees only Octomerge work shared read-only with the team in r5d.team (r5d_links_get returns it), the team of the issue's workspace, so the session, its branch or its project must be shared with that team; a session shared moments ago is awaited for up to 15 seconds. A session link shows that session and its sub-sessions; a branch link shows every shared session on the branch, including later ones. Linking starts nothing and changes no sharing. Requires permission to edit the issue in an active project. Returns the manual links, the issue's Octomerge badges and workItem: the attributes Octomerge uses to show this issue on a session (url, label, shortLabel, title, icon).",
+    name: "otti_link_add",
+    description: "Link an Octomerge session or branch to an issue, so the issue shows its status. Supply sessionId (an Octomerge session ID, such as your own OTTI_SESSION_ID) or url (a session or branch URL from the Octomerge team's pages). Threadline sees only Octomerge work shared read-only with the team in otti.team (otti_links_get returns it), the team of the issue's workspace, so the session, its branch or its project must be shared with that team; a session shared moments ago is awaited for up to 15 seconds. A session link shows that session and its sub-sessions; a branch link shows every shared session on the branch, including later ones. Linking starts nothing and changes no sharing. Requires permission to edit the issue in an active project. Returns the manual links, the issue's Octomerge badges and workItem: the attributes Octomerge uses to show this issue on a session (url, label, shortLabel, title, icon).",
     input: { ...issueTarget, ...linkTarget },
     write: true,
     async run(input, context) {
       const target = linkTargetOf(input);
       const id = await context.resolveIssue(input);
-      const { links, r5d } = await context.rest<Links>(linksPath(id), "POST", target);
+      const { links, r5d: otti } = await context.rest<Links>(linksPath(id), "POST", target);
       const [{ issue, workItem }, shown] = await Promise.all([issueOf(context, id), badges(context, id)]);
-      return { issue, r5d, links, badges: shown, workItem };
+      return { issue, otti, links, badges: shown, workItem };
     },
   }),
   pluginMcpTool({
-    name: "r5d_link_remove",
+    name: "otti_link_remove",
     description: "Remove a manual Octomerge link from an issue, by the sessionId or url it was linked with. Work launched from the issue stays linked. Requires permission to edit the issue in an active project. Returns the remaining manual links and the issue's Octomerge badges.",
     input: { ...issueTarget, ...linkTarget },
     write: true,
     async run(input, context) {
       const target = linkTargetOf(input);
       const id = await context.resolveIssue(input);
-      const { links, r5d } = await context.rest<Links>(linksPath(id), "DELETE", target);
+      const { links, r5d: otti } = await context.rest<Links>(linksPath(id), "DELETE", target);
       const [{ issue }, shown] = await Promise.all([issueOf(context, id), badges(context, id)]);
-      return { issue, r5d, links, badges: shown };
+      return { issue, otti, links, badges: shown };
     },
   }),
 ];

@@ -534,48 +534,56 @@ describe("plugins enabled for selected members", () => {
 
 describe("plugin MCP contributions", () => {
   const tool = (name: string): PluginMcpTool => ({ name, description: "Local fixture", input: {}, write: false, run: async () => ({}) });
-  const withTools = (github: string[], r5d: string[]) => [
+  // Like the real r5d plugin, the fixture names its tools otti_…, not after its ID (null: no prefix of its own).
+  const withTools = (github: string[], r5d: string[], r5dPrefix: string | null = "otti") => [
     { ...definitions[0]!, mcpTools: github.map(tool), mcpInstructions: "GitHub fixture." },
-    { ...definitions[1]!, mcpTools: r5d.map(tool), mcpInstructions: "r5d fixture." },
+    { ...definitions[1]!, mcpTools: r5d.map(tool), mcpToolPrefix: r5dPrefix ?? undefined, mcpInstructions: "r5d fixture." },
   ];
   const member = (id: string): Pick<User, "id" | "role"> => ({ id, role: "member" });
 
   test("offers the tools and instructions of plugins enabled in the caller's workspaces only", async () => {
     db.exec("INSERT INTO workspace_members VALUES ('w1','u1','member'),('w2','u2','admin')");
-    await restart({ plugins: withTools(["github_pulls"], ["r5d_links", "r5d_link_add"]) });
-    expect(service.mcp(member("u1"))).toMatchObject({ instructions: ["GitHub fixture.", "r5d fixture."], tools: [{ name: "github_pulls" }, { name: "r5d_links" }, { name: "r5d_link_add" }] });
+    await restart({ plugins: withTools(["github_pulls"], ["otti_links", "otti_link_add"]) });
+    expect(service.mcp(member("u1"))).toMatchObject({ instructions: ["GitHub fixture.", "r5d fixture."], tools: [{ name: "github_pulls" }, { name: "otti_links" }, { name: "otti_link_add" }] });
     // Nothing is enabled in u2's workspace, and nonmembers get nothing.
     expect(service.mcp(member("u2"))).toEqual({ instructions: [], tools: [] });
     expect(service.mcp(member("nobody"))).toEqual({ instructions: [], tools: [] });
     // Instance administrators can enter every workspace.
-    expect(service.mcp({ id: "root", role: "admin" }).tools.map((item) => item.name)).toEqual(["github_pulls", "r5d_links", "r5d_link_add"]);
+    expect(service.mcp({ id: "root", role: "admin" }).tools.map((item) => item.name)).toEqual(["github_pulls", "otti_links", "otti_link_add"]);
     db.exec("INSERT INTO workspace_plugin_settings (workspaceId,pluginId,enabled,value,secrets) VALUES ('w2','r5d',1,'{}','{}')");
-    expect(service.mcp(member("u2"))).toMatchObject({ instructions: ["r5d fixture."], tools: [{ name: "r5d_links" }, { name: "r5d_link_add" }] });
+    expect(service.mcp(member("u2"))).toMatchObject({ instructions: ["r5d fixture."], tools: [{ name: "otti_links" }, { name: "otti_link_add" }] });
     db.exec("UPDATE workspace_plugin_settings SET enabled=0 WHERE pluginId='github'");
-    expect(service.mcp(member("u1"))).toMatchObject({ instructions: ["r5d fixture."], tools: [{ name: "r5d_links" }, { name: "r5d_link_add" }] });
+    expect(service.mcp(member("u1"))).toMatchObject({ instructions: ["r5d fixture."], tools: [{ name: "otti_links" }, { name: "otti_link_add" }] });
     await service.close();
     expect(service.mcp(member("u1"))).toEqual({ instructions: [], tools: [] });
   });
 
   test("offers a plugin's tools only to the members a workspace enabled it for", async () => {
     db.exec("INSERT INTO workspace_members VALUES ('w1','u1','member'),('w1','u2','member'),('w2','u1','member')");
-    await restart({ plugins: withTools(["github_pulls"], ["r5d_links"]) });
+    await restart({ plugins: withTools(["github_pulls"], ["otti_links"]) });
     db.exec("UPDATE workspace_plugin_settings SET memberScope='selected' WHERE workspaceId='w1' AND pluginId='r5d'");
     db.exec("INSERT INTO workspace_plugin_members VALUES ('w1','r5d','u2')");
     expect(service.mcp(member("u1"))).toEqual({ instructions: ["GitHub fixture."], tools: [expect.objectContaining({ name: "github_pulls" })] });
-    expect(service.mcp(member("u2")).tools.map((item) => item.name)).toEqual(["github_pulls", "r5d_links"]);
+    expect(service.mcp(member("u2")).tools.map((item) => item.name)).toEqual(["github_pulls", "otti_links"]);
     // Instance administrators get it where it is enabled for every member, or for them.
     expect(service.mcp({ id: "root", role: "admin" }).tools.map((item) => item.name)).toEqual(["github_pulls"]);
     // Another workspace that enables it for every member offers it to its own members.
     db.exec("INSERT INTO workspace_plugin_settings (workspaceId,pluginId,enabled,value,secrets) VALUES ('w2','r5d',1,'{}','{}')");
-    expect(service.mcp(member("u1")).tools.map((item) => item.name)).toEqual(["github_pulls", "r5d_links"]);
-    expect(service.mcp({ id: "root", role: "admin" }).tools.map((item) => item.name)).toEqual(["github_pulls", "r5d_links"]);
+    expect(service.mcp(member("u1")).tools.map((item) => item.name)).toEqual(["github_pulls", "otti_links"]);
+    expect(service.mcp({ id: "root", role: "admin" }).tools.map((item) => item.name)).toEqual(["github_pulls", "otti_links"]);
   });
 
-  test("tool names carry their plugin's ID, are well formed and unique", async () => {
-    const make = (r5d: string[]) => new PluginService(db, { key: Buffer.alloc(32), baseUrl: "http://localhost", allowInsecureLocalhost: false, plugins: withTools([], r5d) });
-    for (const names of [["github_pulls"], ["r5d"], ["r5d_"], ["r5d__links"], ["R5d_links"], ["r5d_links", "r5d_links"]])
-      expect(() => make(names)).toThrow("Invalid MCP tool name");
-    await make(["r5d_links", "r5d_link_add"]).close();
+  test("tool names carry their plugin's prefix, its ID unless it sets one, are well formed and unique", async () => {
+    const make = (github: string[], r5d: string[], r5dPrefix: string | null = "otti") => new PluginService(db, { key: Buffer.alloc(32), baseUrl: "http://localhost", allowInsecureLocalhost: false, plugins: withTools(github, r5d, r5dPrefix) });
+    // r5d's prefix is otti: its ID is no prefix of its tools.
+    for (const names of [["github_pulls"], ["r5d_links"], ["otti"], ["otti_"], ["otti__links"], ["Otti_links"], ["otti_links", "otti_links"]])
+      expect(() => make([], names)).toThrow("Invalid MCP tool name");
+    await make([], ["otti_links", "otti_link_add"]).close();
+    // Without a prefix of its own, a plugin's tools start with its ID.
+    expect(() => make([], ["otti_links"], null)).toThrow("Invalid MCP tool name");
+    expect(() => make(["r5d_links"], [])).toThrow("Invalid MCP tool name");
+    await make(["github_pulls"], ["r5d_links", "r5d_link_add"], null).close();
+    // Each plugin's tools have a namespace of their own.
+    expect(() => make(["github_pulls"], ["github_links"], "github")).toThrow("MCP tool prefix github of plugin r5d is another plugin's");
   });
 });

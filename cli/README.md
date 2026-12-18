@@ -123,7 +123,7 @@ threadline plugin otti link 12 --share        # link your Octomerge session to !
 threadline plugin otti unlink 12
 ```
 
-`plugin github project`, `plugin git-mcp project` and `plugin otti project` find the Threadline project of a repository from the plugin's project mappings: the remotes of the git checkout in the current directory, or `REMOTE` as a remote name, URL, `HOST/PATH` or `OWNER/REPO` (on GitHub, or on the workspace's git-mcp server for `plugin git-mcp`), compared by host and path so every spelling matches. They exit 1 when no mapping matches. `plugin otti link ISSUE` links the Octomerge session it runs in (`OTTI_SESSION_ID`, or `R5D_SESSION_ID` in shells from before Octomerge renamed its variables; `--session ID` or `--url URL` for other work) like **Link Octomerge work**, and adds the issue to that session's work items with `otti` so Octomerge shows it on the session; `--share` first shares the session read-only with the team the workspace's plugin follows, after checking that the link can be made. `otti` is Octomerge's CLI, which agents' shells from before 2026-11-20 call `r5dctl`; the CLI runs whichever it finds, `otti` first. The Octomerge plugin keeps its ID, `r5d`, in its MCP tools, API and settings, and `plugin r5d …` runs the same commands as `plugin otti …`. See the [CLI guide](https://github.com/ricsam/threadline/blob/main/docs/guides/cli.mdx#plugin-commands).
+`plugin github project`, `plugin git-mcp project` and `plugin otti project` find the Threadline project of a repository from the plugin's project mappings: the remotes of the git checkout in the current directory, or `REMOTE` as a remote name, URL, `HOST/PATH` or `OWNER/REPO` (on GitHub, or on the workspace's git-mcp server for `plugin git-mcp`), compared by host and path so every spelling matches. They exit 1 when no mapping matches. `plugin otti link ISSUE` links the Octomerge session it runs in (`OTTI_SESSION_ID`, or `R5D_SESSION_ID` in shells from before Octomerge renamed its variables; `--session ID` or `--url URL` for other work) like **Link Octomerge work**, and adds the issue to that session's work items with `otti` so Octomerge shows it on the session; `--share` first shares the session read-only with the team the workspace's plugin follows, after checking that the link can be made. `otti` is Octomerge's CLI, which agents' shells from before 2026-11-20 call `r5dctl`; the CLI runs whichever it finds, `otti` first. The Octomerge plugin keeps its ID, `r5d`, in its API and settings, its MCP tools are `otti_…`, and `plugin r5d …` runs the same commands as `plugin otti …`. See the [CLI guide](https://github.com/ricsam/threadline/blob/main/docs/guides/cli.mdx#plugin-commands).
 
 ## Call MCP tools
 
@@ -131,9 +131,9 @@ threadline plugin otti unlink 12
 
 ```sh
 threadline list-mcp-tools                     # the tools your key can call, with their inputs
-threadline list-mcp-tools r5d_link_add        # one tool's description and input schema
+threadline list-mcp-tools otti_link_add       # one tool's description and input schema
 threadline run-mcp-tool issue_get '{"number": 12}'
-threadline run-mcp-tool r5d_link_add "{\"number\": 12, \"sessionId\": \"$OTTI_SESSION_ID\"}"
+threadline run-mcp-tool otti_link_add "{\"number\": 12, \"sessionId\": \"$OTTI_SESSION_ID\"}"
 threadline run-mcp-tool issue_update --file update.json   # --file - reads stdin
 ```
 

@@ -123,7 +123,7 @@ Workspace administrators can enable compiled first-party plugins under **Workspa
 
 - **GitHub** — Links pull requests referenced with `closed by https://github.com/owner/repo/pull/123` in issue bodies or comments, tracks PR status, and closes linked issues when qualifying PRs merge into the default branch (also supports standalone `Closes <issue URL>` lines in PR bodies). Requires only read-only Metadata and Pull Requests permissions. See the [GitHub guide](docs/guides/github.mdx).
 - **git-mcp** — The same for a self-hosted [git-mcp](https://github.com/ricsam/git-mcp) server (0.3.0 or newer): `closed by https://git.example.com/acme/api/merge-requests/12` (or `…/pulls/12`) links merge and pull requests and tracks their status, and merges into a mapped repository's default branch close the issues they resolve. Needs only a read-scope personal access token. See the [git-mcp guide](docs/guides/git-mcp.mdx).
-- **Octomerge** — Links issues to Octomerge sessions and branches (`threadline plugin otti link <number> --share`), shows live session status badges, and adds `r5d_*` MCP tools when enabled. See the [Plugins guide](docs/guides/plugins.mdx).
+- **Octomerge** — Links issues to Octomerge sessions and branches (`threadline plugin otti link <number> --share`), shows live session status badges, and adds `otti_*` MCP tools when enabled. See the [Plugins guide](docs/guides/plugins.mdx).
 
 ## macOS menu-bar app
 

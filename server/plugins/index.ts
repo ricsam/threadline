@@ -55,6 +55,9 @@ export type PluginDefinition = PluginMetadata & {
   hook?(event: PluginEvent, context: PluginContext): void | Promise<void>;
   /** MCP tools offered while the plugin is enabled for the caller in one of their workspaces, after the core tools. */
   mcpTools?: PluginMcpTool[];
+  /** What its MCP tool names start with, `<prefix>_`: the plugin ID unless set, such as r5d's
+   * otti (otti_link_add), after Octomerge's CLI, which agents know. Unique among plugins. */
+  mcpToolPrefix?: string;
   /** Appended to the MCP server instructions while the plugin is enabled for the caller in one of their workspaces. */
   mcpInstructions?: string;
   /**
@@ -79,13 +82,18 @@ export type PluginDefinition = PluginMetadata & {
 const MCP_TOOL_NAME = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)+$/;
 /** Compiled registries are trusted, but a malformed or shadowing tool name is a programming error. */
 function checkMcpTools(plugins: PluginDefinition[]) {
-  const names = new Set<string>();
-  for (const plugin of plugins)
+  const names = new Set<string>(), prefixes = new Set<string>();
+  for (const plugin of plugins) {
+    // Each plugin's tools keep a namespace of their own, as when every prefix was the plugin's ID.
+    const prefix = plugin.mcpToolPrefix ?? plugin.id;
+    if (prefixes.has(prefix)) throw new Error(`MCP tool prefix ${prefix} of plugin ${plugin.id} is another plugin's`);
+    prefixes.add(prefix);
     for (const tool of plugin.mcpTools ?? []) {
-      if (!MCP_TOOL_NAME.test(tool.name) || !tool.name.startsWith(`${plugin.id}_`) || names.has(tool.name))
+      if (!MCP_TOOL_NAME.test(tool.name) || !tool.name.startsWith(`${prefix}_`) || names.has(tool.name))
         throw new Error(`Invalid MCP tool name ${tool.name} for plugin ${plugin.id}`);
       names.add(tool.name);
     }
+  }
 }
 type Stored = {
   enabled: boolean;

@@ -149,24 +149,30 @@ test("run-mcp-tool adds the CLI's workspace selection unless the arguments name 
   expect((await tool("workspace_list", undefined, { THREADLINE_WORKSPACE: undefined })).workspaces.map((w: { slug: string }) => w.slug).sort()).toEqual(["other", "team"]);
 });
 
-test("run-mcp-tool r5d_link_add links an agent's own session, like the MCP tool", async () => {
+test("run-mcp-tool otti_link_add links an agent's own session, like the MCP tool", async () => {
   const account = app.db.query("SELECT id,name,email,role,createdAt FROM users WHERE id=?").get(owner) as User;
-  expect((await cli(["list-mcp-tools"])).stdout).not.toContain("r5d_link_add");
+  expect((await cli(["list-mcp-tools"])).stdout).not.toContain("otti_link_add");
   await app.plugins.update("default", "r5d", { enabled: true, values: { baseUrl: "https://r5d.example", team: "acme", apiKey: "r5d_team_fixture", launchPrompt: "", projects: [] } }, account);
   const team = "https://r5d.example/t/acme";
   app.db.query("INSERT INTO workspace_plugin_state VALUES ('default','r5d','feed',?)").run(JSON.stringify({ cursor: "1", seen: [], reviews: {}, sessions: {
     agent: { id: "agent", name: "Agent on main", branchName: "main", parentSessionId: null, status: "running", statusVersion: 1, launch: null, workItems: [],
       links: { session: `${team}/s/agent`, branch: `${team}/github.com/acme/app/tree/main` } },
   } }));
-  expect((await cli(["list-mcp-tools"])).stdout).toMatch(/^r5d_link_add +write +issueId\?, number\?, sessionId\?, url\?, workspace\?$/m);
+  const listed = (await cli(["list-mcp-tools"])).stdout;
+  expect(listed).toMatch(/^otti_link_add +write +issueId\?, number\?, sessionId\?, url\?, workspace\?$/m);
+  expect(listed).not.toMatch(/r5d/);
   const target = await issue("# Agent work");
-  const linked = await tool("r5d_link_add", { number: target.number, sessionId: "agent" });
+  const linked = await tool("otti_link_add", { number: target.number, sessionId: "agent" });
+  expect(linked.otti).toEqual({ baseUrl: "https://r5d.example", team: "acme" });
   expect(linked.links).toEqual([{ url: `${team}/s/agent`, kind: "session", title: "Agent on main", available: true }]);
   expect(linked.workItem).toEqual({ url: `http://localhost:3000/w/team/issues/${target.number}`, label: `team!${target.number}`, shortLabel: `!${target.number}`, title: "Agent work", icon: "issue" });
-  expect((await tool("r5d_links_get", { number: target.number }, { THREADLINE_TOKEN: readKey })).links).toEqual(linked.links);
-  expect(await cli(["run-mcp-tool", "r5d_link_add", JSON.stringify({ number: target.number, sessionId: "unshared" })]))
+  expect((await tool("otti_links_get", { number: target.number }, { THREADLINE_TOKEN: readKey })).links).toEqual(linked.links);
+  expect(await cli(["run-mcp-tool", "otti_link_add", JSON.stringify({ number: target.number, sessionId: "unshared" })]))
     .toMatchObject({ code: 1, error: expect.stringContaining('Session unshared is not shared with the Octomerge team "acme".') });
-  expect(await cli(["run-mcp-tool", "r5d_link_add", JSON.stringify({ number: target.number, sessionId: "agent" })], { THREADLINE_TOKEN: readKey }))
+  expect(await cli(["run-mcp-tool", "otti_link_add", JSON.stringify({ number: target.number, sessionId: "agent" })], { THREADLINE_TOKEN: readKey }))
+    .toMatchObject({ code: 2, error: expect.stringContaining("Tool otti_link_add not found") });
+  // The old names are gone, not aliases: an unknown tool.
+  expect(await cli(["run-mcp-tool", "r5d_link_add", JSON.stringify({ number: target.number, sessionId: "agent" })]))
     .toMatchObject({ code: 2, error: expect.stringContaining("Tool r5d_link_add not found") });
 });
 
