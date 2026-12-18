@@ -1023,14 +1023,17 @@ describe("MCP plugin tools", () => {
   });
 
   test("appear only while their plugin is enabled, with writes for read/write keys only", async () => {
-    expect((await tools()).map((tool) => tool.name).filter((name) => name.startsWith("r5d_"))).toEqual([]);
+    expect((await tools()).map((tool) => tool.name).filter((name) => name.startsWith("otti_"))).toEqual([]);
     expect(await tools()).toHaveLength(51);
     await enableR5d();
     const writable = await tools(), readonly = await tools(readKey);
-    expect(writable.map((tool) => tool.name).filter((name) => name.startsWith("r5d_"))).toEqual(["r5d_links_get", "r5d_link_add", "r5d_link_remove"]);
-    expect(readonly.map((tool) => tool.name).filter((name) => name.startsWith("r5d_"))).toEqual(["r5d_links_get"]);
+    expect(writable.map((tool) => tool.name).filter((name) => name.startsWith("otti_"))).toEqual(["otti_links_get", "otti_link_add", "otti_link_remove"]);
+    expect(readonly.map((tool) => tool.name).filter((name) => name.startsWith("otti_"))).toEqual(["otti_links_get"]);
+    // The plugin keeps its ID, r5d, but no tool is named after it: the old names have no aliases.
+    expect(writable).toHaveLength(54);
+    expect(writable.filter((tool) => /r5d/i.test(tool.name))).toEqual([]);
     expect(readonly.every((tool) => tool.annotations.readOnlyHint)).toBe(true);
-    const add = writable.find((tool) => tool.name === "r5d_link_add")!;
+    const add = writable.find((tool) => tool.name === "otti_link_add")!;
     expect(add.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: true });
     expect(add.inputSchema.additionalProperties).toBe(false);
     expect(Object.keys(add.inputSchema.properties).sort()).toEqual(["issueId", "number", "sessionId", "url", "workspace"]);
@@ -1039,12 +1042,14 @@ describe("MCP plugin tools", () => {
     expect(add.inputSchema.properties.sessionId).toMatchObject({ description: "An Octomerge session ID, such as your own OTTI_SESSION_ID" });
     expect(add.inputSchema.properties.url).toMatchObject({ description: "A session or branch URL from the Octomerge team's pages (https://<host>/t/<team>/…)" });
     const initialized = await request("initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "local-regression", version: "1" } });
-    expect(initialized.instructions).toContain("r5d_link_add");
-    // Agents read Octomerge and OTTI_SESSION_ID: r5d remains only in identifiers, the tool names and the r5d field.
-    const prose = (text: string) => text.replace(/\br5d(?:_[a-z_]+|\.[A-Za-z]+)/g, "");
-    for (const tool of writable.filter((tool) => tool.name.startsWith("r5d_")))
-      expect(prose(JSON.stringify([tool.description, tool.inputSchema]))).not.toMatch(/r5d/i);
-    expect(prose(initialized.instructions)).not.toMatch(/r5d/i);
+    expect(initialized.instructions).toContain("otti_links_get, otti_link_add and otti_link_remove");
+    // Agents read Octomerge, otti and OTTI_SESSION_ID, and nowhere r5d: not in the tools' names,
+    // descriptions or inputs (otti.team, not r5d.team), nor in the server instructions.
+    for (const tool of writable.filter((tool) => tool.name.startsWith("otti_")))
+      expect(JSON.stringify([tool.name, tool.description, tool.inputSchema])).not.toMatch(/r5d/i);
+    expect(writable.find((tool) => tool.name === "otti_links_get")!.description).toContain("otti.baseUrl and otti.team are the Octomerge service and team");
+    expect(add.description).toContain("the team in otti.team (otti_links_get returns it)");
+    expect(initialized.instructions).not.toMatch(/r5d/i);
     expect(initialized.instructions).toContain("which Octomerge sessions and branches its issues show");
     await app.plugins.update("default", "r5d", { enabled: false, values: {} }, account(owner));
     expect(await tools()).toHaveLength(51);
@@ -1053,35 +1058,41 @@ describe("MCP plugin tools", () => {
   test("an agent links its own session by ID and the issue shows only that session and its sub-sessions", async () => {
     await enableR5d();
     const issue = await create("# Agent work");
-    const linked = await call("r5d_link_add", { number: issue.number, sessionId: "agent" });
-    expect(linked.r5d).toEqual({ baseUrl: "https://r5d.example", team: "acme" });
+    const linked = await call("otti_link_add", { number: issue.number, sessionId: "agent" });
+    // The service and team are otti, after the tools; the result has no r5d field.
+    expect(Object.keys(linked).sort()).toEqual(["badges", "issue", "links", "otti", "workItem"]);
+    expect(linked.otti).toEqual({ baseUrl: "https://r5d.example", team: "acme" });
     expect(linked.links).toEqual([{ url: `${team}/s/agent`, kind: "session", title: "Agent on main", available: true }]);
     expect(linked.badges.map((link: { externalId: string; status: string; r5d: { kind: string; sessions: { id: string }[] } }) =>
       [link.externalId, link.status, link.r5d.kind, link.r5d.sessions.map((s) => s.id)])).toEqual([["session:agent", "Running", "session", ["agent", "helper"]]]);
     expect(linked.workItem).toEqual({ url: `http://localhost:3000/w/test-workspace/issues/${issue.number}`, label: `test-workspace!${issue.number}`, shortLabel: `!${issue.number}`, title: "Agent work", icon: "issue" });
-    const read = await call("r5d_links_get", { issueId: issue.id }, readKey);
-    expect({ links: read.links, badges: read.badges }).toEqual({ links: linked.links, badges: linked.badges });
+    const read = await call("otti_links_get", { issueId: issue.id }, readKey);
+    expect(read).toEqual({ issue: linked.issue, otti: linked.otti, links: linked.links, badges: linked.badges });
     expect((await call("issue_get", { number: issue.number })).issue.externalLinks).toEqual(linked.badges);
-    expect(await call("r5d_link_remove", { number: issue.number, sessionId: "agent" })).toMatchObject({ links: [], badges: [] });
+    const removed = await call("otti_link_remove", { number: issue.number, sessionId: "agent" });
+    expect(removed).toEqual({ issue: linked.issue, otti: linked.otti, links: [], badges: [] });
     // A pasted team URL works the same way.
-    expect((await call("r5d_link_add", { number: issue.number, url: `${team}/s/agent` })).links).toEqual(linked.links);
-    expect((await call("r5d_link_remove", { number: issue.number, url: `${team}/s/agent` })).links).toEqual([]);
+    expect((await call("otti_link_add", { number: issue.number, url: `${team}/s/agent` })).links).toEqual(linked.links);
+    expect((await call("otti_link_remove", { number: issue.number, url: `${team}/s/agent` })).links).toEqual([]);
+    // The old names are gone, not aliases.
+    for (const name of ["r5d_links_get", "r5d_link_add", "r5d_link_remove"])
+      expect(await denied(name, { number: issue.number, sessionId: "agent" })).toContain(`Tool ${name} not found`);
   });
 
   test("refuses unshared sessions, ambiguous targets, read-only keys and members who cannot edit", async () => {
     await enableR5d();
     const issue = await create("# Agent work");
     // denied() returns the JSON-RPC text, which escapes the quotes around the team.
-    const unshared = await denied("r5d_link_add", { number: issue.number, sessionId: "unshared" });
+    const unshared = await denied("otti_link_add", { number: issue.number, sessionId: "unshared" });
     expect(unshared).toContain("Session unshared is not shared with the Octomerge team");
     expect(unshared).toContain("Share it read-only with that team in Octomerge, then link it again.");
-    expect(await denied("r5d_link_add", { number: issue.number, sessionId: "agent", url: `${team}/s/agent` })).toContain("exactly one of sessionId or url");
-    expect(await denied("r5d_link_add", { number: issue.number })).toContain("exactly one of sessionId or url");
-    await denied("r5d_link_add", { number: issue.number, sessionId: "../agent" });
-    expect(await denied("r5d_link_add", { number: issue.number, url: "https://elsewhere.example/t/acme/s/agent" })).toContain("configured Octomerge team");
-    await denied("r5d_link_add", { number: issue.number, sessionId: "agent" }, readKey);
-    expect(await denied("r5d_link_add", { number: issue.number, sessionId: "agent" }, readerKey)).toContain("REST 403");
-    expect((await call("r5d_links_get", { number: issue.number })).links).toEqual([]);
+    expect(await denied("otti_link_add", { number: issue.number, sessionId: "agent", url: `${team}/s/agent` })).toContain("exactly one of sessionId or url");
+    expect(await denied("otti_link_add", { number: issue.number })).toContain("exactly one of sessionId or url");
+    await denied("otti_link_add", { number: issue.number, sessionId: "../agent" });
+    expect(await denied("otti_link_add", { number: issue.number, url: "https://elsewhere.example/t/acme/s/agent" })).toContain("configured Octomerge team");
+    await denied("otti_link_add", { number: issue.number, sessionId: "agent" }, readKey);
+    expect(await denied("otti_link_add", { number: issue.number, sessionId: "agent" }, readerKey)).toContain("REST 403");
+    expect((await call("otti_links_get", { number: issue.number })).links).toEqual([]);
   });
 
   test("follow the caller's workspaces: a plugin enabled in one workspace adds nothing to another", async () => {
@@ -1090,29 +1101,29 @@ describe("MCP plugin tools", () => {
     const outsider = randomUUID();
     app.db.query("INSERT INTO users(id,name,email,role,createdAt) VALUES (?,?,?,'member',?)").run(outsider, "Outsider", `${outsider}@example.test`, timestamp);
     app.db.query("INSERT INTO workspace_members(workspaceId,userId,role,defaultAccess) VALUES ('second',?,'admin','full')").run(outsider);
-    expect((await tools(token(outsider))).map((tool) => tool.name).filter((name) => name.startsWith("r5d_"))).toEqual([]);
+    expect((await tools(token(outsider))).map((tool) => tool.name).filter((name) => name.startsWith("otti_"))).toEqual([]);
     // A member of both sees the tools, but only the enabled workspace's issues can use them.
     app.db.query("INSERT INTO workspace_members(workspaceId,userId,role,defaultAccess) VALUES ('second',?,'member','full')").run(owner);
-    expect((await tools()).map((tool) => tool.name).filter((name) => name.startsWith("r5d_"))).toEqual(["r5d_links_get", "r5d_link_add", "r5d_link_remove"]);
+    expect((await tools()).map((tool) => tool.name).filter((name) => name.startsWith("otti_"))).toEqual(["otti_links_get", "otti_link_add", "otti_link_remove"]);
     const elsewhere = (await call("issue_create", { workspace: "second", body: "# Elsewhere" })).issue;
-    expect(await denied("r5d_link_add", { workspace: "second", number: elsewhere.number, sessionId: "agent" })).toContain("Enable and configure the Octomerge plugin in this workspace's settings");
-    expect(await denied("r5d_links_get", { workspace: "second", number: elsewhere.number })).toContain("Enable and configure the Octomerge plugin in this workspace's settings");
+    expect(await denied("otti_link_add", { workspace: "second", number: elsewhere.number, sessionId: "agent" })).toContain("Enable and configure the Octomerge plugin in this workspace's settings");
+    expect(await denied("otti_links_get", { workspace: "second", number: elsewhere.number })).toContain("Enable and configure the Octomerge plugin in this workspace's settings");
     expect((await call("issue_get", { workspace: "second", number: elsewhere.number })).issue.externalLinks).toEqual([]);
   });
 
   test("follow the members the workspace enabled the plugin for", async () => {
     await enableR5d();
     await app.plugins.update("default", "r5d", { enabled: true, values: {}, members: { scope: "selected", userIds: [other] } }, account(owner));
-    const r5dTools = async (bearer: string) => (await tools(bearer)).map((tool) => tool.name).filter((name) => name.startsWith("r5d_"));
-    expect(await r5dTools(key)).toEqual([]);
-    expect(await r5dTools(otherKey)).toEqual(["r5d_links_get", "r5d_link_add", "r5d_link_remove"]);
+    const ottiTools = async (bearer: string) => (await tools(bearer)).map((tool) => tool.name).filter((name) => name.startsWith("otti_"));
+    expect(await ottiTools(key)).toEqual([]);
+    expect(await ottiTools(otherKey)).toEqual(["otti_links_get", "otti_link_add", "otti_link_remove"]);
     const issue = await create("# Selected work");
-    const linked = await call("r5d_link_add", { number: issue.number, sessionId: "agent" }, otherKey);
+    const linked = await call("otti_link_add", { number: issue.number, sessionId: "agent" }, otherKey);
     expect(linked.badges.map((link: { externalId: string }) => link.externalId)).toEqual(["session:agent"]);
     expect((await call("issue_get", { number: issue.number }, otherKey)).issue.externalLinks).toEqual(linked.badges);
-    // The issue's author is not selected: no badges, and no r5d tools to call.
+    // The issue's author is not selected: no badges, and no otti tools to call.
     expect((await call("issue_get", { number: issue.number })).issue.externalLinks).toEqual([]);
-    await denied("r5d_links_get", { number: issue.number });
+    await denied("otti_links_get", { number: issue.number });
   });
 
   test("a plugin tool can never replace a core tool", async () => {

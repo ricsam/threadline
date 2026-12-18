@@ -57,7 +57,7 @@ export function viewTarget(raw: string, host: string): { id: string; workspace?:
 }
 /** The MCP revision the CLI speaks: one stateless POST per request, with no initialize handshake. */
 export const MCP_PROTOCOL_VERSION = "2026-07-28";
-/** Tool calls get longer than REST requests: r5d_link_add alone may wait 15 seconds for a share. */
+/** Tool calls get longer than REST requests: otti_link_add alone may wait 15 seconds for a share. */
 export const MCP_TIMEOUT_MS = 60_000;
 /** The JSON-RPC response in a finished text/event-stream body, which an MCP server may send instead of JSON. */
 function eventStreamResponse(body: string): unknown {

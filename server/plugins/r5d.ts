@@ -468,7 +468,9 @@ export const r5dPlugin: PluginDefinition = {
   // The team key belongs to one team of one service.
   boundSecrets: [{ secret: "apiKey", settings: ["baseUrl", "team"], message: (name) => `Re-enter the team API key when changing the ${name} URL or team` }],
   mcpTools: r5dMcpTools,
-  mcpInstructions: "With the Octomerge plugin enabled in a workspace, r5d_links_get, r5d_link_add and r5d_link_remove read and change which Octomerge sessions and branches its issues show. Threadline follows only Octomerge work shared with the Octomerge team that workspace's plugin is configured for.",
+  // Agents know Octomerge's CLI, otti: the tools are otti_…, and the plugin keeps its ID.
+  mcpToolPrefix: "otti",
+  mcpInstructions: "With the Octomerge plugin enabled in a workspace, otti_links_get, otti_link_add and otti_link_remove read and change which Octomerge sessions and branches its issues show. Threadline follows only Octomerge work shared with the Octomerge team that workspace's plugin is configured for.",
   async check(context) {
     if (
       !/^[a-z0-9][a-z0-9-]{0,99}$/.test(String(context.values.team)) ||

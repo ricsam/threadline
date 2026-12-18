@@ -45,9 +45,9 @@ export const R5D_NAME_MAX_LENGTH = 40;
  * What a workspace calls the service its r5d plugin connects to, wherever people
  * see it: buttons, menus, dialogs, badges, settings and messages, such as
  * **Implement with Octomerge**. That is the plugin's Display name setting, or
- * Octomerge when it is blank. The plugin keeps its ID, `r5d`, everywhere else:
- * MCP tools, API paths, stored settings and data. Its CLI commands are
- * `plugin otti`, after Octomerge's CLI, and `plugin r5d` by the ID.
+ * Octomerge when it is blank. The plugin keeps its ID, `r5d`, in API paths, stored
+ * settings and data. Its MCP tools are `otti_…` and its CLI commands `plugin otti`,
+ * after Octomerge's CLI, and `plugin r5d` by the ID.
  */
 export function r5dDisplayName(values?: Record<string, unknown> | null): string {
   const value = values?.displayName;
@@ -180,7 +180,7 @@ export const pluginRegistry: PluginMetadata[] = [
     // People know r5d as Octomerge; the plugin keeps its ID.
     id: "r5d",
     name: R5D_DEFAULT_NAME,
-    description: "Implement issues with {name} and follow shared team sessions. Sharing is chosen for each launch in {name}, not here. Threadline shows status only while the session is shared with this team. Its CLI commands are threadline plugin otti, and its MCP tools keep the plugin ID r5d.",
+    description: "Implement issues with {name} and follow shared team sessions. Sharing is chosen for each launch in {name}, not here. Threadline shows status only while the session is shared with this team. Its CLI commands are threadline plugin otti, and its MCP tools otti_links_get, otti_link_add and otti_link_remove.",
     fields: [
       { name: "baseUrl", label: "{name} base URL", type: "url", required: true },
       { name: "team", label: "Team URL name", type: "text", required: true },

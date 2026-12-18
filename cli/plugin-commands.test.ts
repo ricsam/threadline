@@ -89,7 +89,7 @@ test("plugin list shows which plugins are enabled in the selected workspace, and
   expect(listed.workspace).toBe("team");
   // Plugins keep their IDs; r5d's plugin is named after the product people know: Octomerge.
   expect(listed.plugins.map((plugin: { id: string; name: string; enabled: boolean }) => [plugin.id, plugin.name, plugin.enabled])).toEqual([["github", "GitHub", false], ["gitmcp", "git-mcp", false], ["r5d", "Octomerge", false]]);
-  expect(listed.plugins[2].description).toBe("Implement issues with Octomerge and follow shared team sessions. Sharing is chosen for each launch in Octomerge, not here. Threadline shows status only while the session is shared with this team. Its CLI commands are threadline plugin otti, and its MCP tools keep the plugin ID r5d.");
+  expect(listed.plugins[2].description).toBe("Implement issues with Octomerge and follow shared team sessions. Sharing is chosen for each launch in Octomerge, not here. Threadline shows status only while the session is shared with this team. Its CLI commands are threadline plugin otti, and its MCP tools otti_links_get, otti_link_add and otti_link_remove.");
   expect(listed.plugins[0].commands).toEqual([
     { name: "project", usage: "threadline plugin github project [REMOTE]", summary: expect.stringContaining("The projects a GitHub repository maps to") },
     { name: "mappings", usage: "threadline plugin github mappings", summary: expect.any(String) },

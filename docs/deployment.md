@@ -2,6 +2,12 @@
 
 Issue Tracker is a single-instance application backed by SQLite. Its database, uploads, and encrypted runtime settings are all stored under `/data` and must survive pod replacement.
 
+## 0.57.0 Octomerge MCP tools named otti_… (schema 42 unchanged)
+
+Chart/application **0.57.0** names the [Octomerge plugin's MCP tools](guides/mcp.mdx#plugin-tools) after Octomerge's CLI, `otti`: `otti_links_get`, `otti_link_add` and `otti_link_remove` replace `r5d_links_get`, `r5d_link_add` and `r5d_link_remove`, with no aliases, so a call by an old name fails as an unknown tool. Their results name the Octomerge service and team `otti` (`{baseUrl, team}`) instead of `r5d`, and their descriptions, the plugin's sentence in the MCP server instructions and the plugin's description in **Workspace settings → Plugins** use the new names. The plugin keeps its ID `r5d`, its settings and stored data, the REST route `/api/issues/:id/r5d-links` with its `r5d` field and the data of its badges, and the CLI is unchanged.
+
+No migration (schema stays **42**), REST API, CLI, chart-template or operator-value changes from 0.56.1, so the 0.56.1 application runs against the same data and offers the old names again. Update agent instructions, prompts and scripts that name the old tools, and reconnect MCP clients to refresh their tool lists. Back up the full stopped-writer data/key set and prior image/chart, pin the verified chart and image, never use `--atomic`, and compare existing rows/files after rollout. See the [packaged migration guide](https://github.com/ricsam/threadline/blob/main/charts/issue-tracker/README.md).
+
 ## 0.56.1 Tag filters, the phone select bar and list taps (schema 42 unchanged)
 
 Chart/application **0.56.1** fixes three things in the web app. A click on a tag on a board card filters the board by it again (Ctrl/Cmd-click excludes it): the link that covers a card had taken these clicks since 0.55.0. On a phone, the bar above a board or list that says **Tap issues to select** stays for the whole select mode and counts the selection, so selecting the first card or clearing the last no longer moves the page, and **Done** leaves select mode but keeps the selection. And while selecting on a phone, a tap anywhere on a list card selects it, as on a board card; rank arrows, links, badges and menus keep their taps.

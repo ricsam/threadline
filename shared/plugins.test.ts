@@ -23,7 +23,7 @@ describe("plugin texts", () => {
     expect(r5d).toMatchObject({ id: "r5d", name: "Octomerge" });
     expect(r5d.fields.map((field) => field.name)).toEqual(["baseUrl", "team", "apiKey", "displayName", "launchPrompt", "projects"]);
     const named = withPluginName(r5d, r5d.name);
-    expect(named.description).toBe("Implement issues with Octomerge and follow shared team sessions. Sharing is chosen for each launch in Octomerge, not here. Threadline shows status only while the session is shared with this team. Its CLI commands are threadline plugin otti, and its MCP tools keep the plugin ID r5d.");
+    expect(named.description).toBe("Implement issues with Octomerge and follow shared team sessions. Sharing is chosen for each launch in Octomerge, not here. Threadline shows status only while the session is shared with this team. Its CLI commands are threadline plugin otti, and its MCP tools otti_links_get, otti_link_add and otti_link_remove.");
     expect(named.fields.map((field) => field.label)).toEqual(["Octomerge base URL", "Team URL name", "Team API key", "Display name", "Launch prompt", "Project mappings"]);
     expect(JSON.stringify(named)).not.toContain("{name}");
     // Other placeholders stay literal: {url} is the launch prompt's own.
