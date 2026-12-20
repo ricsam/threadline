@@ -2,6 +2,12 @@
 
 Issue Tracker is a single-instance application backed by SQLite. Its database, uploads, and encrypted runtime settings are all stored under `/data` and must survive pod replacement.
 
+## 0.57.1 Octomerge team API keys otti_team_… (schema 42 unchanged)
+
+Chart/application **0.57.1** lets the [Octomerge plugin](guides/plugins.mdx#configure-octomerge) take the team API keys Octomerge creates since it renamed its credentials, `otti_team_…`, as well as the older `r5d_team_…` keys, which work as long as Octomerge accepts them; 0.57.0 and earlier refuse to save an `otti_team_…` key. The **Team API key** field says which key to enter and where a team administrator creates it, and an invalid key or team URL name gets a message of its own ("Invalid Octomerge team API key. Enter a team API key (otti_team_…) from the team's Integrations page."). A new key saved with the same base URL and team keeps the feed's position, links and project mappings; revoke the old key in Octomerge once the new one works.
+
+No migration (schema stays **42**), REST API, CLI, chart-template or operator-value changes from 0.57.0, so the 0.57.0 application runs against the same data: its feed keeps working with a saved `otti_team_…` key, but it refuses to save the plugin's settings again until an `r5d_team_…` key is entered. Back up the full stopped-writer data/key set and prior image/chart, pin the verified chart and image, never use `--atomic`, and compare existing rows/files after rollout. See the [packaged migration guide](https://github.com/ricsam/threadline/blob/main/charts/issue-tracker/README.md).
+
 ## 0.57.0 Octomerge MCP tools named otti_… (schema 42 unchanged)
 
 Chart/application **0.57.0** names the [Octomerge plugin's MCP tools](guides/mcp.mdx#plugin-tools) after Octomerge's CLI, `otti`: `otti_links_get`, `otti_link_add` and `otti_link_remove` replace `r5d_links_get`, `r5d_link_add` and `r5d_link_remove`, with no aliases, so a call by an old name fails as an unknown tool. Their results name the Octomerge service and team `otti` (`{baseUrl, team}`) instead of `r5d`, and their descriptions, the plugin's sentence in the MCP server instructions and the plugin's description in **Workspace settings → Plugins** use the new names. The plugin keeps its ID `r5d`, its settings and stored data, the REST route `/api/issues/:id/r5d-links` with its `r5d` field and the data of its badges, and the CLI is unchanged.

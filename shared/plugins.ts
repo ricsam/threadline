@@ -184,7 +184,10 @@ export const pluginRegistry: PluginMetadata[] = [
     fields: [
       { name: "baseUrl", label: "{name} base URL", type: "url", required: true },
       { name: "team", label: "Team URL name", type: "text", required: true },
-      { name: "apiKey", label: "Team API key", type: "secret", required: true },
+      {
+        name: "apiKey", label: "Team API key", type: "secret", required: true,
+        description: "A team API key (otti_team_…) that a team administrator creates on the team's Integrations page in {name}. Older r5d_team_… keys work while {name} accepts them. Changing the base URL or team requires entering it again.",
+      },
       {
         name: "displayName", label: "Display name", type: "text", placeholder: R5D_DEFAULT_NAME, maxLength: R5D_NAME_MAX_LENGTH,
         description: `Optional, up to ${R5D_NAME_MAX_LENGTH} characters. What this workspace calls the service in buttons, menus, dialogs, badges and messages, such as Implement with {name}. Blank shows ${R5D_DEFAULT_NAME}.`,

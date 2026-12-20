@@ -400,6 +400,8 @@ describe("the r5d service's display name", () => {
     expect(r5dSettings().fields.find((field) => field.name === "displayName")).toMatchObject({ type: "text", placeholder: "Octomerge", maxLength: 40,
       description: "Optional, up to 40 characters. What this workspace calls the service in buttons, menus, dialogs, badges and messages, such as Implement with Octomerge. Blank shows Octomerge." });
     expect(r5dSettings().fields.find((field) => field.name === "launchPrompt")!.description).toContain("Use {url} for the issue URL; all other text stays literal. Blank keeps Octomerge's default message.");
+    expect(r5dSettings().fields.find((field) => field.name === "apiKey")).toMatchObject({ type: "secret", required: true,
+      description: "A team API key (otti_team_…) that a team administrator creates on the team's Integrations page in Octomerge. Older r5d_team_… keys work while Octomerge accepts them. Changing the base URL or team requires entering it again." });
     expect(shown()).toEqual([["Octomerge branch", "Octomerge", ["Octomerge session"]]]);
     expect(service.r5dManualLinks("w1", "1", administrator).map((link) => link.title)).toEqual(["Octomerge branch", "Unavailable Octomerge session"]);
     expect(() => service.changeR5dManualLink("w1", "1", { url: "https://elsewhere.example/t/example/s/a" }, false, administrator))
@@ -418,6 +420,7 @@ describe("the r5d service's display name", () => {
     // Saved trimmed, shown on one line; the team, key and feed are unchanged.
     expect(saved).toMatchObject({ name: "Acme Agents", enabled: true, values: { baseUrl: "https://r5d.dev", team: "example", displayName: "Acme \n Agents" }, hasSecrets: { apiKey: true } });
     expect(saved.fields[0]!.label).toBe("Acme Agents base URL");
+    expect(saved.fields.find((field) => field.name === "apiKey")!.description).toStartWith("A team API key (otti_team_…) that a team administrator creates on the team's Integrations page in Acme Agents. Older r5d_team_… keys work while Acme Agents accepts them.");
     expect(saved.description).toStartWith("Implement issues with Acme Agents and follow shared team sessions.");
     expect(service.publicSettings({ ...administrator, workspaceId: "w1" } as User).find((plugin) => plugin.id === "r5d"))
       .toEqual({ id: "r5d", values: { baseUrl: "https://r5d.dev", team: "example", displayName: "Acme \n Agents", launchPrompt: "", projects: [] } });

@@ -60,6 +60,9 @@ const fatalMessage = (status: number, name: string) =>
   status === 401
     ? `${name} rejected the team API key. Enter a valid key and save to restart.`
     : `The ${name} team was not found. Check the team URL name and save to restart.`;
+/** Octomerge's team API keys: `otti_team_…` since Octomerge's credential rename, and
+ * `r5d_team_…`, which keys made before it keep and Octomerge still accepts. */
+const teamKey = /^(?:otti|r5d)_team_[0-9a-f]{20}_[0-9a-f]{64}$/;
 async function request<T>(context: PluginContext, suffix: string): Promise<T> {
   const base = serviceUrl(
     String(context.values.baseUrl),
@@ -472,13 +475,10 @@ export const r5dPlugin: PluginDefinition = {
   mcpToolPrefix: "otti",
   mcpInstructions: "With the Octomerge plugin enabled in a workspace, otti_links_get, otti_link_add and otti_link_remove read and change which Octomerge sessions and branches its issues show. Threadline follows only Octomerge work shared with the Octomerge team that workspace's plugin is configured for.",
   async check(context) {
-    if (
-      !/^[a-z0-9][a-z0-9-]{0,99}$/.test(String(context.values.team)) ||
-      !/^r5d_team_[0-9a-f]{20}_[0-9a-f]{64}$/.test(
-        String(context.values.apiKey),
-      )
-    )
-      throw new PluginError(`Invalid ${context.name} team or team API key`);
+    if (!/^[a-z0-9][a-z0-9-]{0,99}$/.test(String(context.values.team)))
+      throw new PluginError(`Invalid ${context.name} team URL name. Enter the team's URL segment, as in /t/TEAM.`);
+    if (!teamKey.test(String(context.values.apiKey)))
+      throw new PluginError(`Invalid ${context.name} team API key. Enter a team API key (otti_team_…) from the team's Integrations page.`);
     for (const mapping of context.values.projects as {
       remote: string;
       defaultBranch: string;
