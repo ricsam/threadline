@@ -1,4 +1,6 @@
-# Threadline Helm chart — 0.57.0
+# Threadline Helm chart — 0.57.1
+
+Chart/application 0.57.1 lets the Octomerge plugin take the team API keys Octomerge issues since it renamed its credentials, `otti_team_…`, as well as the older `r5d_team_…` keys: 0.57.0 and earlier refuse to save a new key. The **Team API key** field says which key to enter, and an invalid key or team URL name gets a message of its own. It has no database migration: the schema stays **42**, and templates and values equal chart 0.57.0's. An installation upgrades by selecting chart 0.57.1 and a verified image of application 0.57.1.
 
 Chart/application 0.57.0 names the Octomerge plugin's MCP tools after Octomerge's CLI, `otti`: `otti_links_get`, `otti_link_add` and `otti_link_remove` replace `r5d_links_get`, `r5d_link_add` and `r5d_link_remove`, without aliases, and their results name the Octomerge service and team `otti` instead of `r5d`. It has no database migration: the schema stays **42**, and templates and values equal chart 0.56.1's. An installation upgrades by selecting chart 0.57.0 and a verified image of application 0.57.0.
 
@@ -12,8 +14,8 @@ Chart/application 0.55.0 adds issue annotations (badges, links, buttons and meta
 
 ## Migration guide metadata
 
-- Chart release: **0.57.0**; application compatibility: **0.57.0**. Application images are selected independently.
-- Upgrade from chart 0.55.0, 0.55.1, 0.56.0 or 0.56.1/schema 42: **no database migration**; templates and values are unchanged.
+- Chart release: **0.57.1**; application compatibility: **0.57.1**. Application images are selected independently.
+- Upgrade from chart 0.55.0, 0.55.1, 0.56.0, 0.56.1 or 0.57.0/schema 42: **no database migration**; templates and values are unchanged.
 - Upgrade from 0.52.0, 0.53.0, chart 0.53.1 or 0.54.0/schema 41: migration **42** (issue annotations).
 - Upgrade from 0.51.0/schema 40: migrations **41** (plugins for selected members) and **42**.
 - Upgrade from 0.48.0, 0.49.0 or 0.50.0/schema 39: migrations **40** (project owners, editors and edit-access requests) through **42**.
@@ -36,6 +38,15 @@ Chart/application 0.55.0 adds issue annotations (badges, links, buttons and meta
 - Execution: application startup, not a Helm hook or a separate migration Job.
 - This guide ships inside the chart archive as `issue-tracker/README.md`.
 - Source and complete operations guide: https://github.com/ricsam/threadline/blob/main/docs/deployment/operations.mdx
+
+## Octomerge team API keys otti_team_… (0.57.1)
+
+- **Keys:** the Octomerge plugin's **Team API key** accepts `otti_team_…`, the form of the team API keys Octomerge creates since it renamed its credentials, and still `r5d_team_…`, the form of keys made before, which work as long as Octomerge accepts them. 0.57.0 and earlier refuse to save an `otti_team_…` key ("Invalid Octomerge team or team API key") before checking it with Octomerge.
+- **Hints and messages:** the field says which key to enter and where a team administrator creates it. An invalid key gets "Invalid Octomerge team API key. Enter a team API key (otti_team_…) from the team's Integrations page." and an invalid team URL name a message of its own, both in the workspace's name for the service and before anything is sent.
+- **Replacing a key:** a new key saved with the same base URL and team keeps the feed's position, the links and the project mappings. Revoke the old key in Octomerge once the new one works.
+- **Unchanged:** the plugin's ID `r5d`, its settings and stored data, the feed, the REST API, the MCP tools and the CLI.
+
+No migration, REST API, CLI, template or operator-value change: stored data is unchanged, so the 0.57.0 application runs against the same data. Its feed keeps working with a saved `otti_team_…` key, but it refuses to save the plugin's settings again until an `r5d_team_…` key is entered. Back up the full stopped-writer data directory and matching key/Helm state, select the verified release image explicitly, never use `--atomic`, and compare rows/files after rollout.
 
 ## Octomerge MCP tools named otti_… (0.57.0)
 
@@ -352,14 +363,14 @@ Example (replace every placeholder; `production-values.yaml` is the reviewed exi
 ```sh
 helm repo add issue-tracker https://threadline-charts.r5d.app
 helm repo update
-helm show chart issue-tracker/issue-tracker --version 0.57.0
+helm show chart issue-tracker/issue-tracker --version 0.57.1
 # Confirm the published release image/digest after CI; tag@digest pins its bytes.
 export IMAGE_TAG='sha-<published-commit>@sha256:<verified-registry-digest>'
 helm template issue-tracker issue-tracker/issue-tracker \
-  --version 0.57.0 --namespace issue-tracker -f production-values.yaml \
+  --version 0.57.1 --namespace issue-tracker -f production-values.yaml \
   --set-string image.tag="$IMAGE_TAG"
 helm upgrade issue-tracker issue-tracker/issue-tracker \
-  --version 0.57.0 --namespace issue-tracker -f production-values.yaml \
+  --version 0.57.1 --namespace issue-tracker -f production-values.yaml \
   --set-string image.tag="$IMAGE_TAG" --wait --timeout 5m
 ```
 
