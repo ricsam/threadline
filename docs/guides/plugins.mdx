@@ -54,13 +54,13 @@ The **git-mcp** plugin does the same for a self-hosted [git-mcp](https://github.
 
 [Octomerge](https://octomerge.dev) is r5d's product name; `https://r5d.dev` is its legacy address. Threadline's plugin for it keeps the ID `r5d`: its API paths, settings and stored data use that name. Its MCP tools (`otti_…`) and CLI commands (`threadline plugin otti …`) are named after Octomerge's CLI, `otti`. The web app names the service **Octomerge**, or the plugin's **Display name**.
 
-1. In Octomerge, open your team's **Integrations** page at `https://octomerge.dev/t/YOUR-TEAM/integrations`. A team administrator creates a **team API key**. This is a read-only key for that team's shared work, not a personal API key.
+1. In Octomerge, open your team's **Integrations** page at `https://octomerge.dev/t/YOUR-TEAM/integrations`. A team administrator creates a **team API key** (`otti_team_…`). This is a read-only key for that team's shared work, not a personal API key.
 2. In Threadline, open the workspace's **Workspace settings → Plugins** as a workspace administrator, find **Octomerge** and enable it.
-3. Set **Octomerge base URL** (normally `https://octomerge.dev`, the default), **Team URL name** (the URL segment, not its display name) and **Team API key**.
+3. Set **Octomerge base URL** (normally `https://octomerge.dev`, the default), **Team URL name** (the URL segment, not its display name) and **Team API key** (the `otti_team_…` key from step 1). Keys made before Octomerge renamed its credentials start with `r5d_team_…`; Threadline accepts them too, as long as Octomerge does.
 4. Optionally set **Display name**, up to 40 characters: what this workspace calls the service in buttons, menus, dialogs, badges, settings and messages. Blank shows **Octomerge**. See [below](#display-name).
 5. Optionally set **Launch prompt** (up to 2,048 characters) to prefill Octomerge's first message for every issue. Use `{url}` for the issue's canonical `/w/WORKSPACE/issues/NUMBER` URL, exactly as sent in the launch work item. Each occurrence is replaced in one pass; all other text stays literal, including unknown placeholders and angle-bracket text. This setting is readable by every member of the workspace: **do not include secrets**.
 6. Optionally add **Project mappings**: select one of the workspace's projects, enter its git remote (for example `https://github.com/acme/api.git` or `git@github.com:acme/api.git`) and default branch (for example `main`). Launches start a branch from them, and `threadline plugin otti project` in a checkout of that remote tells people and agents which project it belongs to.
-7. Save. When enabled, Threadline checks the key against that team's API before accepting the settings.
+7. Save. When enabled, Threadline checks the key's form, then the key against that team's API, before accepting the settings. A key of another form is refused with "Invalid Octomerge team API key", before it is sent anywhere.
 
 For example, this launch prompt substitutes only `{url}`, keeping the backticks and `<Full GitHub PR URL>` literal:
 
@@ -71,6 +71,8 @@ Implement issue {url} in a new PR and add a `Closed by <Full GitHub PR URL>` com
 A blank or whitespace-only prompt, or an existing configuration with no prompt, sends no `prompt` in the launch payload. Octomerge keeps its built-in `Implement <url>` message. Users can still edit the prefilled message in Octomerge before starting. The setting applies to the whole workspace; per-project prompts are not supported.
 
 Changing the base URL or team requires entering the team key again, preventing an old credential from being sent accidentally to another service. Use HTTPS. HTTP is accepted only for localhost in non-production development with the existing `ALLOW_INSECURE_OIDC=true` option; it is not a production bypass. Requests never follow redirects with credentials.
+
+To replace the team key, such as an `r5d_team_…` key with a new `otti_team_…` one, create the new key on the team's **Integrations** page, enter it as **Team API key** and save, then revoke the old key in Octomerge. With the same base URL and team, the feed goes on where it was, and links and project mappings stay.
 
 Sharing is not a plugin setting. Any previously saved **Default share** is ignored; you decide for each launch in Octomerge. The saved team key, project mappings and feed state are preserved.
 

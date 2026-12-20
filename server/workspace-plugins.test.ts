@@ -17,7 +17,7 @@ const definitions: PluginDefinition[] = [
   { ...githubPlugin, check: undefined, task: undefined, hook: undefined },
 ];
 const timestamp = "2026-01-01T00:00:00.000Z";
-const r5dValues = { baseUrl: "https://r5d.example", team: "acme", apiKey: "r5d_team_fixture-key", launchPrompt: "Implement {url}", projects: [] };
+const r5dValues = { baseUrl: "https://r5d.example", team: "acme", apiKey: "otti_team_fixture-key", launchPrompt: "Implement {url}", projects: [] };
 let directory: string, app: ReturnType<typeof createApp>;
 let administrator: User, owner: User, member: User, outsider: User, root: User;
 function account(name: string, role: "admin" | "member" = "member"): User {

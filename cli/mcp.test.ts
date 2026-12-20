@@ -152,7 +152,7 @@ test("run-mcp-tool adds the CLI's workspace selection unless the arguments name 
 test("run-mcp-tool otti_link_add links an agent's own session, like the MCP tool", async () => {
   const account = app.db.query("SELECT id,name,email,role,createdAt FROM users WHERE id=?").get(owner) as User;
   expect((await cli(["list-mcp-tools"])).stdout).not.toContain("otti_link_add");
-  await app.plugins.update("default", "r5d", { enabled: true, values: { baseUrl: "https://r5d.example", team: "acme", apiKey: "r5d_team_fixture", launchPrompt: "", projects: [] } }, account);
+  await app.plugins.update("default", "r5d", { enabled: true, values: { baseUrl: "https://r5d.example", team: "acme", apiKey: "otti_team_fixture", launchPrompt: "", projects: [] } }, account);
   const team = "https://r5d.example/t/acme";
   app.db.query("INSERT INTO workspace_plugin_state VALUES ('default','r5d','feed',?)").run(JSON.stringify({ cursor: "1", seen: [], reviews: {}, sessions: {
     agent: { id: "agent", name: "Agent on main", branchName: "main", parentSessionId: null, status: "running", statusVersion: 1, launch: null, workItems: [],

@@ -1003,7 +1003,7 @@ describe("MCP plugin tools", () => {
     app = createApp({ dataDir: directory, baseUrl: "http://localhost:3000", production: false, encryptionKey: Buffer.alloc(32, 17).toString("base64"), migrationWorkspaceSlug: "test-workspace", migrationWorkspaceName: "Test workspace", pluginDefinitions, r5dShareWaitMs: 50 });
   }
   async function enableR5d() {
-    await app.plugins.update("default", "r5d", { enabled: true, values: { baseUrl: "https://r5d.example", team: "acme", apiKey: "r5d_team_fixture", launchPrompt: "", projects: [] } }, account(owner));
+    await app.plugins.update("default", "r5d", { enabled: true, values: { baseUrl: "https://r5d.example", team: "acme", apiKey: "otti_team_fixture", launchPrompt: "", projects: [] } }, account(owner));
     app.db.query("INSERT INTO workspace_plugin_state VALUES ('default','r5d','feed',?)").run(JSON.stringify({ cursor: "1", seen: [], reviews: {}, sessions: {
       agent: session("agent", "Agent on main", null, "running"),
       helper: session("helper", "Its sub-agent", "agent", "completed"),

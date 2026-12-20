@@ -58,7 +58,7 @@ const session = (id: string, name: string) => ({ id, name, branchName: "main", p
   links: { session: `${team}/s/${id}`, branch: `${team}/github.com/acme/website/tree/main` } });
 /** The r5d plugin of workspace team, following team acme, whose feed shares sessions agent and other. */
 async function enableR5d(projects: { projectId: string; remote: string; defaultBranch: string }[] = []) {
-  await state.app.plugins.update("default", "r5d", { enabled: true, values: { baseUrl: "https://r5d.example", team: "acme", apiKey: "r5d_team_fixture", launchPrompt: "", projects } }, account());
+  await state.app.plugins.update("default", "r5d", { enabled: true, values: { baseUrl: "https://r5d.example", team: "acme", apiKey: "otti_team_fixture", launchPrompt: "", projects } }, account());
   state.app.db.query("INSERT INTO workspace_plugin_state VALUES ('default','r5d','feed',?)")
     .run(JSON.stringify({ cursor: "1", seen: [], reviews: {}, sessions: { agent: session("agent", "Agent on main"), other: session("other", "Other agent") } }));
 }
