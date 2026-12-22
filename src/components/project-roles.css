@@ -2,7 +2,6 @@
 .project-ownership > span { min-width: 0; overflow-wrap: anywhere; }
 .project-ownership > span + span::before { content: "·"; margin-right: 6px; }
 .project-ownership strong { color: var(--text-primary); font-weight: 600; }
-.project-heading-meta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 0; }
 
 .project-roles .form-stack { gap: 12px; }
 .project-roles > .form-stack + .form-stack, .project-roles-transfer { border-top: 1px solid var(--border-subtle); padding-top: 16px; }

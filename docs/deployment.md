@@ -2,6 +2,12 @@
 
 Issue Tracker is a single-instance application backed by SQLite. Its database, uploads, and encrypted runtime settings are all stored under `/data` and must survive pod replacement.
 
+## 0.57.2 The collection header (schema 42 unchanged)
+
+Chart/application **0.57.2** fixes the web app's collection header (a project, All issues, a saved view, a personal board). Its actions (search, **Display**, **Request edit access**, **New issue** and the menu) stay beside the title only while both fit, and otherwise move to a row of their own under it. Before, they stayed beside the title until the column was under 720 px, so beside an open issue panel or in a smaller window the title could shrink to nothing and a project's owner line stood one letter per line. The owner line and a view's visibility line now stay on one line and end in an ellipsis, and on phones a saved table view no longer shows its visibility line in the 48 px bar.
+
+No migration (schema stays **42**), API, CLI, chart-template or operator-value changes from 0.57.1, so the 0.57.1 application runs against the same data. Back up the full stopped-writer data/key set and prior image/chart, pin the verified chart and image, never use `--atomic`, and compare existing rows/files after rollout. Open browser tabs keep the previous web app until reloaded. See the [packaged migration guide](https://github.com/ricsam/threadline/blob/main/charts/issue-tracker/README.md).
+
 ## 0.57.1 Octomerge team API keys otti_team_… (schema 42 unchanged)
 
 Chart/application **0.57.1** lets the [Octomerge plugin](guides/plugins.mdx#configure-octomerge) take the team API keys Octomerge creates since it renamed its credentials, `otti_team_…`, as well as the older `r5d_team_…` keys, which work as long as Octomerge accepts them; 0.57.0 and earlier refuse to save an `otti_team_…` key. The **Team API key** field says which key to enter and where a team administrator creates it, and an invalid key or team URL name gets a message of its own ("Invalid Octomerge team API key. Enter a team API key (otti_team_…) from the team's Integrations page."). A new key saved with the same base URL and team keeps the feed's position, links and project mappings; revoke the old key in Octomerge once the new one works.

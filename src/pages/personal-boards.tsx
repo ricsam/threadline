@@ -435,7 +435,7 @@ function SavedBoardView({ slug, view, onViewChanged }: {
           <div className="workspace-header-left">
             <MobileNavTrigger />
             <h1 className="collection-title">{board.name}</h1>
-            <span className="desktop-only-inline"><ViewVisibility view={view} /></span>
+            <span className="collection-meta desktop-only-inline"><ViewVisibility view={view} /></span>
             <span className="muted results-count desktop-only-inline" title={`${matching.length} visible issues`}>{matching.length}</span>
             {!readOnly && <span
               role="status"

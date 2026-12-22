@@ -904,7 +904,7 @@ function ProjectIssues({ slug, board, savedView, onViewChanged }: { slug: string
               <MobileNavTrigger />
               {savedView && <Link className="personal-back-link" to={workspacePath(workspace!.slug, "/views")}>← Views</Link>}
               <h1 className="collection-title">{pageTitle}</h1>
-              {savedView && <ViewVisibility view={savedView} />}
+              {savedView && <span className="collection-meta desktop-only-inline"><ViewVisibility view={savedView} /></span>}
               {!all && <div className="view-toggle desktop-only-inline" role="group" aria-label="View mode">
                 <Link className={!board ? "active" : ""} aria-current={!board ? "page" : undefined} to={`${projectPath(project!)}/list`}>
                   <List size={14} strokeWidth={1.75} aria-hidden="true" />
@@ -916,7 +916,7 @@ function ProjectIssues({ slug, board, savedView, onViewChanged }: { slug: string
                 </Link>
               </div>}
               <span className="count results-count desktop-only-inline" title={`${filtered.length} visible issues`}>{filtered.length}</span>
-              {!savedView && !all && project && <div className="project-heading-meta desktop-only-inline"><ProjectOwnership project={project} compact /></div>}
+              {!savedView && !all && project && <div className="collection-meta desktop-only-inline"><ProjectOwnership project={project} compact /></div>}
             </div>
             <div className="workspace-header-right">
               <div className="search-field desktop-search-field">
