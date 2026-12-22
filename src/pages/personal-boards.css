@@ -4,16 +4,6 @@
   height: 100%;
   overflow: auto;
 }
-/* "← Views" on phones, where the breadcrumbs are not shown. */
-.personal-back-link {
-  display: inline-block;
-  font: var(--font-body-small);
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-.personal-back-link:hover {
-  color: var(--text-primary);
-}
 .personal-actions {
   display: flex;
   align-items: center;
