@@ -1,4 +1,6 @@
-# Threadline Helm chart — 0.57.1
+# Threadline Helm chart — 0.57.2
+
+Chart/application 0.57.2 fixes the web app's collection header: when the title line and the actions don't fit side by side (a smaller window, the column beside an open issue panel, a long title, **Request edit access**), the actions move to a row of their own instead of squeezing the title to nothing and setting a project's owner line one letter per line. It has no database migration: the schema stays **42**, and templates and values equal chart 0.57.1's. An installation upgrades by selecting chart 0.57.2 and a verified image of application 0.57.2.
 
 Chart/application 0.57.1 lets the Octomerge plugin take the team API keys Octomerge issues since it renamed its credentials, `otti_team_…`, as well as the older `r5d_team_…` keys: 0.57.0 and earlier refuse to save a new key. The **Team API key** field says which key to enter, and an invalid key or team URL name gets a message of its own. It has no database migration: the schema stays **42**, and templates and values equal chart 0.57.0's. An installation upgrades by selecting chart 0.57.1 and a verified image of application 0.57.1.
 
@@ -14,8 +16,8 @@ Chart/application 0.55.0 adds issue annotations (badges, links, buttons and meta
 
 ## Migration guide metadata
 
-- Chart release: **0.57.1**; application compatibility: **0.57.1**. Application images are selected independently.
-- Upgrade from chart 0.55.0, 0.55.1, 0.56.0, 0.56.1 or 0.57.0/schema 42: **no database migration**; templates and values are unchanged.
+- Chart release: **0.57.2**; application compatibility: **0.57.2**. Application images are selected independently.
+- Upgrade from chart 0.55.0, 0.55.1, 0.56.0, 0.56.1, 0.57.0 or 0.57.1/schema 42: **no database migration**; templates and values are unchanged.
 - Upgrade from 0.52.0, 0.53.0, chart 0.53.1 or 0.54.0/schema 41: migration **42** (issue annotations).
 - Upgrade from 0.51.0/schema 40: migrations **41** (plugins for selected members) and **42**.
 - Upgrade from 0.48.0, 0.49.0 or 0.50.0/schema 39: migrations **40** (project owners, editors and edit-access requests) through **42**.
@@ -38,6 +40,14 @@ Chart/application 0.55.0 adds issue annotations (badges, links, buttons and meta
 - Execution: application startup, not a Helm hook or a separate migration Job.
 - This guide ships inside the chart archive as `issue-tracker/README.md`.
 - Source and complete operations guide: https://github.com/ricsam/threadline/blob/main/docs/deployment/operations.mdx
+
+## The collection header (0.57.2)
+
+- **Actions:** the header of a project, All issues, a saved view or a personal board keeps its actions (search, **Display**, **Request edit access**, **New issue** and the menu) beside the title only while both fit. Otherwise the actions move to a row of their own under the title, where the search field takes up the room. Before, they stayed beside the title until the column was under 720 px, so beside an open issue panel or in a smaller window the title could shrink to nothing.
+- **Owner and visibility lines:** a project's owner line and a view's visibility line stay on one line, give way before the title and end in an ellipsis. Before, the owner line could break after every letter and stand one letter per line.
+- **Phones:** a saved table view's 48 px header no longer shows its visibility line, which overflowed onto the strip below, and its **← Views** link stays on one line.
+
+No migration, API, CLI, template or operator-value change: stored data is unchanged, so the 0.57.1 application runs against the same data. Back up the full stopped-writer data directory and matching key/Helm state, select the verified release image explicitly, never use `--atomic`, and compare rows/files after rollout. Open browser tabs keep the previous web app until reloaded.
 
 ## Octomerge team API keys otti_team_… (0.57.1)
 
@@ -363,14 +373,14 @@ Example (replace every placeholder; `production-values.yaml` is the reviewed exi
 ```sh
 helm repo add issue-tracker https://threadline-charts.r5d.app
 helm repo update
-helm show chart issue-tracker/issue-tracker --version 0.57.1
+helm show chart issue-tracker/issue-tracker --version 0.57.2
 # Confirm the published release image/digest after CI; tag@digest pins its bytes.
 export IMAGE_TAG='sha-<published-commit>@sha256:<verified-registry-digest>'
 helm template issue-tracker issue-tracker/issue-tracker \
-  --version 0.57.1 --namespace issue-tracker -f production-values.yaml \
+  --version 0.57.2 --namespace issue-tracker -f production-values.yaml \
   --set-string image.tag="$IMAGE_TAG"
 helm upgrade issue-tracker issue-tracker/issue-tracker \
-  --version 0.57.1 --namespace issue-tracker -f production-values.yaml \
+  --version 0.57.2 --namespace issue-tracker -f production-values.yaml \
   --set-string image.tag="$IMAGE_TAG" --wait --timeout 5m
 ```
 
